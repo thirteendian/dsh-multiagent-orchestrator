@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "status": "ok",
+  "generatedAt": "2026-12-01T11:19:24.811Z",
+  "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+  "profile": "dma-v02web",
+  "targetEffort": "high",
+  "rejectedEffort": "medium",
+  "steps": [
+    {
+      "step": "get_before",
+      "status": 200,
+      "ok": true,
+      "worker": {
+        "defaultWorkerReasoningEffort": "high"
+      },
+      "root": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash"
+      },
+      "subagent": {
+        "enabled": false,
+        "allowedModels": []
+      }
+    },
+    {
+      "step": "preview_rejected_effort",
+      "effort": "medium",
+      "status": 400,
+      "ok": false,
+      "code": "ROUTE_PREFLIGHT_FAILED",
+      "message": "route preflight failed for deepseek-account/deepseek-flash/medium: provider \"deepseek-account\" model \"deepseek-flash\" does not support reasoning effort \"medium\""
+    },
+    {
+      "step": "preview_preparation_effort",
+      "effort": "low",
+      "status": 200,
+      "ok": true,
+      "planHash": "41de245e4fcca3c7b4a7ce4ec17acfd8abd4163a0fd3abf2b493b21527ce3572",
+      "noOp": false,
+      "code": null,
+      "message": null
+    },
+    {
+      "step": "apply_preparation_effort",
+      "effort": "low",
+      "status": 200,
+      "ok": true,
+      "readback": {
+        "defaultWorkerReasoningEffort": "low"
+      },
+      "code": null,
+      "message": null
+    },
+    {
+      "step": "preview_supported_effort",
+      "effort": "high",
+      "status": 200,
+      "ok": true,
+      "planHash": "71671d5e1e57466e99f6850111215403eadd1f7cee912e6941b3cea4f6cd0942",
+      "noOp": false,
+      "changes": [
+        {
+          "ns": "agent-default-model",
+          "revision": 0,
+          "before": {
+            "provider": "deepseek-account",
+            "model": "deepseek-flash"
+          },
+          "after": {
+            "provider": "deepseek-account",
+            "model": "deepseek-flash"
+          },
+          "changedFields": [],
+          "noOp": true,
+          "userLayer": {
+            "provider": "deepseek-account",
+            "model": "deepseek-flash"
+          },
+          "inheritedLayer": {
+            "provider": "deepseek-official",
+            "model": "deepseek-flash"
+          },
+          "source": {
+            "provider": "user",
+            "model": "user",
+            "reasoningEffort": "default"
+          },
+          "shadowedFields": [
+            "provider"
+          ]
+        },
+        {
+          "ns": "subagent-model-selection-settings",
+          "revision": 0,
+          "before": {
+            "enabled": false,
+            "allowedModels": []
+          },
+          "after": {
+            "enabled": false,
+            "allowedModels": []
+          },
+          "changedFields": [],
+          "noOp": true,
+          "userLayer": {},
+          "inheritedLayer": {
+            "enabled": false,
+            "allowedModels": []
+          },
+          "source": {
+            "enabled": "inherited",
+            "allowedModels": "inherited"
+          },
+          "shadowedFields": []
+        },
+        {
+          "ns": "multiagent-orchestrator",
+          "revision": 1,
+          "before": {
+            "defaultWorkerReasoningEffort": "low"
+          },
+          "after": {
+            "defaultWorkerReasoningEffort": "high"
+          },
+          "changedFields": [
+            "defaultWorkerReasoningEffort"
+          ],
+          "noOp": false,
+          "userLayer": {
+            "defaultWorkerReasoningEffort": "low"
+          },
+          "inheritedLayer": {},
+          "source": {
+            "defaultWorkerReasoningEffort": "user"
+          },
+          "shadowedFields": [
+            "defaultWorkerReasoningEffort"
+          ]
+        }
+      ],
+      "code": null,
+      "message": null
+    },
+    {
+      "step": "apply_supported_effort",
+      "status": 200,
+      "ok": true,
+      "phase": "apply",
+      "readback": {
+        "defaultWorkerReasoningEffort": "high"
+      },
+      "code": null,
+      "message": null
+    },
+    {
+      "step": "get_after",
+      "status": 200,
+      "ok": true,
+      "worker": {
+        "defaultWorkerReasoningEffort": "high"
+      },
+      "root": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash"
+      },
+      "subagent": {
+        "enabled": false,
+        "allowedModels": []
+      }
+    }
+  ],
+  "mediumSupported": false,
+  "httpAliveAfterApply": true,
+  "readbackMatches": true,
+  "host": {
+    "started": true,
+    "url": "http://127.0.0.1:8805",
+    "stderrTail": ""
+  },
+  "cookieObtained": true,
+  "expectedReadback": {
+    "defaultWorkerReasoningEffort": "high"
+  }
+}

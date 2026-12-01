@@ -1,0 +1,58 @@
+{
+  "name": "@local/dsh-multiagent-orchestrator",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Portable coordinator/worker model setup, session-scoped route locking, and token-conscious orchestration prompts for DeepSeek Harness.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "src",
+    "skills",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.15.0",
+    "dsh": ">=0.2.2-rc.5 <0.3.0-0"
+  },
+  "scripts": {
+    "build:client": "node scripts/build-client.mjs",
+    "check:client": "node scripts/check-client-size.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:syntax": "node scripts/check-syntax.mjs",
+    "check:version": "node scripts/check-version.mjs",
+    "test": "node --test",
+    "check": "npm run check:syntax && npm test && npm run check:docs && npm run check:version && npm run build:client && npm run check:client",
+    "prepack": "npm run build:client"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "~3.19.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-plugin-manager",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  }
+}

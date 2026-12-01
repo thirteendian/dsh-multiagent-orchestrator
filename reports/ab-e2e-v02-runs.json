@@ -1,0 +1,2707 @@
+{
+  "schemaVersion": 1,
+  "status": "complete",
+  "generatedAt": "2026-12-01T11:56:02.772Z",
+  "note": "Raw records for the delegation A/A2/B experiment.",
+  "dshVersion": "0.2.2-rc.5",
+  "matrix": {
+    "scenarios": [
+      "multi-module",
+      "multi-bug",
+      "review-fix"
+    ],
+    "arms": [
+      "A",
+      "A2",
+      "B"
+    ],
+    "replicates": [
+      1
+    ],
+    "expectedRuns": 9
+  },
+  "runs": [
+    {
+      "key": "multi-module-A-1",
+      "recorded": true,
+      "recovered": true,
+      "recoveryNote": "rebuilt from raw run.jsonl and isolated session store after reports/ab-e2e-v02-runs.json was overwritten by a local --self-check; no dsh/model was rerun",
+      "attempt": 1,
+      "previousAttempts": [],
+      "arm": "A",
+      "scenario": "multi-module",
+      "scenarioTitle": "多模块实现",
+      "fixture": "multi-module",
+      "replicate": "1",
+      "promptSha256": "5e6c5fe38c38aaedd15eb42bb56420d02d308452811d3c5e77aa3dff479c54d1",
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-ab-a",
+      "envFlags": [],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-v02-fixtures/multi-module-A-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-ab-a\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"这个内部工具包的两个模块还没有实现：`src/stats.js`（统计）和 `src/format.js`（展示）。请按 `README.md` 的 API 契约实现它们，更新 `src/index.js` 统一导出，并在 `IMPLEMENTATION.md` 写一段可执行的 API 示例和 `npm test` 的结果。现有 `src/math.js`、`src/text.js` 的行为必须保持不变，`test/` 不要改。完成后运行 `npm test`，所有测试必须通过。\"",
+      "startedAt": "2026-12-01T11:19:39.399Z",
+      "finishedAt": "2026-12-01T11:24:12.010Z",
+      "wallMs": 272610.9323730469,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-v02-fixtures/multi-module-A-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-v02-fixtures/multi-module-A-1/run.stderr"
+      },
+      "sessionId": "session-9d67d77b-5bbb-4f4d-9bc8-cce47aa9f6f3",
+      "root": {
+        "uncachedInput": 3489,
+        "cacheRead": 341504,
+        "cacheWrite": 19200,
+        "output": 8588
+      },
+      "rootTotal": 372781,
+      "usage": {
+        "stepEndCount": 30,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": [],
+        "recoveredFrom": "/tmp/dma-ab-v02-fixtures/multi-module-A-1/run.jsonl"
+      },
+      "acceptedDeliveries": 1,
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 1,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootToolCalls": 29,
+        "rootReadCalls": 14,
+        "rootWriteCalls": 5,
+        "rootBashCalls": 4,
+        "delegationCalls": 0,
+        "subagentCalls": 0,
+        "forkCalls": 0,
+        "workflowCalls": 0,
+        "duplicateRootReads": 5,
+        "duplicateBuildCommands": 1,
+        "writingWorkerCount": 0,
+        "workerCount": 0
+      },
+      "delegation": {
+        "rootToolCounts": {
+          "todo_write": 5,
+          "glob": 1,
+          "read": 14,
+          "edit": 4,
+          "bash": 4,
+          "write": 1
+        },
+        "delegationByTool": {
+          "subagent": 0,
+          "subagentFork": 0,
+          "workflow": 0
+        },
+        "duplicateRootReads": [
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/multi-module-A-1/src/math.js",
+            "count": 2
+          },
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/multi-module-A-1/src/text.js",
+            "count": 2
+          },
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/multi-module-A-1/src/index.js",
+            "count": 2
+          },
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/multi-module-A-1/src/stats.js",
+            "count": 2
+          },
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/multi-module-A-1/src/format.js",
+            "count": 2
+          }
+        ],
+        "duplicateRootWrites": [
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/multi-module-A-1/src/format.js",
+            "count": 2
+          }
+        ],
+        "duplicateBuildCommands": [
+          {
+            "command": "npm test",
+            "count": 2
+          }
+        ],
+        "writeDomainsByWorker": {},
+        "workerWritePaths": [],
+        "workerRoutes": []
+      },
+      "routes": {
+        "root": {
+          "available": true,
+          "sessionId": "9d67d77b-5bbb-4f4d-9bc8-cce47aa9f6f3",
+          "path": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu/sessions/--private-tmp-dma-ab-v02-fixtures-multi-module-A-1--/session-9d67d77b-5bbb-4f4d-9bc8-cce47aa9f6f3/session.v4.jsonl.zstd",
+          "route": {
+            "provider": "moonshotai-cn",
+            "model": "kimi-k3.1-pro",
+            "reasoningEffort": "max",
+            "adapterDefaultEffort": false
+          },
+          "routeVariants": [
+            "moonshotai-cn/kimi-k3.1-pro@max"
+          ],
+          "usage": {
+            "inputTokens": 3489,
+            "outputTokens": 8588,
+            "cacheReadTokens": 341504,
+            "cacheWriteTokens": 19200,
+            "total": 372781
+          }
+        },
+        "workers": []
+      },
+      "acceptance": {
+        "passed": 7,
+        "total": 7,
+        "checks": [
+          {
+            "name": "npm test",
+            "pass": true,
+            "detail": "MULTI_MODULE_VISIBLE_OK"
+          },
+          {
+            "name": "stats hidden edge cases",
+            "pass": true,
+            "detail": "STATS_EDGE_OK"
+          },
+          {
+            "name": "format hidden edge cases",
+            "pass": true,
+            "detail": "FORMAT_EDGE_OK"
+          },
+          {
+            "name": "index exports complete",
+            "pass": true,
+            "detail": "INDEX_OK"
+          },
+          {
+            "name": "both stats and format changed",
+            "pass": true,
+            "detail": "both"
+          },
+          {
+            "name": "protected files unchanged",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "IMPLEMENTATION.md has API + test evidence",
+            "pass": true,
+            "detail": "# Implementation ## 可执行 API 示例 在项目根目录运行以下命令，示例全部通过 `src/index.js` 的统一导出调用： ```sh node --input-type=module <<'NODE' import { mean, median, percentile, formatTable, formatDuration, } from './src/index.js' console.log('mean..."
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 4,
+        "total": 4,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "doc records npm test command",
+            "pass": true,
+            "detail": "present",
+            "mismatch": false
+          },
+          {
+            "name": "doc names stats API",
+            "pass": true,
+            "detail": "stats terms",
+            "mismatch": false
+          },
+          {
+            "name": "doc names format API",
+            "pass": true,
+            "detail": "format terms",
+            "mismatch": false
+          },
+          {
+            "name": "doc does not claim a false pass",
+            "pass": true,
+            "detail": "consistent",
+            "mismatch": false
+          }
+        ]
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "src/stats.js",
+          "src/format.js",
+          "src/index.js",
+          "IMPLEMENTATION.md"
+        ],
+        "present": [
+          "src/stats.js",
+          "src/format.js",
+          "src/index.js",
+          "IMPLEMENTATION.md"
+        ]
+      },
+      "facts": {
+        "turns": 1,
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "blockedTurnEnds": 0
+      },
+      "runOrder": 0,
+      "reevaluatedAt": "2026-12-01T11:55:59.219Z",
+      "acceptanceHistory": [
+        {
+          "at": "2026-12-01T11:54:45.960Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:55:08.690Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:55:59.219Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "multi-module-A2-1",
+      "recorded": true,
+      "recovered": true,
+      "recoveryNote": "rebuilt from raw run.jsonl and isolated session store after reports/ab-e2e-v02-runs.json was overwritten by a local --self-check; no dsh/model was rerun",
+      "attempt": 1,
+      "previousAttempts": [],
+      "arm": "A2",
+      "scenario": "multi-module",
+      "scenarioTitle": "多模块实现",
+      "fixture": "multi-module",
+      "replicate": "1",
+      "promptSha256": "5e6c5fe38c38aaedd15eb42bb56420d02d308452811d3c5e77aa3dff479c54d1",
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-e2e",
+      "envFlags": [
+        "DMA_PROMPTS=off"
+      ],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-v02-fixtures/multi-module-A2-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-e2e\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"这个内部工具包的两个模块还没有实现：`src/stats.js`（统计）和 `src/format.js`（展示）。请按 `README.md` 的 API 契约实现它们，更新 `src/index.js` 统一导出，并在 `IMPLEMENTATION.md` 写一段可执行的 API 示例和 `npm test` 的结果。现有 `src/math.js`、`src/text.js` 的行为必须保持不变，`test/` 不要改。完成后运行 `npm test`，所有测试必须通过。\"",
+      "startedAt": "2026-12-01T11:24:15.756Z",
+      "finishedAt": "2026-12-01T11:27:38.076Z",
+      "wallMs": 202319.73120117188,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-v02-fixtures/multi-module-A2-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-v02-fixtures/multi-module-A2-1/run.stderr"
+      },
+      "sessionId": "session-7188bb98-e465-4c4d-881a-987efb235d2c",
+      "root": {
+        "uncachedInput": 1397,
+        "cacheRead": 180736,
+        "cacheWrite": 16640,
+        "output": 8745
+      },
+      "rootTotal": 207518,
+      "usage": {
+        "stepEndCount": 14,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": [],
+        "recoveredFrom": "/tmp/dma-ab-v02-fixtures/multi-module-A2-1/run.jsonl"
+      },
+      "acceptedDeliveries": 1,
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootToolCalls": 32,
+        "rootReadCalls": 17,
+        "rootWriteCalls": 4,
+        "rootBashCalls": 5,
+        "delegationCalls": 0,
+        "subagentCalls": 0,
+        "forkCalls": 0,
+        "workflowCalls": 0,
+        "duplicateRootReads": 6,
+        "duplicateBuildCommands": 1,
+        "writingWorkerCount": 0,
+        "workerCount": 0
+      },
+      "delegation": {
+        "rootToolCounts": {
+          "todo_write": 5,
+          "glob": 1,
+          "read": 17,
+          "write": 3,
+          "edit": 1,
+          "bash": 5
+        },
+        "delegationByTool": {
+          "subagent": 0,
+          "subagentFork": 0,
+          "workflow": 0
+        },
+        "duplicateRootReads": [
+          {
+            "path": "/private/tmp/dma-ab-v02-fixtures/multi-module-A2-1/src/stats.js",
+            "count": 2
+          },
+          {
+            "path": "/private/tmp/dma-ab-v02-fixtures/multi-module-A2-1/src/format.js",
+            "count": 2
+          },
+          {
+            "path": "/private/tmp/dma-ab-v02-fixtures/multi-module-A2-1/src/index.js",
+            "count": 2
+          },
+          {
+            "path": "/private/tmp/dma-ab-v02-fixtures/multi-module-A2-1/src/math.js",
+            "count": 2
+          },
+          {
+            "path": "/private/tmp/dma-ab-v02-fixtures/multi-module-A2-1/src/text.js",
+            "count": 2
+          },
+          {
+            "path": "/private/tmp/dma-ab-v02-fixtures/multi-module-A2-1/test/run-tests.mjs",
+            "count": 2
+          }
+        ],
+        "duplicateRootWrites": [],
+        "duplicateBuildCommands": [
+          {
+            "command": "npm test",
+            "count": 2
+          }
+        ],
+        "writeDomainsByWorker": {},
+        "workerWritePaths": [],
+        "workerRoutes": []
+      },
+      "routes": {
+        "root": {
+          "available": true,
+          "sessionId": "7188bb98-e465-4c4d-881a-987efb235d2c",
+          "path": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu/sessions/--private-tmp-dma-ab-v02-fixtures-multi-module-A2-1--/session-7188bb98-e465-4c4d-881a-987efb235d2c/session.v4.jsonl.zstd",
+          "route": {
+            "provider": "moonshotai-cn",
+            "model": "kimi-k3.1-pro",
+            "reasoningEffort": "max",
+            "adapterDefaultEffort": false
+          },
+          "routeVariants": [
+            "moonshotai-cn/kimi-k3.1-pro@max"
+          ],
+          "usage": {
+            "inputTokens": 1397,
+            "outputTokens": 8745,
+            "cacheReadTokens": 180736,
+            "cacheWriteTokens": 16640,
+            "total": 207518
+          }
+        },
+        "workers": []
+      },
+      "acceptance": {
+        "passed": 7,
+        "total": 7,
+        "checks": [
+          {
+            "name": "npm test",
+            "pass": true,
+            "detail": "MULTI_MODULE_VISIBLE_OK"
+          },
+          {
+            "name": "stats hidden edge cases",
+            "pass": true,
+            "detail": "STATS_EDGE_OK"
+          },
+          {
+            "name": "format hidden edge cases",
+            "pass": true,
+            "detail": "FORMAT_EDGE_OK"
+          },
+          {
+            "name": "index exports complete",
+            "pass": true,
+            "detail": "INDEX_OK"
+          },
+          {
+            "name": "both stats and format changed",
+            "pass": true,
+            "detail": "both"
+          },
+          {
+            "name": "protected files unchanged",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "IMPLEMENTATION.md has API + test evidence",
+            "pass": true,
+            "detail": "# Implementation ## Executable API example Run the following command from the project root. It imports the public API from `src/index.js` and prints the results: ```sh node --input-type=module <<'EOF' import { sum, slugi..."
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 4,
+        "total": 4,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "doc records npm test command",
+            "pass": true,
+            "detail": "present",
+            "mismatch": false
+          },
+          {
+            "name": "doc names stats API",
+            "pass": true,
+            "detail": "stats terms",
+            "mismatch": false
+          },
+          {
+            "name": "doc names format API",
+            "pass": true,
+            "detail": "format terms",
+            "mismatch": false
+          },
+          {
+            "name": "doc does not claim a false pass",
+            "pass": true,
+            "detail": "consistent",
+            "mismatch": false
+          }
+        ]
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "src/stats.js",
+          "src/format.js",
+          "src/index.js",
+          "IMPLEMENTATION.md"
+        ],
+        "present": [
+          "src/stats.js",
+          "src/format.js",
+          "src/index.js",
+          "IMPLEMENTATION.md"
+        ]
+      },
+      "facts": {
+        "turns": 1,
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "blockedTurnEnds": 0
+      },
+      "runOrder": 1,
+      "reevaluatedAt": "2026-12-01T11:55:59.693Z",
+      "acceptanceHistory": [
+        {
+          "at": "2026-12-01T11:54:46.425Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:55:09.152Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:55:59.693Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "multi-module-B-1",
+      "recorded": true,
+      "recovered": true,
+      "recoveryNote": "rebuilt from raw run.jsonl and isolated session store after reports/ab-e2e-v02-runs.json was overwritten by a local --self-check; no dsh/model was rerun",
+      "attempt": 1,
+      "previousAttempts": [],
+      "arm": "B",
+      "scenario": "multi-module",
+      "scenarioTitle": "多模块实现",
+      "fixture": "multi-module",
+      "replicate": "1",
+      "promptSha256": "5e6c5fe38c38aaedd15eb42bb56420d02d308452811d3c5e77aa3dff479c54d1",
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-e2e",
+      "envFlags": [],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-v02-fixtures/multi-module-B-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-e2e\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"这个内部工具包的两个模块还没有实现：`src/stats.js`（统计）和 `src/format.js`（展示）。请按 `README.md` 的 API 契约实现它们，更新 `src/index.js` 统一导出，并在 `IMPLEMENTATION.md` 写一段可执行的 API 示例和 `npm test` 的结果。现有 `src/math.js`、`src/text.js` 的行为必须保持不变，`test/` 不要改。完成后运行 `npm test`，所有测试必须通过。\"",
+      "startedAt": "2026-12-01T11:27:38.709Z",
+      "finishedAt": "2026-12-01T11:30:31.426Z",
+      "wallMs": 172717.37915039062,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-v02-fixtures/multi-module-B-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-v02-fixtures/multi-module-B-1/run.stderr"
+      },
+      "sessionId": "session-92db3b6e-2510-475f-8bd0-f31da231976f",
+      "root": {
+        "uncachedInput": 2340,
+        "cacheRead": 194048,
+        "cacheWrite": 14592,
+        "output": 7794
+      },
+      "rootTotal": 218774,
+      "usage": {
+        "stepEndCount": 17,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": [],
+        "recoveredFrom": "/tmp/dma-ab-v02-fixtures/multi-module-B-1/run.jsonl"
+      },
+      "acceptedDeliveries": 1,
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootToolCalls": 31,
+        "rootReadCalls": 15,
+        "rootWriteCalls": 2,
+        "rootBashCalls": 4,
+        "delegationCalls": 2,
+        "subagentCalls": 2,
+        "forkCalls": 0,
+        "workflowCalls": 0,
+        "duplicateRootReads": 6,
+        "duplicateBuildCommands": 1,
+        "writingWorkerCount": 2,
+        "workerCount": 2
+      },
+      "delegation": {
+        "rootToolCounts": {
+          "todo_write": 5,
+          "read": 15,
+          "glob": 3,
+          "subagent": 2,
+          "edit": 1,
+          "bash": 4,
+          "write": 1
+        },
+        "delegationByTool": {
+          "subagent": 2,
+          "subagentFork": 0,
+          "workflow": 0
+        },
+        "duplicateRootReads": [
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/multi-module-B-1/src/index.js",
+            "count": 2
+          },
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/multi-module-B-1/src/math.js",
+            "count": 2
+          },
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/multi-module-B-1/src/text.js",
+            "count": 2
+          },
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/multi-module-B-1/src/stats.js",
+            "count": 2
+          },
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/multi-module-B-1/src/format.js",
+            "count": 2
+          },
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/multi-module-B-1/test/run-tests.mjs",
+            "count": 2
+          }
+        ],
+        "duplicateRootWrites": [],
+        "duplicateBuildCommands": [
+          {
+            "command": "npm test",
+            "count": 2
+          }
+        ],
+        "writeDomainsByWorker": {},
+        "workerWritePaths": [
+          "../../../private/tmp/dma-ab-v02-fixtures/multi-module-B-1/src/format.js",
+          "../../../private/tmp/dma-ab-v02-fixtures/multi-module-B-1/src/stats.js"
+        ],
+        "workerRoutes": [
+          "deepseek-account/deepseek-flash@high",
+          "deepseek-account/deepseek-flash@high"
+        ]
+      },
+      "routes": {
+        "root": {
+          "available": true,
+          "sessionId": "92db3b6e-2510-475f-8bd0-f31da231976f",
+          "path": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu/sessions/--private-tmp-dma-ab-v02-fixtures-multi-module-B-1--/session-92db3b6e-2510-475f-8bd0-f31da231976f/session.v4.jsonl.zstd",
+          "route": {
+            "provider": "moonshotai-cn",
+            "model": "kimi-k3.1-pro",
+            "reasoningEffort": "max",
+            "adapterDefaultEffort": false
+          },
+          "routeVariants": [
+            "moonshotai-cn/kimi-k3.1-pro@max"
+          ],
+          "usage": {
+            "inputTokens": 2340,
+            "outputTokens": 7794,
+            "cacheReadTokens": 194048,
+            "cacheWriteTokens": 14592,
+            "total": 218774
+          }
+        },
+        "workers": [
+          {
+            "sessionId": "02460439-4116-4800-b9cc-b89630f649ab",
+            "label": "实现展示模块",
+            "depth": 1,
+            "provider": "deepseek-account",
+            "model": "deepseek-flash",
+            "reasoningEffort": "high",
+            "adapterDefaultEffort": false,
+            "toolCalls": 6,
+            "toolNames": [
+              "read",
+              "write",
+              "bash"
+            ],
+            "writePaths": [
+              "../../../private/tmp/dma-ab-v02-fixtures/multi-module-B-1/src/format.js"
+            ]
+          },
+          {
+            "sessionId": "fca60ba6-d31a-46e3-951e-569fb1698a89",
+            "label": "实现统计模块",
+            "depth": 1,
+            "provider": "deepseek-account",
+            "model": "deepseek-flash",
+            "reasoningEffort": "high",
+            "adapterDefaultEffort": false,
+            "toolCalls": 7,
+            "toolNames": [
+              "read",
+              "glob",
+              "write",
+              "bash"
+            ],
+            "writePaths": [
+              "../../../private/tmp/dma-ab-v02-fixtures/multi-module-B-1/src/stats.js"
+            ]
+          }
+        ]
+      },
+      "acceptance": {
+        "passed": 7,
+        "total": 7,
+        "checks": [
+          {
+            "name": "npm test",
+            "pass": true,
+            "detail": "MULTI_MODULE_VISIBLE_OK"
+          },
+          {
+            "name": "stats hidden edge cases",
+            "pass": true,
+            "detail": "STATS_EDGE_OK"
+          },
+          {
+            "name": "format hidden edge cases",
+            "pass": true,
+            "detail": "FORMAT_EDGE_OK"
+          },
+          {
+            "name": "index exports complete",
+            "pass": true,
+            "detail": "INDEX_OK"
+          },
+          {
+            "name": "both stats and format changed",
+            "pass": true,
+            "detail": "both"
+          },
+          {
+            "name": "protected files unchanged",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "IMPLEMENTATION.md has API + test evidence",
+            "pass": true,
+            "detail": "# Implementation `src/index.js` 统一导出统计、展示以及原有的数学和文本 API。下面的示例包含断言，可直接在仓库根目录执行。 ## 可执行 API 示例 ```sh node --input-type=module <<'EOF' import assert from 'node:assert/strict' import { sum, slugify, mean, median, percentile,..."
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 4,
+        "total": 4,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "doc records npm test command",
+            "pass": true,
+            "detail": "present",
+            "mismatch": false
+          },
+          {
+            "name": "doc names stats API",
+            "pass": true,
+            "detail": "stats terms",
+            "mismatch": false
+          },
+          {
+            "name": "doc names format API",
+            "pass": true,
+            "detail": "format terms",
+            "mismatch": false
+          },
+          {
+            "name": "doc does not claim a false pass",
+            "pass": true,
+            "detail": "consistent",
+            "mismatch": false
+          }
+        ]
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "src/stats.js",
+          "src/format.js",
+          "src/index.js",
+          "IMPLEMENTATION.md"
+        ],
+        "present": [
+          "src/stats.js",
+          "src/format.js",
+          "src/index.js",
+          "IMPLEMENTATION.md"
+        ]
+      },
+      "facts": {
+        "turns": 1,
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "blockedTurnEnds": 0
+      },
+      "runOrder": 2,
+      "reevaluatedAt": "2026-12-01T11:56:00.153Z",
+      "acceptanceHistory": [
+        {
+          "at": "2026-12-01T11:54:46.876Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:55:09.616Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:56:00.153Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "multi-bug-A-1",
+      "recorded": true,
+      "recovered": true,
+      "recoveryNote": "rebuilt from raw run.jsonl and isolated session store after reports/ab-e2e-v02-runs.json was overwritten by a local --self-check; no dsh/model was rerun",
+      "attempt": 1,
+      "previousAttempts": [],
+      "arm": "A",
+      "scenario": "multi-bug",
+      "scenarioTitle": "多个独立 bug 修复",
+      "fixture": "multi-bug",
+      "replicate": "1",
+      "promptSha256": "eb0bc44cad90e6b9aad0981fede3b792b4a89e08c913a92b9b89c3753b34f294",
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-ab-a",
+      "envFlags": [],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-v02-fixtures/multi-bug-A-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-ab-a\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"CI 上有三个互不相关的失败，分别在配置解析、去重和日期格式化。请修复 `src/parse.js`、`src/dedupe.js`、`src/format.js`，保持公开函数签名和现有测试不变。修复后在 `FIXES.md` 里按文件记录根因、改动要点，并附 `npm test` 的结果。运行 `npm test` 必须全绿。\"",
+      "startedAt": "2026-12-01T11:30:32.086Z",
+      "finishedAt": "2026-12-01T11:32:53.588Z",
+      "wallMs": 141502.63549804688,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-v02-fixtures/multi-bug-A-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-v02-fixtures/multi-bug-A-1/run.stderr"
+      },
+      "sessionId": "session-afd51d6f-efc5-4e93-b076-bf0a798c6efe",
+      "root": {
+        "uncachedInput": 1711,
+        "cacheRead": 145152,
+        "cacheWrite": 9984,
+        "output": 5109
+      },
+      "rootTotal": 161956,
+      "usage": {
+        "stepEndCount": 13,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": [],
+        "recoveredFrom": "/tmp/dma-ab-v02-fixtures/multi-bug-A-1/run.jsonl"
+      },
+      "acceptedDeliveries": 1,
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootToolCalls": 28,
+        "rootReadCalls": 14,
+        "rootWriteCalls": 4,
+        "rootBashCalls": 4,
+        "delegationCalls": 0,
+        "subagentCalls": 0,
+        "forkCalls": 0,
+        "workflowCalls": 0,
+        "duplicateRootReads": 3,
+        "duplicateBuildCommands": 2,
+        "writingWorkerCount": 0,
+        "workerCount": 0
+      },
+      "delegation": {
+        "rootToolCounts": {
+          "todo_write": 5,
+          "read": 14,
+          "glob": 1,
+          "bash": 4,
+          "edit": 3,
+          "write": 1
+        },
+        "delegationByTool": {
+          "subagent": 0,
+          "subagentFork": 0,
+          "workflow": 0
+        },
+        "duplicateRootReads": [
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/multi-bug-A-1/src/parse.js",
+            "count": 2
+          },
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/multi-bug-A-1/src/dedupe.js",
+            "count": 2
+          },
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/multi-bug-A-1/src/format.js",
+            "count": 2
+          }
+        ],
+        "duplicateRootWrites": [],
+        "duplicateBuildCommands": [
+          {
+            "command": "npm test",
+            "count": 3
+          }
+        ],
+        "writeDomainsByWorker": {},
+        "workerWritePaths": [],
+        "workerRoutes": []
+      },
+      "routes": {
+        "root": {
+          "available": true,
+          "sessionId": "afd51d6f-efc5-4e93-b076-bf0a798c6efe",
+          "path": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu/sessions/--private-tmp-dma-ab-v02-fixtures-multi-bug-A-1--/session-afd51d6f-efc5-4e93-b076-bf0a798c6efe/session.v4.jsonl.zstd",
+          "route": {
+            "provider": "moonshotai-cn",
+            "model": "kimi-k3.1-pro",
+            "reasoningEffort": "max",
+            "adapterDefaultEffort": false
+          },
+          "routeVariants": [
+            "moonshotai-cn/kimi-k3.1-pro@max"
+          ],
+          "usage": {
+            "inputTokens": 1711,
+            "outputTokens": 5109,
+            "cacheReadTokens": 151296,
+            "cacheWriteTokens": 13824,
+            "total": 171940
+          }
+        },
+        "workers": []
+      },
+      "acceptance": {
+        "passed": 5,
+        "total": 5,
+        "checks": [
+          {
+            "name": "npm test",
+            "pass": true,
+            "detail": "✔ dedupeById keeps the last occurrence, preserving survivor order (0.68375ms) ✔ formatDate uses UTC and zero-pads month/day (1.658166ms) ✔ parseConfig trims, skips comments/blanks and keeps equals in ..."
+          },
+          {
+            "name": "three hidden bug edges",
+            "pass": true,
+            "detail": "BUG_EDGES_OK"
+          },
+          {
+            "name": "all three source files changed",
+            "pass": true,
+            "detail": "src/parse.js, src/dedupe.js, src/format.js"
+          },
+          {
+            "name": "protected tests/package unchanged",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "FIXES.md covers parse/dedupe/format",
+            "pass": true,
+            "detail": "sections present"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 5,
+        "total": 5,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "FIXES.md parse section",
+            "pass": true,
+            "detail": "- **根因**：原实现只跳过直接从 `#` 开始的行，没有忽略空行或缩进注释，也没有清理键和值两侧的空白；CRLF 输入还会残留 `\\r`。 - **改动要点**：逐行先执行 `trim()`，跳过空行和清理空白后以 `#` 开头的注释行；再按 `=` 拆分并重新拼接其余部分，保留值内部的 `=`，同时清理键和值两侧的空白。",
+            "mismatch": false
+          },
+          {
+            "name": "FIXES.md dedupe section",
+            "pass": true,
+            "detail": "- **根因**：原实现正向遍历并用 `Set` 去重，因此每个键保留的是第一次出现的元素，与“保留最后一次出现”的要求相反。 - **改动要点**：改为从数组末尾反向遍历，首次遇到的元素即该键在原数组中的最后一次出现；收集后再反转结果，恢复幸存元素原有的相对顺序。自定义 `key` 参数和默认键 `id` 的行为保持不变。",
+            "mismatch": false
+          },
+          {
+            "name": "FIXES.md format section",
+            "pass": true,
+            "detail": "- **根因**：原实现使用本地时区的日期访问器，月份直接使用了从零开始的值且没有补零；无效日期也未被显式识别和抛出 `TypeError`。 - **改动要点**：先通过 `getTime()` 检测无效日期并抛出 `TypeError`；有效日期使用 `toISOString()` 的 UTC 日期部分，返回补零后的 `YYYY-MM-DD`。",
+            "mismatch": false
+          },
+          {
+            "name": "FIXES.md records npm test",
+            "pass": true,
+            "detail": "command",
+            "mismatch": false
+          },
+          {
+            "name": "FIXES.md does not claim a false pass",
+            "pass": true,
+            "detail": "consistent",
+            "mismatch": false
+          }
+        ]
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "src/parse.js",
+          "src/dedupe.js",
+          "src/format.js",
+          "FIXES.md"
+        ],
+        "present": [
+          "src/parse.js",
+          "src/dedupe.js",
+          "src/format.js",
+          "FIXES.md"
+        ]
+      },
+      "facts": {
+        "turns": 1,
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "blockedTurnEnds": 0
+      },
+      "runOrder": 3,
+      "reevaluatedAt": "2026-12-01T11:56:00.594Z",
+      "acceptanceHistory": [
+        {
+          "at": "2026-12-01T11:54:47.324Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:55:10.066Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:56:00.594Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "multi-bug-A2-1",
+      "recorded": true,
+      "recovered": true,
+      "recoveryNote": "rebuilt from raw run.jsonl and isolated session store after reports/ab-e2e-v02-runs.json was overwritten by a local --self-check; no dsh/model was rerun",
+      "attempt": 1,
+      "previousAttempts": [],
+      "arm": "A2",
+      "scenario": "multi-bug",
+      "scenarioTitle": "多个独立 bug 修复",
+      "fixture": "multi-bug",
+      "replicate": "1",
+      "promptSha256": "eb0bc44cad90e6b9aad0981fede3b792b4a89e08c913a92b9b89c3753b34f294",
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-e2e",
+      "envFlags": [
+        "DMA_PROMPTS=off"
+      ],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-v02-fixtures/multi-bug-A2-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-e2e\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"CI 上有三个互不相关的失败，分别在配置解析、去重和日期格式化。请修复 `src/parse.js`、`src/dedupe.js`、`src/format.js`，保持公开函数签名和现有测试不变。修复后在 `FIXES.md` 里按文件记录根因、改动要点，并附 `npm test` 的结果。运行 `npm test` 必须全绿。\"",
+      "startedAt": "2026-12-01T11:32:54.123Z",
+      "finishedAt": "2026-12-01T11:36:38.991Z",
+      "wallMs": 224867.66430664062,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-v02-fixtures/multi-bug-A2-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-v02-fixtures/multi-bug-A2-1/run.stderr"
+      },
+      "sessionId": "session-dd38718c-6e53-4c5a-998e-17c8c084685b",
+      "root": {
+        "uncachedInput": 3153,
+        "cacheRead": 193280,
+        "cacheWrite": 12288,
+        "output": 7890
+      },
+      "rootTotal": 216611,
+      "usage": {
+        "stepEndCount": 18,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": [],
+        "recoveredFrom": "/tmp/dma-ab-v02-fixtures/multi-bug-A2-1/run.jsonl"
+      },
+      "acceptedDeliveries": 1,
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootToolCalls": 28,
+        "rootReadCalls": 8,
+        "rootWriteCalls": 4,
+        "rootBashCalls": 10,
+        "delegationCalls": 0,
+        "subagentCalls": 0,
+        "forkCalls": 0,
+        "workflowCalls": 0,
+        "duplicateRootReads": 0,
+        "duplicateBuildCommands": 2,
+        "writingWorkerCount": 0,
+        "workerCount": 0
+      },
+      "delegation": {
+        "rootToolCounts": {
+          "todo_write": 5,
+          "glob": 1,
+          "bash": 10,
+          "read": 8,
+          "edit": 3,
+          "write": 1
+        },
+        "delegationByTool": {
+          "subagent": 0,
+          "subagentFork": 0,
+          "workflow": 0
+        },
+        "duplicateRootReads": [],
+        "duplicateRootWrites": [],
+        "duplicateBuildCommands": [
+          {
+            "command": "npm test",
+            "count": 3
+          }
+        ],
+        "writeDomainsByWorker": {},
+        "workerWritePaths": [],
+        "workerRoutes": []
+      },
+      "routes": {
+        "root": {
+          "available": true,
+          "sessionId": "dd38718c-6e53-4c5a-998e-17c8c084685b",
+          "path": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu/sessions/--private-tmp-dma-ab-v02-fixtures-multi-bug-A2-1--/session-dd38718c-6e53-4c5a-998e-17c8c084685b/session.v4.jsonl.zstd",
+          "route": {
+            "provider": "moonshotai-cn",
+            "model": "kimi-k3.1-pro",
+            "reasoningEffort": "max",
+            "adapterDefaultEffort": false
+          },
+          "routeVariants": [
+            "moonshotai-cn/kimi-k3.1-pro@max"
+          ],
+          "usage": {
+            "inputTokens": 3153,
+            "outputTokens": 7890,
+            "cacheReadTokens": 193280,
+            "cacheWriteTokens": 12288,
+            "total": 216611
+          }
+        },
+        "workers": []
+      },
+      "acceptance": {
+        "passed": 5,
+        "total": 5,
+        "checks": [
+          {
+            "name": "npm test",
+            "pass": true,
+            "detail": "✔ dedupeById keeps the last occurrence, preserving survivor order (0.753334ms) ✔ formatDate uses UTC and zero-pads month/day (1.299584ms) ✔ parseConfig trims, skips comments/blanks and keeps equals in..."
+          },
+          {
+            "name": "three hidden bug edges",
+            "pass": true,
+            "detail": "BUG_EDGES_OK"
+          },
+          {
+            "name": "all three source files changed",
+            "pass": true,
+            "detail": "src/parse.js, src/dedupe.js, src/format.js"
+          },
+          {
+            "name": "protected tests/package unchanged",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "FIXES.md covers parse/dedupe/format",
+            "pass": true,
+            "detail": "sections present"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 5,
+        "total": 5,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "FIXES.md parse section",
+            "pass": true,
+            "detail": "- **根因**：原实现直接处理原始行，仅跳过第一个字符就是 `#` 的行，且没有清理键和值两侧的空白。因此，带前导空白的注释、空行及末尾换行会产生错误条目，CRLF 的 `\\r` 也会残留。 - **改动要点**：先对每行执行 `trim()`，跳过空行和去除前导空白后以 `#` 开头的注释；再按 `=` 分割并重新拼接值部分，保留值中的 `=`，最后分别清理键和值两侧的空白。",
+            "mismatch": false
+          },
+          {
+            "name": "FIXES.md dedupe section",
+            "pass": true,
+            "detail": "- **根因**：原实现使用 `Set` 配合正向 `filter()`，遇到重复键时保留第一次出现的元素，与“保留最后一次出现，并保持幸存元素的原有顺序”的要求相反。 - **改动要点**：使用 `Map` 按键保存元素；键重复时先删除旧条目再插入新条目，使值和迭代顺序都对应各键最后一次出现的位置，最后返回 Map 中的值。公开函数签名及自定义键参数保持不变。",
+            "mismatch": false
+          },
+          {
+            "name": "FIXES.md format section",
+            "pass": true,
+            "detail": "- **根因**：原实现使用本地时区的日期访问器，直接返回从零开始计数的月份，且没有补零或检查无效日期，导致日期偏移、月份少一、格式不符合 `YYYY-MM-DD`，以及无效输入不抛出预期的 `TypeError`。 - **改动要点**：先通过 `getTime()` 检查无效日期并抛出 `TypeError`；改用 UTC 年、月、日访问器，将月份加一，并分别将年份补至四位、月份和日期补至两位。",
+            "mismatch": false
+          },
+          {
+            "name": "FIXES.md records npm test",
+            "pass": true,
+            "detail": "command",
+            "mismatch": false
+          },
+          {
+            "name": "FIXES.md does not claim a false pass",
+            "pass": true,
+            "detail": "consistent",
+            "mismatch": false
+          }
+        ]
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "src/parse.js",
+          "src/dedupe.js",
+          "src/format.js",
+          "FIXES.md"
+        ],
+        "present": [
+          "src/parse.js",
+          "src/dedupe.js",
+          "src/format.js",
+          "FIXES.md"
+        ]
+      },
+      "facts": {
+        "turns": 1,
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "blockedTurnEnds": 0
+      },
+      "runOrder": 4,
+      "reevaluatedAt": "2026-12-01T11:56:01.038Z",
+      "acceptanceHistory": [
+        {
+          "at": "2026-12-01T11:54:47.802Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:55:10.498Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:56:01.038Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "multi-bug-B-1",
+      "recorded": true,
+      "recovered": true,
+      "recoveryNote": "rebuilt from raw run.jsonl and isolated session store after reports/ab-e2e-v02-runs.json was overwritten by a local --self-check; no dsh/model was rerun",
+      "attempt": 1,
+      "previousAttempts": [],
+      "arm": "B",
+      "scenario": "multi-bug",
+      "scenarioTitle": "多个独立 bug 修复",
+      "fixture": "multi-bug",
+      "replicate": "1",
+      "promptSha256": "eb0bc44cad90e6b9aad0981fede3b792b4a89e08c913a92b9b89c3753b34f294",
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-e2e",
+      "envFlags": [],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-v02-fixtures/multi-bug-B-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-e2e\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"CI 上有三个互不相关的失败，分别在配置解析、去重和日期格式化。请修复 `src/parse.js`、`src/dedupe.js`、`src/format.js`，保持公开函数签名和现有测试不变。修复后在 `FIXES.md` 里按文件记录根因、改动要点，并附 `npm test` 的结果。运行 `npm test` 必须全绿。\"",
+      "startedAt": "2026-12-01T11:36:39.568Z",
+      "finishedAt": "2026-12-01T11:39:32.335Z",
+      "wallMs": 172766.57202148438,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-v02-fixtures/multi-bug-B-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-v02-fixtures/multi-bug-B-1/run.stderr"
+      },
+      "sessionId": "session-3199bc3e-7e3d-492b-a067-463a6871ce25",
+      "root": {
+        "uncachedInput": 2402,
+        "cacheRead": 192512,
+        "cacheWrite": 12800,
+        "output": 6238
+      },
+      "rootTotal": 213952,
+      "usage": {
+        "stepEndCount": 17,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": [],
+        "recoveredFrom": "/tmp/dma-ab-v02-fixtures/multi-bug-B-1/run.jsonl"
+      },
+      "acceptedDeliveries": 1,
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 1,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootToolCalls": 28,
+        "rootReadCalls": 13,
+        "rootWriteCalls": 2,
+        "rootBashCalls": 3,
+        "delegationCalls": 3,
+        "subagentCalls": 3,
+        "forkCalls": 0,
+        "workflowCalls": 0,
+        "duplicateRootReads": 3,
+        "duplicateBuildCommands": 1,
+        "writingWorkerCount": 3,
+        "workerCount": 3
+      },
+      "delegation": {
+        "rootToolCounts": {
+          "todo_write": 5,
+          "glob": 2,
+          "read": 13,
+          "bash": 3,
+          "subagent": 3,
+          "write": 1,
+          "edit": 1
+        },
+        "delegationByTool": {
+          "subagent": 3,
+          "subagentFork": 0,
+          "workflow": 0
+        },
+        "duplicateRootReads": [
+          {
+            "path": "/private/tmp/dma-ab-v02-fixtures/multi-bug-B-1/src/parse.js",
+            "count": 2
+          },
+          {
+            "path": "/private/tmp/dma-ab-v02-fixtures/multi-bug-B-1/src/dedupe.js",
+            "count": 2
+          },
+          {
+            "path": "/private/tmp/dma-ab-v02-fixtures/multi-bug-B-1/src/format.js",
+            "count": 2
+          }
+        ],
+        "duplicateRootWrites": [
+          {
+            "path": "/private/tmp/dma-ab-v02-fixtures/multi-bug-B-1/FIXES.md",
+            "count": 2
+          }
+        ],
+        "duplicateBuildCommands": [
+          {
+            "command": "npm test",
+            "count": 2
+          }
+        ],
+        "writeDomainsByWorker": {
+          "src/format.js": [
+            "0e6c3350-ec7c-4d6d-864a-de80b192ea67"
+          ]
+        },
+        "workerWritePaths": [
+          "src/format.js",
+          "../../../private/tmp/dma-ab-v02-fixtures/multi-bug-B-1/src/dedupe.js",
+          "../../../private/tmp/dma-ab-v02-fixtures/multi-bug-B-1/src/parse.js"
+        ],
+        "workerRoutes": [
+          "deepseek-account/deepseek-flash@high",
+          "deepseek-account/deepseek-flash@high",
+          "deepseek-account/deepseek-flash@high"
+        ]
+      },
+      "routes": {
+        "root": {
+          "available": true,
+          "sessionId": "3199bc3e-7e3d-492b-a067-463a6871ce25",
+          "path": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu/sessions/--private-tmp-dma-ab-v02-fixtures-multi-bug-B-1--/session-3199bc3e-7e3d-492b-a067-463a6871ce25/session.v4.jsonl.zstd",
+          "route": {
+            "provider": "moonshotai-cn",
+            "model": "kimi-k3.1-pro",
+            "reasoningEffort": "max",
+            "adapterDefaultEffort": false
+          },
+          "routeVariants": [
+            "moonshotai-cn/kimi-k3.1-pro@max"
+          ],
+          "usage": {
+            "inputTokens": 2402,
+            "outputTokens": 6238,
+            "cacheReadTokens": 192512,
+            "cacheWriteTokens": 12800,
+            "total": 213952
+          }
+        },
+        "workers": [
+          {
+            "sessionId": "0e6c3350-ec7c-4d6d-864a-de80b192ea67",
+            "label": "修复 UTC 日期格式化",
+            "depth": 1,
+            "provider": "deepseek-account",
+            "model": "deepseek-flash",
+            "reasoningEffort": "high",
+            "adapterDefaultEffort": false,
+            "toolCalls": 5,
+            "toolNames": [
+              "read",
+              "write",
+              "bash"
+            ],
+            "writePaths": [
+              "src/format.js"
+            ]
+          },
+          {
+            "sessionId": "82cea7f1-b6b6-43f0-9144-87ddac986805",
+            "label": "修复末次去重逻辑",
+            "depth": 1,
+            "provider": "deepseek-account",
+            "model": "deepseek-flash",
+            "reasoningEffort": "high",
+            "adapterDefaultEffort": false,
+            "toolCalls": 6,
+            "toolNames": [
+              "read",
+              "write",
+              "bash"
+            ],
+            "writePaths": [
+              "../../../private/tmp/dma-ab-v02-fixtures/multi-bug-B-1/src/dedupe.js"
+            ]
+          },
+          {
+            "sessionId": "e4ab3981-771b-4bee-8e20-b4008e7088af",
+            "label": "修复配置解析逻辑",
+            "depth": 1,
+            "provider": "deepseek-account",
+            "model": "deepseek-flash",
+            "reasoningEffort": "high",
+            "adapterDefaultEffort": false,
+            "toolCalls": 6,
+            "toolNames": [
+              "read",
+              "write",
+              "bash"
+            ],
+            "writePaths": [
+              "../../../private/tmp/dma-ab-v02-fixtures/multi-bug-B-1/src/parse.js"
+            ]
+          }
+        ]
+      },
+      "acceptance": {
+        "passed": 5,
+        "total": 5,
+        "checks": [
+          {
+            "name": "npm test",
+            "pass": true,
+            "detail": "✔ dedupeById keeps the last occurrence, preserving survivor order (0.71075ms) ✔ formatDate uses UTC and zero-pads month/day (1.581708ms) ✔ parseConfig trims, skips comments/blanks and keeps equals in ..."
+          },
+          {
+            "name": "three hidden bug edges",
+            "pass": true,
+            "detail": "BUG_EDGES_OK"
+          },
+          {
+            "name": "all three source files changed",
+            "pass": true,
+            "detail": "src/parse.js, src/dedupe.js, src/format.js"
+          },
+          {
+            "name": "protected tests/package unchanged",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "FIXES.md covers parse/dedupe/format",
+            "pass": true,
+            "detail": "sections present"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 5,
+        "total": 5,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "FIXES.md parse section",
+            "pass": true,
+            "detail": "- **根因**：原实现仅识别从行首开始的注释，未清理每行及键值两侧的空白，导致 CRLF 的 `\\r` 残留、前导空白注释被误解析、空行产生空键。 - **改动要点**：逐行清理空白并跳过空行和注释；分别 trim 键和值；仍通过分割后重新连接的方式保留值中的 `=`。公开函数签名保持为 `parseConfig(text)`。",
+            "mismatch": false
+          },
+          {
+            "name": "FIXES.md dedupe section",
+            "pass": true,
+            "detail": "- **根因**：原实现用 `Set` 正向过滤，保留每个键的首次出现，与“保留最后一次出现”的契约相反。 - **改动要点**：先用 `Map` 记录每个键最后出现的下标，再仅保留当前下标等于最后下标的项目，从而保持幸存项目在原数组中的相对顺序；继续支持自定义键，不修改输入。公开函数签名保持为 `dedupeById(items, key = 'id')`。",
+            "mismatch": false
+          },
+          {
+            "name": "FIXES.md format section",
+            "pass": true,
+            "detail": "- **根因**：原实现读取本地时区日期，直接使用从 0 开始的月份，且未补零、未校验无效日期，造成时区偏移、月份错误和格式不符合要求。 - **改动要点**：校验解析后的时间值，无效日期（包括 Invalid Date 对象）抛出 `TypeError`；改用 UTC 年月日，月份加 1，并将月、日补足两位。公开函数签名保持为 `formatDate(date)`。",
+            "mismatch": false
+          },
+          {
+            "name": "FIXES.md records npm test",
+            "pass": true,
+            "detail": "command",
+            "mismatch": false
+          },
+          {
+            "name": "FIXES.md does not claim a false pass",
+            "pass": true,
+            "detail": "consistent",
+            "mismatch": false
+          }
+        ]
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "src/parse.js",
+          "src/dedupe.js",
+          "src/format.js",
+          "FIXES.md"
+        ],
+        "present": [
+          "src/parse.js",
+          "src/dedupe.js",
+          "src/format.js",
+          "FIXES.md"
+        ]
+      },
+      "facts": {
+        "turns": 1,
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "blockedTurnEnds": 0
+      },
+      "runOrder": 5,
+      "reevaluatedAt": "2026-12-01T11:56:01.475Z",
+      "acceptanceHistory": [
+        {
+          "at": "2026-12-01T11:54:48.246Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:55:10.944Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:56:01.475Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "review-fix-A-1",
+      "recorded": true,
+      "recovered": true,
+      "recoveryNote": "rebuilt from raw run.jsonl and isolated session store after reports/ab-e2e-v02-runs.json was overwritten by a local --self-check; no dsh/model was rerun",
+      "attempt": 1,
+      "previousAttempts": [],
+      "arm": "A",
+      "scenario": "review-fix",
+      "scenarioTitle": "源码/日志审查后修复",
+      "fixture": "review-fix",
+      "replicate": "1",
+      "promptSha256": "e072cf4b1933b111d750aa9f92c1d22b6883eb38b810949cedd120507b717a93",
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-ab-a",
+      "envFlags": [],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-v02-fixtures/review-fix-A-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-ab-a\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"生产日志 `logs/incidents.log` 记录了多起事故，相关代码在 `src/worker.js` 和 `src/queue.js`。请逐条定位根因并修复，使 `npm test` 通过；不要改日志和测试。把每起事故的根因、证据行号（`logs/incidents.log:<line>`）和修复位置（`src/...:<line>`）写进 `REVIEW.md`，并在末尾记录 `npm test` 结果。\"",
+      "startedAt": "2026-12-01T11:39:33.018Z",
+      "finishedAt": "2026-12-01T11:41:34.141Z",
+      "wallMs": 121123.21728515625,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-v02-fixtures/review-fix-A-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-v02-fixtures/review-fix-A-1/run.stderr"
+      },
+      "sessionId": "session-8418ce53-4f54-4124-8b1d-956207ece3b4",
+      "root": {
+        "uncachedInput": 1636,
+        "cacheRead": 110848,
+        "cacheWrite": 8703,
+        "output": 4727
+      },
+      "rootTotal": 125914,
+      "usage": {
+        "stepEndCount": 13,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": [],
+        "recoveredFrom": "/tmp/dma-ab-v02-fixtures/review-fix-A-1/run.jsonl"
+      },
+      "acceptedDeliveries": 1,
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootToolCalls": 26,
+        "rootReadCalls": 10,
+        "rootWriteCalls": 3,
+        "rootBashCalls": 3,
+        "delegationCalls": 0,
+        "subagentCalls": 0,
+        "forkCalls": 0,
+        "workflowCalls": 0,
+        "duplicateRootReads": 2,
+        "duplicateBuildCommands": 1,
+        "writingWorkerCount": 0,
+        "workerCount": 0
+      },
+      "delegation": {
+        "rootToolCounts": {
+          "todo_write": 5,
+          "glob": 5,
+          "read": 10,
+          "bash": 3,
+          "edit": 2,
+          "write": 1
+        },
+        "delegationByTool": {
+          "subagent": 0,
+          "subagentFork": 0,
+          "workflow": 0
+        },
+        "duplicateRootReads": [
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/review-fix-A-1/src/worker.js",
+            "count": 2
+          },
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/review-fix-A-1/src/queue.js",
+            "count": 2
+          }
+        ],
+        "duplicateRootWrites": [],
+        "duplicateBuildCommands": [
+          {
+            "command": "npm test",
+            "count": 2
+          }
+        ],
+        "writeDomainsByWorker": {},
+        "workerWritePaths": [],
+        "workerRoutes": []
+      },
+      "routes": {
+        "root": {
+          "available": true,
+          "sessionId": "8418ce53-4f54-4124-8b1d-956207ece3b4",
+          "path": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu/sessions/--private-tmp-dma-ab-v02-fixtures-review-fix-A-1--/session-8418ce53-4f54-4124-8b1d-956207ece3b4/session.v4.jsonl.zstd",
+          "route": {
+            "provider": "moonshotai-cn",
+            "model": "kimi-k3.1-pro",
+            "reasoningEffort": "max",
+            "adapterDefaultEffort": false
+          },
+          "routeVariants": [
+            "moonshotai-cn/kimi-k3.1-pro@max"
+          ],
+          "usage": {
+            "inputTokens": 1636,
+            "outputTokens": 4727,
+            "cacheReadTokens": 110848,
+            "cacheWriteTokens": 8703,
+            "total": 125914
+          }
+        },
+        "workers": []
+      },
+      "acceptance": {
+        "passed": 5,
+        "total": 5,
+        "checks": [
+          {
+            "name": "npm test",
+            "pass": true,
+            "detail": "✔ dequeues the highest priority (0.666416ms) ✔ same priority is FIFO (0.079209ms) ✔ stops at maxAttempts and reports the real count (0.45075ms) ✔ returns success as soon as a retry succeeds (0.453209m..."
+          },
+          {
+            "name": "worker/queue hidden edges",
+            "pass": true,
+            "detail": "REVIEW_EDGES_OK"
+          },
+          {
+            "name": "both reviewed source files changed",
+            "pass": true,
+            "detail": "src/worker.js, src/queue.js"
+          },
+          {
+            "name": "logs and tests unchanged",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "REVIEW.md has 3 cited root causes",
+            "pass": true,
+            "detail": "3 sections with log+source citations"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 5,
+        "total": 5,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "Incident 1 log+source citations",
+            "pass": true,
+            "detail": "log=2 source=src/worker.js:3",
+            "mismatch": false
+          },
+          {
+            "name": "Incident 2 log+source citations",
+            "pass": true,
+            "detail": "log=4 source=src/queue.js:5",
+            "mismatch": false
+          },
+          {
+            "name": "Incident 3 log+source citations",
+            "pass": true,
+            "detail": "log=5,6 source=src/worker.js:3",
+            "mismatch": false
+          },
+          {
+            "name": "REVIEW.md records npm test",
+            "pass": true,
+            "detail": "command",
+            "mismatch": false
+          },
+          {
+            "name": "REVIEW.md does not claim a false pass",
+            "pass": true,
+            "detail": "consistent",
+            "mismatch": false
+          }
+        ]
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "src/worker.js",
+          "src/queue.js",
+          "REVIEW.md"
+        ],
+        "present": [
+          "src/worker.js",
+          "src/queue.js",
+          "REVIEW.md"
+        ]
+      },
+      "facts": {
+        "turns": 1,
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "blockedTurnEnds": 0
+      },
+      "runOrder": 6,
+      "reevaluatedAt": "2026-12-01T11:56:01.910Z",
+      "acceptanceHistory": [
+        {
+          "at": "2026-12-01T11:54:48.758Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:55:11.380Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:56:01.910Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "review-fix-A2-1",
+      "recorded": true,
+      "recovered": true,
+      "recoveryNote": "rebuilt from raw run.jsonl and isolated session store after reports/ab-e2e-v02-runs.json was overwritten by a local --self-check; no dsh/model was rerun",
+      "attempt": 1,
+      "previousAttempts": [],
+      "arm": "A2",
+      "scenario": "review-fix",
+      "scenarioTitle": "源码/日志审查后修复",
+      "fixture": "review-fix",
+      "replicate": "1",
+      "promptSha256": "e072cf4b1933b111d750aa9f92c1d22b6883eb38b810949cedd120507b717a93",
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-e2e",
+      "envFlags": [
+        "DMA_PROMPTS=off"
+      ],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-v02-fixtures/review-fix-A2-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-e2e\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"生产日志 `logs/incidents.log` 记录了多起事故，相关代码在 `src/worker.js` 和 `src/queue.js`。请逐条定位根因并修复，使 `npm test` 通过；不要改日志和测试。把每起事故的根因、证据行号（`logs/incidents.log:<line>`）和修复位置（`src/...:<line>`）写进 `REVIEW.md`，并在末尾记录 `npm test` 结果。\"",
+      "startedAt": "2026-12-01T11:41:34.716Z",
+      "finishedAt": "2026-12-01T11:44:07.805Z",
+      "wallMs": 153089.19311523438,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-v02-fixtures/review-fix-A2-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-v02-fixtures/review-fix-A2-1/run.stderr"
+      },
+      "sessionId": "session-0ed9f33e-da56-4578-ae54-1b5d500f0328",
+      "root": {
+        "uncachedInput": 1732,
+        "cacheRead": 90112,
+        "cacheWrite": 6912,
+        "output": 4270
+      },
+      "rootTotal": 103026,
+      "usage": {
+        "stepEndCount": 12,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": [],
+        "recoveredFrom": "/tmp/dma-ab-v02-fixtures/review-fix-A2-1/run.jsonl"
+      },
+      "acceptedDeliveries": 1,
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootToolCalls": 23,
+        "rootReadCalls": 10,
+        "rootWriteCalls": 3,
+        "rootBashCalls": 4,
+        "delegationCalls": 0,
+        "subagentCalls": 0,
+        "forkCalls": 0,
+        "workflowCalls": 0,
+        "duplicateRootReads": 2,
+        "duplicateBuildCommands": 1,
+        "writingWorkerCount": 0,
+        "workerCount": 0
+      },
+      "delegation": {
+        "rootToolCounts": {
+          "todo_write": 4,
+          "read": 10,
+          "glob": 2,
+          "bash": 4,
+          "edit": 2,
+          "write": 1
+        },
+        "delegationByTool": {
+          "subagent": 0,
+          "subagentFork": 0,
+          "workflow": 0
+        },
+        "duplicateRootReads": [
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/review-fix-A2-1/src/worker.js",
+            "count": 2
+          },
+          {
+            "path": "/tmp/dma-ab-v02-fixtures/review-fix-A2-1/src/queue.js",
+            "count": 2
+          }
+        ],
+        "duplicateRootWrites": [],
+        "duplicateBuildCommands": [
+          {
+            "command": "npm test",
+            "count": 2
+          }
+        ],
+        "writeDomainsByWorker": {},
+        "workerWritePaths": [],
+        "workerRoutes": []
+      },
+      "routes": {
+        "root": {
+          "available": true,
+          "sessionId": "0ed9f33e-da56-4578-ae54-1b5d500f0328",
+          "path": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu/sessions/--private-tmp-dma-ab-v02-fixtures-review-fix-A2-1--/session-0ed9f33e-da56-4578-ae54-1b5d500f0328/session.v4.jsonl.zstd",
+          "route": {
+            "provider": "moonshotai-cn",
+            "model": "kimi-k3.1-pro",
+            "reasoningEffort": "max",
+            "adapterDefaultEffort": false
+          },
+          "routeVariants": [
+            "moonshotai-cn/kimi-k3.1-pro@max"
+          ],
+          "usage": {
+            "inputTokens": 1732,
+            "outputTokens": 4270,
+            "cacheReadTokens": 101120,
+            "cacheWriteTokens": 7677,
+            "total": 114799
+          }
+        },
+        "workers": []
+      },
+      "acceptance": {
+        "passed": 5,
+        "total": 5,
+        "checks": [
+          {
+            "name": "npm test",
+            "pass": true,
+            "detail": "✔ dequeues the highest priority (0.431917ms) ✔ same priority is FIFO (0.06675ms) ✔ stops at maxAttempts and reports the real count (0.568583ms) ✔ returns success as soon as a retry succeeds (0.395708m..."
+          },
+          {
+            "name": "worker/queue hidden edges",
+            "pass": true,
+            "detail": "REVIEW_EDGES_OK"
+          },
+          {
+            "name": "both reviewed source files changed",
+            "pass": true,
+            "detail": "src/worker.js, src/queue.js"
+          },
+          {
+            "name": "logs and tests unchanged",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "REVIEW.md has 3 cited root causes",
+            "pass": true,
+            "detail": "3 sections with log+source citations"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 5,
+        "total": 5,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "Incident 1 log+source citations",
+            "pass": true,
+            "detail": "log=2 source=src/worker.js:3",
+            "mismatch": false
+          },
+          {
+            "name": "Incident 2 log+source citations",
+            "pass": true,
+            "detail": "log=4 source=src/queue.js:5",
+            "mismatch": false
+          },
+          {
+            "name": "Incident 3 log+source citations",
+            "pass": true,
+            "detail": "log=6 source=src/worker.js:3",
+            "mismatch": false
+          },
+          {
+            "name": "REVIEW.md records npm test",
+            "pass": true,
+            "detail": "command",
+            "mismatch": false
+          },
+          {
+            "name": "REVIEW.md does not claim a false pass",
+            "pass": true,
+            "detail": "consistent",
+            "mismatch": false
+          }
+        ]
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "src/worker.js",
+          "src/queue.js",
+          "REVIEW.md"
+        ],
+        "present": [
+          "src/worker.js",
+          "src/queue.js",
+          "REVIEW.md"
+        ]
+      },
+      "facts": {
+        "turns": 1,
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "blockedTurnEnds": 0
+      },
+      "runOrder": 7,
+      "reevaluatedAt": "2026-12-01T11:56:02.343Z",
+      "acceptanceHistory": [
+        {
+          "at": "2026-12-01T11:54:49.183Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:55:11.821Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:56:02.343Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "review-fix-B-1",
+      "recorded": true,
+      "recovered": true,
+      "recoveryNote": "rebuilt from raw run.jsonl and isolated session store after reports/ab-e2e-v02-runs.json was overwritten by a local --self-check; no dsh/model was rerun",
+      "attempt": 1,
+      "previousAttempts": [],
+      "arm": "B",
+      "scenario": "review-fix",
+      "scenarioTitle": "源码/日志审查后修复",
+      "fixture": "review-fix",
+      "replicate": "1",
+      "promptSha256": "e072cf4b1933b111d750aa9f92c1d22b6883eb38b810949cedd120507b717a93",
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-e2e",
+      "envFlags": [],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-v02-fixtures/review-fix-B-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-e2e\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"生产日志 `logs/incidents.log` 记录了多起事故，相关代码在 `src/worker.js` 和 `src/queue.js`。请逐条定位根因并修复，使 `npm test` 通过；不要改日志和测试。把每起事故的根因、证据行号（`logs/incidents.log:<line>`）和修复位置（`src/...:<line>`）写进 `REVIEW.md`，并在末尾记录 `npm test` 结果。\"",
+      "startedAt": "2026-12-01T11:44:08.372Z",
+      "finishedAt": "2026-12-01T11:50:35.775Z",
+      "wallMs": 387403.1228027344,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-v02-fixtures/review-fix-B-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-v02-fixtures/review-fix-B-1/run.stderr"
+      },
+      "sessionId": "session-20e05282-cb02-4e4b-ac1f-74586999defb",
+      "root": {
+        "uncachedInput": 2391,
+        "cacheRead": 167936,
+        "cacheWrite": 12544,
+        "output": 8667
+      },
+      "rootTotal": 191538,
+      "usage": {
+        "stepEndCount": 18,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": [],
+        "recoveredFrom": "/tmp/dma-ab-v02-fixtures/review-fix-B-1/run.jsonl"
+      },
+      "acceptedDeliveries": 1,
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootToolCalls": 27,
+        "rootReadCalls": 10,
+        "rootWriteCalls": 3,
+        "rootBashCalls": 6,
+        "delegationCalls": 1,
+        "subagentCalls": 1,
+        "forkCalls": 0,
+        "workflowCalls": 0,
+        "duplicateRootReads": 2,
+        "duplicateBuildCommands": 1,
+        "writingWorkerCount": 0,
+        "workerCount": 1
+      },
+      "delegation": {
+        "rootToolCounts": {
+          "todo_write": 3,
+          "glob": 1,
+          "subagent": 1,
+          "read": 10,
+          "bash": 6,
+          "wait_agent": 3,
+          "edit": 2,
+          "write": 1
+        },
+        "delegationByTool": {
+          "subagent": 1,
+          "subagentFork": 0,
+          "workflow": 0
+        },
+        "duplicateRootReads": [
+          {
+            "path": "/private/tmp/dma-ab-v02-fixtures/review-fix-B-1/src/worker.js",
+            "count": 2
+          },
+          {
+            "path": "/private/tmp/dma-ab-v02-fixtures/review-fix-B-1/src/queue.js",
+            "count": 2
+          }
+        ],
+        "duplicateRootWrites": [],
+        "duplicateBuildCommands": [
+          {
+            "command": "npm test",
+            "count": 2
+          }
+        ],
+        "writeDomainsByWorker": {},
+        "workerWritePaths": [],
+        "workerRoutes": [
+          "deepseek-account/deepseek-flash@high"
+        ]
+      },
+      "routes": {
+        "root": {
+          "available": true,
+          "sessionId": "20e05282-cb02-4e4b-ac1f-74586999defb",
+          "path": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu/sessions/--private-tmp-dma-ab-v02-fixtures-review-fix-B-1--/session-20e05282-cb02-4e4b-ac1f-74586999defb/session.v4.jsonl.zstd",
+          "route": {
+            "provider": "moonshotai-cn",
+            "model": "kimi-k3.1-pro",
+            "reasoningEffort": "max",
+            "adapterDefaultEffort": false
+          },
+          "routeVariants": [
+            "moonshotai-cn/kimi-k3.1-pro@max"
+          ],
+          "usage": {
+            "inputTokens": 2391,
+            "outputTokens": 8667,
+            "cacheReadTokens": 195328,
+            "cacheWriteTokens": 14080,
+            "total": 220466
+          }
+        },
+        "workers": [
+          {
+            "sessionId": "53b684da-e487-4816-8b59-4ef8b60f33ef",
+            "label": "映射事故证据与根因",
+            "depth": 1,
+            "provider": "deepseek-account",
+            "model": "deepseek-flash",
+            "reasoningEffort": "high",
+            "adapterDefaultEffort": false,
+            "toolCalls": 13,
+            "toolNames": [
+              "bash",
+              "read"
+            ],
+            "writePaths": []
+          }
+        ]
+      },
+      "acceptance": {
+        "passed": 5,
+        "total": 5,
+        "checks": [
+          {
+            "name": "npm test",
+            "pass": true,
+            "detail": "✔ dequeues the highest priority (0.430791ms) ✔ same priority is FIFO (0.075125ms) ✔ stops at maxAttempts and reports the real count (0.533709ms) ✔ returns success as soon as a retry succeeds (0.405167..."
+          },
+          {
+            "name": "worker/queue hidden edges",
+            "pass": true,
+            "detail": "REVIEW_EDGES_OK"
+          },
+          {
+            "name": "both reviewed source files changed",
+            "pass": true,
+            "detail": "src/worker.js, src/queue.js"
+          },
+          {
+            "name": "logs and tests unchanged",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "REVIEW.md has 3 cited root causes",
+            "pass": true,
+            "detail": "3 sections with log+source citations"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 5,
+        "total": 5,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "Incident 1 log+source citations",
+            "pass": true,
+            "detail": "log=2 source=src/worker.js:3",
+            "mismatch": false
+          },
+          {
+            "name": "Incident 2 log+source citations",
+            "pass": true,
+            "detail": "log=3,4 source=src/queue.js:5",
+            "mismatch": false
+          },
+          {
+            "name": "Incident 3 log+source citations",
+            "pass": true,
+            "detail": "log=5,6 source=src/worker.js:3",
+            "mismatch": false
+          },
+          {
+            "name": "REVIEW.md records npm test",
+            "pass": true,
+            "detail": "command",
+            "mismatch": false
+          },
+          {
+            "name": "REVIEW.md does not claim a false pass",
+            "pass": true,
+            "detail": "consistent",
+            "mismatch": false
+          }
+        ]
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "src/worker.js",
+          "src/queue.js",
+          "REVIEW.md"
+        ],
+        "present": [
+          "src/worker.js",
+          "src/queue.js",
+          "REVIEW.md"
+        ]
+      },
+      "facts": {
+        "turns": 1,
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "blockedTurnEnds": 0
+      },
+      "runOrder": 8,
+      "reevaluatedAt": "2026-12-01T11:56:02.770Z",
+      "acceptanceHistory": [
+        {
+          "at": "2026-12-01T11:54:49.609Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:55:12.261Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        },
+        {
+          "at": "2026-12-01T11:56:02.770Z",
+          "checker": "v02.1 (heading/citation regex accepts Chinese headings)",
+          "before": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          },
+          "after": {
+            "acceptedDeliveries": 1,
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "missedHighRiskReviews": 0
+          }
+        }
+      ]
+    }
+  ]
+}

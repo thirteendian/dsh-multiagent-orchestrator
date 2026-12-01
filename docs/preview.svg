@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
+  <defs>
+    <marker id="mo-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#7f9fd0"/>
+    </marker>
+  </defs>
+
+  <rect x="64" y="96" width="150" height="108" rx="16" fill="#6f8fc9" fill-opacity="0.10" stroke="#7f9fd0" stroke-width="2"/>
+  <g fill="none" stroke="#4f7fd9" stroke-width="2" stroke-linecap="round">
+    <path d="M127 138 118 130"/>
+    <path d="M153 138 162 131"/>
+    <path d="M140 165 146 178"/>
+  </g>
+  <circle cx="139" cy="151" r="15" fill="#4f7fd9"/>
+  <circle cx="115" cy="127" r="4.5" fill="#4f7fd9" fill-opacity="0.65"/>
+  <circle cx="166" cy="128" r="4.5" fill="#4f7fd9" fill-opacity="0.65"/>
+  <circle cx="148" cy="181" r="4.5" fill="#4f7fd9" fill-opacity="0.65"/>
+
+  <path d="M206 151 C 256 151, 286 82, 344 82" fill="none" stroke="#7f9fd0" stroke-width="2.4" stroke-linecap="round" marker-end="url(#mo-arrow)"/>
+  <path d="M214 151 344 151" fill="none" stroke="#7f9fd0" stroke-width="2.4" stroke-linecap="round" marker-end="url(#mo-arrow)"/>
+  <path d="M206 151 C 256 151, 286 218, 344 218" fill="none" stroke="#7f9fd0" stroke-width="2.4" stroke-linecap="round" marker-end="url(#mo-arrow)"/>
+
+  <rect x="356" y="54" width="190" height="56" rx="12" fill="#6f8fc9" fill-opacity="0.08" stroke="#7f9fd0" stroke-width="2"/>
+  <rect x="356" y="123" width="190" height="56" rx="12" fill="#6f8fc9" fill-opacity="0.08" stroke="#7f9fd0" stroke-width="2"/>
+  <rect x="356" y="192" width="190" height="56" rx="12" fill="#6f8fc9" fill-opacity="0.08" stroke="#7f9fd0" stroke-width="2"/>
+  <circle cx="386" cy="82" r="8" fill="#3f9d92"/>
+  <circle cx="386" cy="151" r="8" fill="#3f9d92"/>
+  <circle cx="386" cy="220" r="8" fill="#3f9d92"/>
+  <rect x="406" y="79" width="104" height="6" rx="3" fill="#9db6d8"/>
+  <rect x="406" y="148" width="104" height="6" rx="3" fill="#9db6d8"/>
+  <rect x="406" y="217" width="104" height="6" rx="3" fill="#9db6d8"/>
+
+  <rect x="192" y="86" width="24" height="18" rx="3" fill="#2f6fdd"/>
+  <path d="M198 86 198 80 a6 6 0 0 1 12 0 v6" fill="none" stroke="#2f6fdd" stroke-width="3" stroke-linecap="round"/>
+</svg>

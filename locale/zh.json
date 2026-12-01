@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "多 Agent 编排器",
+    "description": "实验性：便携配置协调者/worker 路由，主按钮两次点击完成预览与确认写入；提供 Session 路由锁和可选的 worker 默认 reasoning effort。提示词在新 Agent 创建时注入，单页完成设置与诊断。Scenario/Wave 只是测量标签。不新增模型工具，也不修改 maxDepth 或 maxActiveSubagents；失败时 fail closed。测试通过，worker effort 与 live settings 已验证；最新 prompt v3 的 V03 回归覆盖 6/18 run（总体 B/A2 1.621，仅 multi-module 0.803，未证明节省）。路由、effort 与 UI 功能可用，但编排仍为 experimental，新 GUI 尚未视觉验收。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

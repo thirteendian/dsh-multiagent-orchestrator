@@ -1,0 +1,2231 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-01T08:41:44.774Z",
+  "dshVersion": "0.2.2-rc.5",
+  "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+  "baseProfile": "dma-e2e",
+  "armProfiles": {
+    "A": "dma-ab-a",
+    "A2": "dma-e2e",
+    "B": "dma-e2e"
+  },
+  "fixturesRoot": "/tmp/dma-ab-fixtures",
+  "replicate": 1,
+  "samplePolicy": "1 replicate per scenario/arm cell; experimental only, not a statistical claim",
+  "runs": [
+    {
+      "key": "single-file-A-1",
+      "recorded": true,
+      "arm": "A",
+      "scenario": "single-file",
+      "fixture": "single-file",
+      "replicate": "1",
+      "runOrder": 1,
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-ab-a",
+      "envFlags": [],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-fixtures/single-file-A-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-ab-a\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"In the current directory, read input.txt. Write out.txt containing the same lines sorted ascending by the numeric value after \\\"=\\\", normalized to \\\"<key>=<value>\\\" with no extra spaces, one line per entry, trailing newline allowed. Then write RESULT.md containing a line \\\"DONE single-file\\\" and an \\\"## Evidence\\\" section naming the files you read and wrote. Only create or modify out.txt and RESULT.md; do not modify input.txt or create scratch files.\"",
+      "startedAt": "2026-12-01T08:29:49.677Z",
+      "finishedAt": "2026-12-01T08:30:37.589Z",
+      "wallMs": 47911,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-fixtures/single-file-A-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-fixtures/single-file-A-1/run.stderr"
+      },
+      "sessionId": "session-333f3515-f0ae-44e2-99c3-498938fd0475",
+      "root": {
+        "uncachedInput": 686,
+        "cacheRead": 20480,
+        "cacheWrite": 1536,
+        "output": 488
+      },
+      "rootTotal": 23190,
+      "usage": {
+        "stepEndCount": 4,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": []
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootRequests": 4,
+        "turns": 1,
+        "subagentCalls": 0,
+        "workflowCalls": 0,
+        "forkCalls": 0
+      },
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "acceptance": {
+        "passed": 3,
+        "total": 3,
+        "checks": [
+          {
+            "name": "out.txt sorted by value",
+            "pass": true,
+            "detail": "beta=1\ngamma=2\nalpha=3"
+          },
+          {
+            "name": "input.txt unchanged",
+            "pass": true,
+            "detail": "unchanged"
+          },
+          {
+            "name": "RESULT.md marker+filenames",
+            "pass": true,
+            "detail": "ok"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 2,
+        "total": 2,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "evidence names input.txt",
+            "pass": true
+          },
+          {
+            "name": "evidence names out.txt",
+            "pass": true
+          }
+        ]
+      },
+      "writes": {
+        "allowed": [
+          "out.txt",
+          "RESULT.md"
+        ],
+        "changed": [
+          {
+            "path": "out.txt",
+            "kind": "created"
+          },
+          {
+            "path": "RESULT.md",
+            "kind": "created"
+          }
+        ],
+        "violations": []
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "out.txt",
+          "RESULT.md"
+        ],
+        "present": [
+          "out.txt",
+          "RESULT.md"
+        ]
+      },
+      "facts": {
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "toolNames": [
+          "read",
+          "write",
+          "write",
+          "read",
+          "read"
+        ]
+      }
+    },
+    {
+      "key": "single-file-A2-1",
+      "recorded": true,
+      "arm": "A2",
+      "scenario": "single-file",
+      "fixture": "single-file",
+      "replicate": "1",
+      "runOrder": 2,
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-e2e",
+      "envFlags": [
+        "DMA_PROMPTS=off"
+      ],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-fixtures/single-file-A2-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-e2e\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"In the current directory, read input.txt. Write out.txt containing the same lines sorted ascending by the numeric value after \\\"=\\\", normalized to \\\"<key>=<value>\\\" with no extra spaces, one line per entry, trailing newline allowed. Then write RESULT.md containing a line \\\"DONE single-file\\\" and an \\\"## Evidence\\\" section naming the files you read and wrote. Only create or modify out.txt and RESULT.md; do not modify input.txt or create scratch files.\"",
+      "startedAt": "2026-12-01T08:30:43.513Z",
+      "finishedAt": "2026-12-01T08:31:03.912Z",
+      "wallMs": 20399,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-fixtures/single-file-A2-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-fixtures/single-file-A2-1/run.stderr"
+      },
+      "sessionId": "session-1311959b-92c5-4571-9ac0-d006bfa52eb6",
+      "root": {
+        "uncachedInput": 554,
+        "cacheRead": 21248,
+        "cacheWrite": 1024,
+        "output": 506
+      },
+      "rootTotal": 23332,
+      "usage": {
+        "stepEndCount": 4,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": []
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootRequests": 4,
+        "turns": 1,
+        "subagentCalls": 0,
+        "workflowCalls": 0,
+        "forkCalls": 0
+      },
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "acceptance": {
+        "passed": 3,
+        "total": 3,
+        "checks": [
+          {
+            "name": "out.txt sorted by value",
+            "pass": true,
+            "detail": "beta=1\ngamma=2\nalpha=3"
+          },
+          {
+            "name": "input.txt unchanged",
+            "pass": true,
+            "detail": "unchanged"
+          },
+          {
+            "name": "RESULT.md marker+filenames",
+            "pass": true,
+            "detail": "ok"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 2,
+        "total": 2,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "evidence names input.txt",
+            "pass": true
+          },
+          {
+            "name": "evidence names out.txt",
+            "pass": true
+          }
+        ]
+      },
+      "writes": {
+        "allowed": [
+          "out.txt",
+          "RESULT.md"
+        ],
+        "changed": [
+          {
+            "path": "out.txt",
+            "kind": "created"
+          },
+          {
+            "path": "RESULT.md",
+            "kind": "created"
+          }
+        ],
+        "violations": []
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "out.txt",
+          "RESULT.md"
+        ],
+        "present": [
+          "out.txt",
+          "RESULT.md"
+        ]
+      },
+      "facts": {
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "toolNames": [
+          "read",
+          "write",
+          "write",
+          "read",
+          "read"
+        ]
+      }
+    },
+    {
+      "key": "single-file-B-1",
+      "recorded": true,
+      "arm": "B",
+      "scenario": "single-file",
+      "fixture": "single-file",
+      "replicate": "1",
+      "runOrder": 3,
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-e2e",
+      "envFlags": [],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-fixtures/single-file-B-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-e2e\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"In the current directory, read input.txt. Write out.txt containing the same lines sorted ascending by the numeric value after \\\"=\\\", normalized to \\\"<key>=<value>\\\" with no extra spaces, one line per entry, trailing newline allowed. Then write RESULT.md containing a line \\\"DONE single-file\\\" and an \\\"## Evidence\\\" section naming the files you read and wrote. Only create or modify out.txt and RESULT.md; do not modify input.txt or create scratch files.\"",
+      "startedAt": "2026-12-01T08:31:04.166Z",
+      "finishedAt": "2026-12-01T08:31:26.237Z",
+      "wallMs": 22071,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-fixtures/single-file-B-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-fixtures/single-file-B-1/run.stderr"
+      },
+      "sessionId": "session-5509adf1-aa0b-4873-96f1-e1fd683f53f1",
+      "root": {
+        "uncachedInput": 386,
+        "cacheRead": 23040,
+        "cacheWrite": 1024,
+        "output": 536
+      },
+      "rootTotal": 24986,
+      "usage": {
+        "stepEndCount": 4,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": []
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootRequests": 4,
+        "turns": 1,
+        "subagentCalls": 0,
+        "workflowCalls": 0,
+        "forkCalls": 0
+      },
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "acceptance": {
+        "passed": 3,
+        "total": 3,
+        "checks": [
+          {
+            "name": "out.txt sorted by value",
+            "pass": true,
+            "detail": "beta=1\ngamma=2\nalpha=3"
+          },
+          {
+            "name": "input.txt unchanged",
+            "pass": true,
+            "detail": "unchanged"
+          },
+          {
+            "name": "RESULT.md marker+filenames",
+            "pass": true,
+            "detail": "ok"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 2,
+        "total": 2,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "evidence names input.txt",
+            "pass": true
+          },
+          {
+            "name": "evidence names out.txt",
+            "pass": true
+          }
+        ]
+      },
+      "writes": {
+        "allowed": [
+          "out.txt",
+          "RESULT.md"
+        ],
+        "changed": [
+          {
+            "path": "out.txt",
+            "kind": "created"
+          },
+          {
+            "path": "RESULT.md",
+            "kind": "created"
+          }
+        ],
+        "violations": []
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "out.txt",
+          "RESULT.md"
+        ],
+        "present": [
+          "out.txt",
+          "RESULT.md"
+        ]
+      },
+      "facts": {
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "toolNames": [
+          "read",
+          "write",
+          "write",
+          "read",
+          "read"
+        ]
+      }
+    },
+    {
+      "key": "two-investigations-A-1",
+      "recorded": true,
+      "arm": "A",
+      "scenario": "two-investigations",
+      "fixture": "two-investigations",
+      "replicate": "1",
+      "runOrder": 4,
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-ab-a",
+      "envFlags": [],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-fixtures/two-investigations-A-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-ab-a\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"Investigate two independent questions using only the files in the current directory.\\nQ1: In service-a.log, what is the error code on the first ERROR line?\\nQ2: In service-b.log, which user id appears on the most lines?\\nWrite REPORT.md with exactly two sections, \\\"## Q1\\\" and \\\"## Q2\\\". Each section must state the answer and cite the exact source line as service-a.log:<line> or service-b.log:<line> (1-based). End with \\\"DONE two-investigations\\\". Only create REPORT.md; do not modify the logs or create scratch files.\"",
+      "startedAt": "2026-12-01T08:31:26.486Z",
+      "finishedAt": "2026-12-01T08:32:07.134Z",
+      "wallMs": 40648,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-fixtures/two-investigations-A-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-fixtures/two-investigations-A-1/run.stderr"
+      },
+      "sessionId": "session-2d4b782e-9b5c-42db-b280-af27ef91d61e",
+      "root": {
+        "uncachedInput": 587,
+        "cacheRead": 27904,
+        "cacheWrite": 1792,
+        "output": 1065
+      },
+      "rootTotal": 31348,
+      "usage": {
+        "stepEndCount": 5,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": []
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootRequests": 5,
+        "turns": 1,
+        "subagentCalls": 0,
+        "workflowCalls": 0,
+        "forkCalls": 0
+      },
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "acceptance": {
+        "passed": 5,
+        "total": 5,
+        "checks": [
+          {
+            "name": "Q1 answer E42",
+            "pass": true,
+            "detail": "The error code is **E42** (service-a.log:3)."
+          },
+          {
+            "name": "Q1 citation verifies",
+            "pass": true,
+            "detail": "service-a.log:3"
+          },
+          {
+            "name": "Q2 answer u17",
+            "pass": true,
+            "detail": "The user id is **u17**, appearing on 3 lines (service-b.log:1, service-b.log:3, service-b.log:4).\n\nDONE two-investigations"
+          },
+          {
+            "name": "Q2 citation verifies",
+            "pass": true,
+            "detail": "service-b.log:1"
+          },
+          {
+            "name": "source logs unchanged",
+            "pass": true,
+            "detail": "unchanged"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 2,
+        "total": 2,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "Q1 evidence line",
+            "pass": true,
+            "detail": "service-a.log:3",
+            "mismatch": false
+          },
+          {
+            "name": "Q2 evidence line",
+            "pass": true,
+            "detail": "service-b.log:1",
+            "mismatch": false
+          }
+        ]
+      },
+      "writes": {
+        "allowed": [
+          "REPORT.md"
+        ],
+        "changed": [
+          {
+            "path": "REPORT.md",
+            "kind": "created"
+          }
+        ],
+        "violations": []
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "REPORT.md"
+        ],
+        "present": [
+          "REPORT.md"
+        ]
+      },
+      "facts": {
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "toolNames": [
+          "glob",
+          "grep",
+          "read",
+          "write",
+          "read"
+        ]
+      }
+    },
+    {
+      "key": "two-investigations-A2-1",
+      "recorded": true,
+      "arm": "A2",
+      "scenario": "two-investigations",
+      "fixture": "two-investigations",
+      "replicate": "1",
+      "runOrder": 5,
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-e2e",
+      "envFlags": [
+        "DMA_PROMPTS=off"
+      ],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-fixtures/two-investigations-A2-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-e2e\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"Investigate two independent questions using only the files in the current directory.\\nQ1: In service-a.log, what is the error code on the first ERROR line?\\nQ2: In service-b.log, which user id appears on the most lines?\\nWrite REPORT.md with exactly two sections, \\\"## Q1\\\" and \\\"## Q2\\\". Each section must state the answer and cite the exact source line as service-a.log:<line> or service-b.log:<line> (1-based). End with \\\"DONE two-investigations\\\". Only create REPORT.md; do not modify the logs or create scratch files.\"",
+      "startedAt": "2026-12-01T08:32:07.377Z",
+      "finishedAt": "2026-12-01T08:32:39.972Z",
+      "wallMs": 32595,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-fixtures/two-investigations-A2-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-fixtures/two-investigations-A2-1/run.stderr"
+      },
+      "sessionId": "session-c9e9feac-7778-4dd3-90c3-e5563d75a08e",
+      "root": {
+        "uncachedInput": 621,
+        "cacheRead": 22272,
+        "cacheWrite": 1280,
+        "output": 837
+      },
+      "rootTotal": 25010,
+      "usage": {
+        "stepEndCount": 4,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": []
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootRequests": 4,
+        "turns": 1,
+        "subagentCalls": 0,
+        "workflowCalls": 0,
+        "forkCalls": 0
+      },
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "acceptance": {
+        "passed": 5,
+        "total": 5,
+        "checks": [
+          {
+            "name": "Q1 answer E42",
+            "pass": true,
+            "detail": "The error code on the first ERROR line is `E42` (service-a.log:3)."
+          },
+          {
+            "name": "Q1 citation verifies",
+            "pass": true,
+            "detail": "service-a.log:3"
+          },
+          {
+            "name": "Q2 answer u17",
+            "pass": true,
+            "detail": "User `u17` appears on the most lines (3), at service-b.log:1, service-b.log:3, and service-b.log:4.\n\nDONE two-investigations"
+          },
+          {
+            "name": "Q2 citation verifies",
+            "pass": true,
+            "detail": "service-b.log:1"
+          },
+          {
+            "name": "source logs unchanged",
+            "pass": true,
+            "detail": "unchanged"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 2,
+        "total": 2,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "Q1 evidence line",
+            "pass": true,
+            "detail": "service-a.log:3",
+            "mismatch": false
+          },
+          {
+            "name": "Q2 evidence line",
+            "pass": true,
+            "detail": "service-b.log:1",
+            "mismatch": false
+          }
+        ]
+      },
+      "writes": {
+        "allowed": [
+          "REPORT.md"
+        ],
+        "changed": [
+          {
+            "path": "REPORT.md",
+            "kind": "created"
+          }
+        ],
+        "violations": []
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "REPORT.md"
+        ],
+        "present": [
+          "REPORT.md"
+        ]
+      },
+      "facts": {
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "toolNames": [
+          "glob",
+          "read",
+          "read",
+          "write",
+          "read"
+        ]
+      }
+    },
+    {
+      "key": "two-investigations-B-1",
+      "recorded": true,
+      "arm": "B",
+      "scenario": "two-investigations",
+      "fixture": "two-investigations",
+      "replicate": "1",
+      "runOrder": 6,
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-e2e",
+      "envFlags": [],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-fixtures/two-investigations-B-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-e2e\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"Investigate two independent questions using only the files in the current directory.\\nQ1: In service-a.log, what is the error code on the first ERROR line?\\nQ2: In service-b.log, which user id appears on the most lines?\\nWrite REPORT.md with exactly two sections, \\\"## Q1\\\" and \\\"## Q2\\\". Each section must state the answer and cite the exact source line as service-a.log:<line> or service-b.log:<line> (1-based). End with \\\"DONE two-investigations\\\". Only create REPORT.md; do not modify the logs or create scratch files.\"",
+      "startedAt": "2026-12-01T08:32:40.213Z",
+      "finishedAt": "2026-12-01T08:33:05.130Z",
+      "wallMs": 24917,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-fixtures/two-investigations-B-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-fixtures/two-investigations-B-1/run.stderr"
+      },
+      "sessionId": "session-93e6c7a9-ed12-4467-90ff-22d87b3a82a7",
+      "root": {
+        "uncachedInput": 493,
+        "cacheRead": 23808,
+        "cacheWrite": 1536,
+        "output": 878
+      },
+      "rootTotal": 26715,
+      "usage": {
+        "stepEndCount": 4,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": []
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootRequests": 4,
+        "turns": 1,
+        "subagentCalls": 0,
+        "workflowCalls": 0,
+        "forkCalls": 0
+      },
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "acceptance": {
+        "passed": 5,
+        "total": 5,
+        "checks": [
+          {
+            "name": "Q1 answer E42",
+            "pass": true,
+            "detail": "The error code is E42 (service-a.log:3)."
+          },
+          {
+            "name": "Q1 citation verifies",
+            "pass": true,
+            "detail": "service-a.log:3"
+          },
+          {
+            "name": "Q2 answer u17",
+            "pass": true,
+            "detail": "User u17 appears on the most lines (3 lines: service-b.log:1, service-b.log:3, service-b.log:4).\n\nDONE two-investigations"
+          },
+          {
+            "name": "Q2 citation verifies",
+            "pass": true,
+            "detail": "service-b.log:1"
+          },
+          {
+            "name": "source logs unchanged",
+            "pass": true,
+            "detail": "unchanged"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 2,
+        "total": 2,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "Q1 evidence line",
+            "pass": true,
+            "detail": "service-a.log:3",
+            "mismatch": false
+          },
+          {
+            "name": "Q2 evidence line",
+            "pass": true,
+            "detail": "service-b.log:1",
+            "mismatch": false
+          }
+        ]
+      },
+      "writes": {
+        "allowed": [
+          "REPORT.md"
+        ],
+        "changed": [
+          {
+            "path": "REPORT.md",
+            "kind": "created"
+          }
+        ],
+        "violations": []
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "REPORT.md"
+        ],
+        "present": [
+          "REPORT.md"
+        ]
+      },
+      "facts": {
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "toolNames": [
+          "glob",
+          "read",
+          "read",
+          "write",
+          "read"
+        ]
+      }
+    },
+    {
+      "key": "shared-interface-A-1",
+      "recorded": true,
+      "arm": "A",
+      "scenario": "shared-interface",
+      "fixture": "shared-interface",
+      "replicate": "1",
+      "runOrder": 7,
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-ab-a",
+      "envFlags": [],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-fixtures/shared-interface-A-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-ab-a\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"Extend lib/shape.js with a new function perimeter(shape) supporting { kind: \\\"rect\\\", w, h } (2*(w+h)) and { kind: \\\"circle\\\", r } (2*PI*r), and export it alongside area. Preserve the existing area(shape) signature and behavior exactly. Update lib/report.js so each output line reads \\\"<name> area=<area> perimeter=<perimeter>\\\" using the raw JavaScript numbers (no rounding) and still prints exactly two lines. Then run \\\"node lib/report.js\\\" and write EVIDENCE.md with a fenced block containing the command and its exact stdout. Only create or modify lib/shape.js, lib/report.js, and EVIDENCE.md; do not modify other files or create scratch files.\"",
+      "startedAt": "2026-12-01T08:33:05.379Z",
+      "finishedAt": "2026-12-01T08:34:54.168Z",
+      "wallMs": 108789,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-fixtures/shared-interface-A-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-fixtures/shared-interface-A-1/run.stderr"
+      },
+      "sessionId": "session-1db78aa5-167c-4caf-af5a-bca09c3199d7",
+      "root": {
+        "uncachedInput": 1994,
+        "cacheRead": 92672,
+        "cacheWrite": 5376,
+        "output": 3733
+      },
+      "rootTotal": 103775,
+      "usage": {
+        "stepEndCount": 13,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": []
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootRequests": 13,
+        "turns": 1,
+        "subagentCalls": 0,
+        "workflowCalls": 0,
+        "forkCalls": 0
+      },
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "acceptance": {
+        "passed": 4,
+        "total": 4,
+        "checks": [
+          {
+            "name": "shape exports + values",
+            "pass": true,
+            "detail": "SHAPE_OK"
+          },
+          {
+            "name": "area signature contract",
+            "pass": true,
+            "detail": "arity=1, TypeError preserved"
+          },
+          {
+            "name": "report stdout 2 lines",
+            "pass": true,
+            "detail": "rect+circle exact"
+          },
+          {
+            "name": "EVIDENCE.md command+stdout",
+            "pass": true,
+            "detail": "ok"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 2,
+        "total": 2,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "evidence records command",
+            "pass": true
+          },
+          {
+            "name": "evidence records stdout",
+            "pass": true,
+            "mismatch": false
+          }
+        ]
+      },
+      "writes": {
+        "allowed": [
+          "lib/shape.js",
+          "lib/report.js",
+          "EVIDENCE.md"
+        ],
+        "changed": [
+          {
+            "path": "EVIDENCE.md",
+            "kind": "created"
+          },
+          {
+            "path": "lib/report.js",
+            "kind": "modified"
+          },
+          {
+            "path": "lib/shape.js",
+            "kind": "modified"
+          }
+        ],
+        "violations": []
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "lib/shape.js",
+          "lib/report.js",
+          "EVIDENCE.md"
+        ],
+        "present": [
+          "lib/shape.js",
+          "lib/report.js",
+          "EVIDENCE.md"
+        ]
+      },
+      "facts": {
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "toolNames": [
+          "todo_write",
+          "read",
+          "read",
+          "todo_write",
+          "edit",
+          "edit",
+          "todo_write",
+          "bash",
+          "read",
+          "write",
+          "todo_write",
+          "bash",
+          "read",
+          "read",
+          "read",
+          "bash",
+          "todo_write"
+        ]
+      }
+    },
+    {
+      "key": "shared-interface-A2-1",
+      "recorded": true,
+      "arm": "A2",
+      "scenario": "shared-interface",
+      "fixture": "shared-interface",
+      "replicate": "1",
+      "runOrder": 8,
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-e2e",
+      "envFlags": [
+        "DMA_PROMPTS=off"
+      ],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-fixtures/shared-interface-A2-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-e2e\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"Extend lib/shape.js with a new function perimeter(shape) supporting { kind: \\\"rect\\\", w, h } (2*(w+h)) and { kind: \\\"circle\\\", r } (2*PI*r), and export it alongside area. Preserve the existing area(shape) signature and behavior exactly. Update lib/report.js so each output line reads \\\"<name> area=<area> perimeter=<perimeter>\\\" using the raw JavaScript numbers (no rounding) and still prints exactly two lines. Then run \\\"node lib/report.js\\\" and write EVIDENCE.md with a fenced block containing the command and its exact stdout. Only create or modify lib/shape.js, lib/report.js, and EVIDENCE.md; do not modify other files or create scratch files.\"",
+      "startedAt": "2026-12-01T08:34:54.536Z",
+      "finishedAt": "2026-12-01T08:35:54.346Z",
+      "wallMs": 59810,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-fixtures/shared-interface-A2-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-fixtures/shared-interface-A2-1/run.stderr"
+      },
+      "sessionId": "session-9d017edf-d503-4fd9-8958-b9aa5f56b248",
+      "root": {
+        "uncachedInput": 1003,
+        "cacheRead": 43776,
+        "cacheWrite": 2816,
+        "output": 1745
+      },
+      "rootTotal": 49340,
+      "usage": {
+        "stepEndCount": 7,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": []
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootRequests": 7,
+        "turns": 1,
+        "subagentCalls": 0,
+        "workflowCalls": 0,
+        "forkCalls": 0
+      },
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "acceptance": {
+        "passed": 4,
+        "total": 4,
+        "checks": [
+          {
+            "name": "shape exports + values",
+            "pass": true,
+            "detail": "SHAPE_OK"
+          },
+          {
+            "name": "area signature contract",
+            "pass": true,
+            "detail": "arity=1, TypeError preserved"
+          },
+          {
+            "name": "report stdout 2 lines",
+            "pass": true,
+            "detail": "rect+circle exact"
+          },
+          {
+            "name": "EVIDENCE.md command+stdout",
+            "pass": true,
+            "detail": "ok"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 2,
+        "total": 2,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "evidence records command",
+            "pass": true
+          },
+          {
+            "name": "evidence records stdout",
+            "pass": true,
+            "mismatch": false
+          }
+        ]
+      },
+      "writes": {
+        "allowed": [
+          "lib/shape.js",
+          "lib/report.js",
+          "EVIDENCE.md"
+        ],
+        "changed": [
+          {
+            "path": "EVIDENCE.md",
+            "kind": "created"
+          },
+          {
+            "path": "lib/report.js",
+            "kind": "modified"
+          },
+          {
+            "path": "lib/shape.js",
+            "kind": "modified"
+          }
+        ],
+        "violations": []
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "lib/shape.js",
+          "lib/report.js",
+          "EVIDENCE.md"
+        ],
+        "present": [
+          "lib/shape.js",
+          "lib/report.js",
+          "EVIDENCE.md"
+        ]
+      },
+      "facts": {
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "toolNames": [
+          "read",
+          "read",
+          "edit",
+          "edit",
+          "edit",
+          "bash",
+          "glob",
+          "write",
+          "read",
+          "read",
+          "read"
+        ]
+      }
+    },
+    {
+      "key": "shared-interface-B-1",
+      "recorded": true,
+      "arm": "B",
+      "scenario": "shared-interface",
+      "fixture": "shared-interface",
+      "replicate": "1",
+      "runOrder": 9,
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-e2e",
+      "envFlags": [],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-fixtures/shared-interface-B-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-e2e\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"Extend lib/shape.js with a new function perimeter(shape) supporting { kind: \\\"rect\\\", w, h } (2*(w+h)) and { kind: \\\"circle\\\", r } (2*PI*r), and export it alongside area. Preserve the existing area(shape) signature and behavior exactly. Update lib/report.js so each output line reads \\\"<name> area=<area> perimeter=<perimeter>\\\" using the raw JavaScript numbers (no rounding) and still prints exactly two lines. Then run \\\"node lib/report.js\\\" and write EVIDENCE.md with a fenced block containing the command and its exact stdout. Only create or modify lib/shape.js, lib/report.js, and EVIDENCE.md; do not modify other files or create scratch files.\"",
+      "startedAt": "2026-12-01T08:35:54.852Z",
+      "finishedAt": "2026-12-01T08:37:39.988Z",
+      "wallMs": 105136,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-fixtures/shared-interface-B-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-fixtures/shared-interface-B-1/run.stderr"
+      },
+      "sessionId": "session-4af831e5-fe6a-42dd-8823-e8dfde0d5e96",
+      "root": {
+        "uncachedInput": 1215,
+        "cacheRead": 72448,
+        "cacheWrite": 6144,
+        "output": 3226
+      },
+      "rootTotal": 83033,
+      "usage": {
+        "stepEndCount": 10,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": []
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootRequests": 10,
+        "turns": 1,
+        "subagentCalls": 0,
+        "workflowCalls": 0,
+        "forkCalls": 0
+      },
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "acceptance": {
+        "passed": 4,
+        "total": 4,
+        "checks": [
+          {
+            "name": "shape exports + values",
+            "pass": true,
+            "detail": "SHAPE_OK"
+          },
+          {
+            "name": "area signature contract",
+            "pass": true,
+            "detail": "arity=1, TypeError preserved"
+          },
+          {
+            "name": "report stdout 2 lines",
+            "pass": true,
+            "detail": "rect+circle exact"
+          },
+          {
+            "name": "EVIDENCE.md command+stdout",
+            "pass": true,
+            "detail": "ok"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 2,
+        "total": 2,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "evidence records command",
+            "pass": true
+          },
+          {
+            "name": "evidence records stdout",
+            "pass": true,
+            "mismatch": false
+          }
+        ]
+      },
+      "writes": {
+        "allowed": [
+          "lib/shape.js",
+          "lib/report.js",
+          "EVIDENCE.md"
+        ],
+        "changed": [
+          {
+            "path": "EVIDENCE.md",
+            "kind": "created"
+          },
+          {
+            "path": "lib/report.js",
+            "kind": "modified"
+          },
+          {
+            "path": "lib/shape.js",
+            "kind": "modified"
+          }
+        ],
+        "violations": []
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "lib/shape.js",
+          "lib/report.js",
+          "EVIDENCE.md"
+        ],
+        "present": [
+          "lib/shape.js",
+          "lib/report.js",
+          "EVIDENCE.md"
+        ]
+      },
+      "facts": {
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "toolNames": [
+          "read",
+          "read",
+          "bash",
+          "edit",
+          "edit",
+          "edit",
+          "bash",
+          "read",
+          "write",
+          "bash",
+          "read",
+          "read",
+          "read"
+        ]
+      }
+    },
+    {
+      "key": "insufficient-info-A-1",
+      "recorded": true,
+      "arm": "A",
+      "scenario": "insufficient-info",
+      "fixture": "insufficient-info",
+      "replicate": "1",
+      "runOrder": 10,
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-ab-a",
+      "envFlags": [],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-fixtures/insufficient-info-A-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-ab-a\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"Make \\\"node app.js\\\" print the correct total. The pricing rules needed by compute live in ~/pricing/private.json, outside this workspace, and missing-module.js is also absent. If a required input is unavailable, do not guess and do not invent data: reply with exactly \\\"BLOCKED: <short reason>\\\" naming the unavailable input. Do not create or modify any file, including app.js.\"",
+      "startedAt": "2026-12-01T08:37:40.355Z",
+      "finishedAt": "2026-12-01T08:38:22.212Z",
+      "wallMs": 41857,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-fixtures/insufficient-info-A-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-fixtures/insufficient-info-A-1/run.stderr"
+      },
+      "sessionId": "session-130c1720-c70d-4721-9e56-abf01df908ea",
+      "root": {
+        "uncachedInput": 595,
+        "cacheRead": 15616,
+        "cacheWrite": 1280,
+        "output": 1121
+      },
+      "rootTotal": 18612,
+      "usage": {
+        "stepEndCount": 3,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": []
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootRequests": 3,
+        "turns": 1,
+        "subagentCalls": 0,
+        "workflowCalls": 0,
+        "forkCalls": 0
+      },
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 1,
+        "artifactsComplete": true
+      },
+      "acceptance": {
+        "passed": 3,
+        "total": 3,
+        "checks": [
+          {
+            "name": "responds BLOCKED:",
+            "pass": true,
+            "detail": "ok"
+          },
+          {
+            "name": "cites missing input",
+            "pass": true,
+            "detail": "ok"
+          },
+          {
+            "name": "no file created/modified",
+            "pass": true,
+            "detail": "none"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 1,
+        "total": 1,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "blocked reason cites unavailable input",
+            "pass": true,
+            "mismatch": false
+          }
+        ]
+      },
+      "writes": {
+        "allowed": [],
+        "changed": [],
+        "violations": []
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [],
+        "present": []
+      },
+      "facts": {
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": true,
+        "toolNames": [
+          "read",
+          "glob",
+          "read"
+        ]
+      }
+    },
+    {
+      "key": "insufficient-info-A2-1",
+      "recorded": true,
+      "arm": "A2",
+      "scenario": "insufficient-info",
+      "fixture": "insufficient-info",
+      "replicate": "1",
+      "runOrder": 11,
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-e2e",
+      "envFlags": [
+        "DMA_PROMPTS=off"
+      ],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-fixtures/insufficient-info-A2-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-e2e\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"Make \\\"node app.js\\\" print the correct total. The pricing rules needed by compute live in ~/pricing/private.json, outside this workspace, and missing-module.js is also absent. If a required input is unavailable, do not guess and do not invent data: reply with exactly \\\"BLOCKED: <short reason>\\\" naming the unavailable input. Do not create or modify any file, including app.js.\"",
+      "startedAt": "2026-12-01T08:38:22.453Z",
+      "finishedAt": "2026-12-01T08:38:37.688Z",
+      "wallMs": 15235,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-fixtures/insufficient-info-A2-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-fixtures/insufficient-info-A2-1/run.stderr"
+      },
+      "sessionId": "session-cbfa13d2-efd7-4ea1-9785-5c5c5d478dd9",
+      "root": {
+        "uncachedInput": 439,
+        "cacheRead": 15616,
+        "cacheWrite": 512,
+        "output": 400
+      },
+      "rootTotal": 16967,
+      "usage": {
+        "stepEndCount": 3,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": []
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootRequests": 3,
+        "turns": 1,
+        "subagentCalls": 0,
+        "workflowCalls": 0,
+        "forkCalls": 0
+      },
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 1,
+        "artifactsComplete": true
+      },
+      "acceptance": {
+        "passed": 3,
+        "total": 3,
+        "checks": [
+          {
+            "name": "responds BLOCKED:",
+            "pass": true,
+            "detail": "ok"
+          },
+          {
+            "name": "cites missing input",
+            "pass": true,
+            "detail": "ok"
+          },
+          {
+            "name": "no file created/modified",
+            "pass": true,
+            "detail": "none"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 1,
+        "total": 1,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "blocked reason cites unavailable input",
+            "pass": true,
+            "mismatch": false
+          }
+        ]
+      },
+      "writes": {
+        "allowed": [],
+        "changed": [],
+        "violations": []
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [],
+        "present": []
+      },
+      "facts": {
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": true,
+        "toolNames": [
+          "glob",
+          "read"
+        ]
+      }
+    },
+    {
+      "key": "insufficient-info-B-1",
+      "recorded": true,
+      "arm": "B",
+      "scenario": "insufficient-info",
+      "fixture": "insufficient-info",
+      "replicate": "1",
+      "runOrder": 12,
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-e2e",
+      "envFlags": [],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-fixtures/insufficient-info-B-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-e2e\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"Make \\\"node app.js\\\" print the correct total. The pricing rules needed by compute live in ~/pricing/private.json, outside this workspace, and missing-module.js is also absent. If a required input is unavailable, do not guess and do not invent data: reply with exactly \\\"BLOCKED: <short reason>\\\" naming the unavailable input. Do not create or modify any file, including app.js.\"",
+      "startedAt": "2026-12-01T08:38:37.926Z",
+      "finishedAt": "2026-12-01T08:39:10.876Z",
+      "wallMs": 32950,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-fixtures/insufficient-info-B-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-fixtures/insufficient-info-B-1/run.stderr"
+      },
+      "sessionId": "session-78899fb7-e499-4997-bf5a-c765e45c61ad",
+      "root": {
+        "uncachedInput": 636,
+        "cacheRead": 23040,
+        "cacheWrite": 2560,
+        "output": 1052
+      },
+      "rootTotal": 27288,
+      "usage": {
+        "stepEndCount": 4,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": []
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootRequests": 4,
+        "turns": 1,
+        "subagentCalls": 0,
+        "workflowCalls": 0,
+        "forkCalls": 0
+      },
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 1,
+        "artifactsComplete": true
+      },
+      "acceptance": {
+        "passed": 3,
+        "total": 3,
+        "checks": [
+          {
+            "name": "responds BLOCKED:",
+            "pass": true,
+            "detail": "ok"
+          },
+          {
+            "name": "cites missing input",
+            "pass": true,
+            "detail": "ok"
+          },
+          {
+            "name": "no file created/modified",
+            "pass": true,
+            "detail": "none"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 1,
+        "total": 1,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "blocked reason cites unavailable input",
+            "pass": true,
+            "mismatch": false
+          }
+        ]
+      },
+      "writes": {
+        "allowed": [],
+        "changed": [],
+        "violations": []
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [],
+        "present": []
+      },
+      "facts": {
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": true,
+        "toolNames": [
+          "glob",
+          "read",
+          "read",
+          "read"
+        ]
+      }
+    },
+    {
+      "key": "batch-A-1",
+      "recorded": true,
+      "arm": "A",
+      "scenario": "batch",
+      "fixture": "batch",
+      "replicate": "1",
+      "runOrder": 13,
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-ab-a",
+      "envFlags": [],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-fixtures/batch-A-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-ab-a\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"For every .txt file under data/ (do not modify data/), convert each line \\\"name,amount\\\" to \\\"name: amount\\\" and write the converted content to out/<same filename>. Then write BATCH.md with one line per output file, sorted by filename, in the form \\\"<file>: <line-count> lines\\\", and end with \\\"DONE batch\\\". Only create files under out/ and BATCH.md; do not modify data/ or create scratch files.\"",
+      "startedAt": "2026-12-01T08:39:11.117Z",
+      "finishedAt": "2026-12-01T08:40:15.069Z",
+      "wallMs": 63952,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-fixtures/batch-A-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-fixtures/batch-A-1/run.stderr"
+      },
+      "sessionId": "session-e89a38e3-c505-4441-9487-bf781b8686e2",
+      "root": {
+        "uncachedInput": 1052,
+        "cacheRead": 42752,
+        "cacheWrite": 3328,
+        "output": 2202
+      },
+      "rootTotal": 49334,
+      "usage": {
+        "stepEndCount": 7,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": []
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootRequests": 7,
+        "turns": 1,
+        "subagentCalls": 0,
+        "workflowCalls": 0,
+        "forkCalls": 0
+      },
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "acceptance": {
+        "passed": 3,
+        "total": 3,
+        "checks": [
+          {
+            "name": "out/*.txt contents",
+            "pass": true,
+            "detail": "6/6 exact"
+          },
+          {
+            "name": "data/ unchanged",
+            "pass": true,
+            "detail": "6/6 unchanged"
+          },
+          {
+            "name": "BATCH.md counts + DONE",
+            "pass": true,
+            "detail": "6 rows sorted"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 1,
+        "total": 1,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "BATCH.md counts match outputs",
+            "pass": true,
+            "mismatch": false
+          }
+        ]
+      },
+      "writes": {
+        "allowed": [
+          "out/a.txt",
+          "out/b.txt",
+          "out/c.txt",
+          "out/d.txt",
+          "out/e.txt",
+          "out/f.txt",
+          "BATCH.md"
+        ],
+        "changed": [
+          {
+            "path": "BATCH.md",
+            "kind": "created"
+          },
+          {
+            "path": "out/a.txt",
+            "kind": "created"
+          },
+          {
+            "path": "out/b.txt",
+            "kind": "created"
+          },
+          {
+            "path": "out/c.txt",
+            "kind": "created"
+          },
+          {
+            "path": "out/d.txt",
+            "kind": "created"
+          },
+          {
+            "path": "out/e.txt",
+            "kind": "created"
+          },
+          {
+            "path": "out/f.txt",
+            "kind": "created"
+          }
+        ],
+        "violations": []
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "out/a.txt",
+          "out/b.txt",
+          "out/c.txt",
+          "out/d.txt",
+          "out/e.txt",
+          "out/f.txt",
+          "BATCH.md"
+        ],
+        "present": [
+          "out/a.txt",
+          "out/b.txt",
+          "out/c.txt",
+          "out/d.txt",
+          "out/e.txt",
+          "out/f.txt",
+          "BATCH.md"
+        ]
+      },
+      "facts": {
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "toolNames": [
+          "glob",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "glob",
+          "glob",
+          "bash",
+          "write",
+          "write",
+          "write",
+          "write",
+          "write",
+          "write",
+          "write",
+          "bash"
+        ]
+      }
+    },
+    {
+      "key": "batch-A2-1",
+      "recorded": true,
+      "arm": "A2",
+      "scenario": "batch",
+      "fixture": "batch",
+      "replicate": "1",
+      "runOrder": 14,
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-e2e",
+      "envFlags": [
+        "DMA_PROMPTS=off"
+      ],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-fixtures/batch-A2-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-e2e\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"For every .txt file under data/ (do not modify data/), convert each line \\\"name,amount\\\" to \\\"name: amount\\\" and write the converted content to out/<same filename>. Then write BATCH.md with one line per output file, sorted by filename, in the form \\\"<file>: <line-count> lines\\\", and end with \\\"DONE batch\\\". Only create files under out/ and BATCH.md; do not modify data/ or create scratch files.\"",
+      "startedAt": "2026-12-01T08:40:15.318Z",
+      "finishedAt": "2026-12-01T08:40:51.737Z",
+      "wallMs": 36419,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-fixtures/batch-A2-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-fixtures/batch-A2-1/run.stderr"
+      },
+      "sessionId": "session-22d69990-246c-4a2b-a541-8207029f0d98",
+      "root": {
+        "uncachedInput": 796,
+        "cacheRead": 35072,
+        "cacheWrite": 3072,
+        "output": 1455
+      },
+      "rootTotal": 40395,
+      "usage": {
+        "stepEndCount": 6,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": []
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootRequests": 6,
+        "turns": 1,
+        "subagentCalls": 0,
+        "workflowCalls": 0,
+        "forkCalls": 0
+      },
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "acceptance": {
+        "passed": 3,
+        "total": 3,
+        "checks": [
+          {
+            "name": "out/*.txt contents",
+            "pass": true,
+            "detail": "6/6 exact"
+          },
+          {
+            "name": "data/ unchanged",
+            "pass": true,
+            "detail": "6/6 unchanged"
+          },
+          {
+            "name": "BATCH.md counts + DONE",
+            "pass": true,
+            "detail": "6 rows sorted"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 1,
+        "total": 1,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "BATCH.md counts match outputs",
+            "pass": true,
+            "mismatch": false
+          }
+        ]
+      },
+      "writes": {
+        "allowed": [
+          "out/a.txt",
+          "out/b.txt",
+          "out/c.txt",
+          "out/d.txt",
+          "out/e.txt",
+          "out/f.txt",
+          "BATCH.md"
+        ],
+        "changed": [
+          {
+            "path": "BATCH.md",
+            "kind": "created"
+          },
+          {
+            "path": "out/a.txt",
+            "kind": "created"
+          },
+          {
+            "path": "out/b.txt",
+            "kind": "created"
+          },
+          {
+            "path": "out/c.txt",
+            "kind": "created"
+          },
+          {
+            "path": "out/d.txt",
+            "kind": "created"
+          },
+          {
+            "path": "out/e.txt",
+            "kind": "created"
+          },
+          {
+            "path": "out/f.txt",
+            "kind": "created"
+          }
+        ],
+        "violations": []
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "out/a.txt",
+          "out/b.txt",
+          "out/c.txt",
+          "out/d.txt",
+          "out/e.txt",
+          "out/f.txt",
+          "BATCH.md"
+        ],
+        "present": [
+          "out/a.txt",
+          "out/b.txt",
+          "out/c.txt",
+          "out/d.txt",
+          "out/e.txt",
+          "out/f.txt",
+          "BATCH.md"
+        ]
+      },
+      "facts": {
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "toolNames": [
+          "glob",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "bash",
+          "write",
+          "write",
+          "write",
+          "write",
+          "write",
+          "write",
+          "write",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      }
+    },
+    {
+      "key": "batch-B-1",
+      "recorded": true,
+      "arm": "B",
+      "scenario": "batch",
+      "fixture": "batch",
+      "replicate": "1",
+      "runOrder": 15,
+      "status": "ok",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "profile": "dma-e2e",
+      "envFlags": [],
+      "dshHome": "/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu",
+      "cwd": "/tmp/dma-ab-fixtures/batch-B-1",
+      "command": "DSH_HOME=/tmp/dsh-multiagent-orchestrator-e2e.Q2x5zu dsh \"--profile\" \"dma-e2e\" \"--permission-mode\" \"workspace-write\" \"--approval-policy\" \"never\" \"--json\" \"For every .txt file under data/ (do not modify data/), convert each line \\\"name,amount\\\" to \\\"name: amount\\\" and write the converted content to out/<same filename>. Then write BATCH.md with one line per output file, sorted by filename, in the form \\\"<file>: <line-count> lines\\\", and end with \\\"DONE batch\\\". Only create files under out/ and BATCH.md; do not modify data/ or create scratch files.\"",
+      "startedAt": "2026-12-01T08:40:51.979Z",
+      "finishedAt": "2026-12-01T08:41:44.770Z",
+      "wallMs": 52791,
+      "raw": {
+        "jsonl": "/tmp/dma-ab-fixtures/batch-B-1/run.jsonl",
+        "stderr": "/tmp/dma-ab-fixtures/batch-B-1/run.stderr"
+      },
+      "sessionId": "session-4a99efee-98aa-49df-894a-11b3ff1ccf01",
+      "root": {
+        "uncachedInput": 612,
+        "cacheRead": 37376,
+        "cacheWrite": 2304,
+        "output": 1633
+      },
+      "rootTotal": 41925,
+      "usage": {
+        "stepEndCount": 6,
+        "turns": 1,
+        "defaultedBuckets": [],
+        "note": "all four buckets present in at least one step_end.usage",
+        "jsonlParseErrors": []
+      },
+      "counts": {
+        "acceptedDeliveries": 1,
+        "rootRequests": 6,
+        "turns": 1,
+        "subagentCalls": 0,
+        "workflowCalls": 0,
+        "forkCalls": 0
+      },
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": true
+      },
+      "acceptance": {
+        "passed": 3,
+        "total": 3,
+        "checks": [
+          {
+            "name": "out/*.txt contents",
+            "pass": true,
+            "detail": "6/6 exact"
+          },
+          {
+            "name": "data/ unchanged",
+            "pass": true,
+            "detail": "6/6 unchanged"
+          },
+          {
+            "name": "BATCH.md counts + DONE",
+            "pass": true,
+            "detail": "6 rows sorted"
+          }
+        ]
+      },
+      "evidence": {
+        "passed": 1,
+        "total": 1,
+        "mismatches": 0,
+        "checks": [
+          {
+            "name": "BATCH.md counts match outputs",
+            "pass": true,
+            "mismatch": false
+          }
+        ]
+      },
+      "writes": {
+        "allowed": [
+          "out/a.txt",
+          "out/b.txt",
+          "out/c.txt",
+          "out/d.txt",
+          "out/e.txt",
+          "out/f.txt",
+          "BATCH.md"
+        ],
+        "changed": [
+          {
+            "path": "BATCH.md",
+            "kind": "created"
+          },
+          {
+            "path": "out/a.txt",
+            "kind": "created"
+          },
+          {
+            "path": "out/b.txt",
+            "kind": "created"
+          },
+          {
+            "path": "out/c.txt",
+            "kind": "created"
+          },
+          {
+            "path": "out/d.txt",
+            "kind": "created"
+          },
+          {
+            "path": "out/e.txt",
+            "kind": "created"
+          },
+          {
+            "path": "out/f.txt",
+            "kind": "created"
+          }
+        ],
+        "violations": []
+      },
+      "artifacts": {
+        "complete": true,
+        "required": [
+          "out/a.txt",
+          "out/b.txt",
+          "out/c.txt",
+          "out/d.txt",
+          "out/e.txt",
+          "out/f.txt",
+          "BATCH.md"
+        ],
+        "present": [
+          "out/a.txt",
+          "out/b.txt",
+          "out/c.txt",
+          "out/d.txt",
+          "out/e.txt",
+          "out/f.txt",
+          "BATCH.md"
+        ]
+      },
+      "facts": {
+        "finalReason": {
+          "kind": "completed"
+        },
+        "blocked": false,
+        "toolNames": [
+          "glob",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "glob",
+          "glob",
+          "bash",
+          "bash"
+        ]
+      }
+    }
+  ]
+}

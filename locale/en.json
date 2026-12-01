@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Multi-agent orchestrator",
+    "description": "Experimental: portable coordinator/worker setup with a two-click preview and confirm flow, Session route lock, and an optional default worker reasoning effort. Prompts are injected on agent creation; one page covers setup and diagnostics. Scenario/Wave are measurement labels only. Adds no model tools and changes neither maxDepth nor maxActiveSubagents; failures fail closed. Tests pass; worker effort and live settings are verified, and the latest prompt-v3 V03 regression covers 6/18 runs (overall B/A2 1.621; only multi-module 0.803, savings unproven). Routing, effort and UI functions are usable, but orchestration remains experimental and the new GUI is not visually verified.",
+    "detail": "docs/DETAIL.md"
+  }
+}

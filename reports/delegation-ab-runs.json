@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "status": "not_started",
+  "generatedAt": "2026-12-01T11:13:25.147Z",
+  "note": "No model runs were executed. This is a plan/self-check artifact, not an experimental result.",
+  "dshVersion": null,
+  "matrix": {
+    "scenarios": [
+      "multi-module",
+      "multi-bug",
+      "review-fix"
+    ],
+    "arms": [
+      "A",
+      "A2",
+      "B"
+    ],
+    "replicates": [
+      1,
+      2,
+      3
+    ],
+    "expectedRuns": 27
+  },
+  "runs": [],
+  "selfCheck": {
+    "ok": true,
+    "generatedAt": "2026-12-01T11:13:25.146Z",
+    "promptGuard": true,
+    "domainGuard": true,
+    "checkGuard": true,
+    "scenarios": [
+      {
+        "id": "multi-module",
+        "title": "多模块实现",
+        "goldenPassed": true,
+        "stubFailed": true,
+        "partialFailed": true,
+        "checks": 7,
+        "writeDomains": 4,
+        "errors": []
+      },
+      {
+        "id": "multi-bug",
+        "title": "多个独立 bug 修复",
+        "goldenPassed": true,
+        "stubFailed": true,
+        "partialFailed": true,
+        "checks": 5,
+        "writeDomains": 4,
+        "errors": []
+      },
+      {
+        "id": "review-fix",
+        "title": "源码/日志审查后修复",
+        "goldenPassed": true,
+        "stubFailed": true,
+        "partialFailed": true,
+        "checks": 5,
+        "writeDomains": 3,
+        "errors": []
+      }
+    ],
+    "note": "Fixtures are ready for a confirmed model run; no model was called."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "status": "not_run",
+  "generatedAt": "2026-12-01T12:01:28.475Z",
+  "profile": "dma-v02web",
+  "note": "V03 preparation did not execute the setup HTTP probe. Run scripts/run-ab-e2e-v03-setup.mjs only after explicit approval; it reuses the isolated dma-v02web profile and does not call a model.",
+  "httpAliveAfterApply": null,
+  "readbackMatches": null,
+  "targetEffort": null,
+  "pluginPromptsSha256": "d8fc3c85da126cf899c1375e48138ac5e429c2c038ecc502bc092e35c3528062"
+}

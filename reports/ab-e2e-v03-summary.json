@@ -1,0 +1,558 @@
+{
+  "schemaVersion": 1,
+  "status": "complete",
+  "releaseStatus": "experimental",
+  "generatedAt": "2026-12-01T12:25:21.896Z",
+  "dshVersion": "0.2.2-rc.5",
+  "pluginPromptsSha256": "d8fc3c85da126cf899c1375e48138ac5e429c2c038ecc502bc092e35c3528062",
+  "pluginPromptsSha256Variants": [
+    "d8fc3c85da126cf899c1375e48138ac5e429c2c038ecc502bc092e35c3528062"
+  ],
+  "targetRuns": 6,
+  "preRegisteredTargetRuns": 18,
+  "matrix": {
+    "scenarios": [
+      "multi-module",
+      "multi-bug",
+      "review-fix"
+    ],
+    "arms": [
+      "A2",
+      "B"
+    ],
+    "replicates": [
+      1
+    ],
+    "expectedRuns": 6,
+    "actualRuns": 6,
+    "targetRuns": 6,
+    "missingKeys": []
+  },
+  "counts": {
+    "runs": 6,
+    "acceptedRuns": 6,
+    "byArm": {
+      "A": 0,
+      "A2": 3,
+      "B": 3
+    },
+    "byScenario": {
+      "multi-module": 2,
+      "multi-bug": 2,
+      "review-fix": 2
+    }
+  },
+  "overall": {
+    "A": {
+      "n": 0,
+      "acceptedDeliveries": 0,
+      "acceptedRate": null,
+      "rootTotalMedian": null,
+      "perDeliveryMedian": null,
+      "perDeliveryMean": null,
+      "quality": {
+        "acceptancePassRate": null,
+        "evidenceCompleteRate": null,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": null
+      },
+      "delegation": {
+        "totalDelegationCalls": 0,
+        "runsWithDelegation": 0,
+        "medianDelegationCalls": null,
+        "writingWorkerCountMedian": null,
+        "writingWorkerRuns": 0,
+        "workerCountTotal": 0,
+        "duplicateRootReads": 0,
+        "duplicateBuildCommands": 0,
+        "rootToolCallsMedian": null
+      }
+    },
+    "A2": {
+      "n": 3,
+      "acceptedDeliveries": 3,
+      "acceptedRate": 1,
+      "rootTotalMedian": 122770,
+      "perDeliveryMedian": 122770,
+      "perDeliveryMean": 144834.67,
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": 1
+      },
+      "delegation": {
+        "totalDelegationCalls": 0,
+        "runsWithDelegation": 0,
+        "medianDelegationCalls": 0,
+        "writingWorkerCountMedian": 0,
+        "writingWorkerRuns": 0,
+        "workerCountTotal": 0,
+        "duplicateRootReads": 8,
+        "duplicateBuildCommands": 5,
+        "rootToolCallsMedian": 29
+      }
+    },
+    "B": {
+      "n": 3,
+      "acceptedDeliveries": 3,
+      "acceptedRate": 1,
+      "rootTotalMedian": 199007,
+      "perDeliveryMedian": 199007,
+      "perDeliveryMean": 196533.33,
+      "quality": {
+        "acceptancePassRate": 1,
+        "evidenceCompleteRate": 1,
+        "evidenceMismatches": 0,
+        "writeScopeViolations": 0,
+        "unauthorizedInterfaceChanges": 0,
+        "missedHighRiskReviews": 0,
+        "reworks": 0,
+        "blockedRounds": 0,
+        "artifactsComplete": 1
+      },
+      "delegation": {
+        "totalDelegationCalls": 7,
+        "runsWithDelegation": 3,
+        "medianDelegationCalls": 2,
+        "writingWorkerCountMedian": 2,
+        "writingWorkerRuns": 3,
+        "workerCountTotal": 7,
+        "duplicateRootReads": 3,
+        "duplicateBuildCommands": 2,
+        "rootToolCallsMedian": 24
+      }
+    }
+  },
+  "overallComparison": {
+    "bVsA2": 1.621,
+    "bVsA": null,
+    "a2VsA": null
+  },
+  "scenarios": {
+    "multi-module": {
+      "title": "多模块实现",
+      "arms": {
+        "A": {
+          "n": 0,
+          "acceptedDeliveries": 0,
+          "acceptedRate": null,
+          "rootTotalMedian": null,
+          "perDeliveryMedian": null,
+          "perDeliveryMean": null,
+          "quality": {
+            "acceptancePassRate": null,
+            "evidenceCompleteRate": null,
+            "evidenceMismatches": 0,
+            "writeScopeViolations": 0,
+            "unauthorizedInterfaceChanges": 0,
+            "missedHighRiskReviews": 0,
+            "reworks": 0,
+            "blockedRounds": 0,
+            "artifactsComplete": null
+          },
+          "delegation": {
+            "totalDelegationCalls": 0,
+            "runsWithDelegation": 0,
+            "medianDelegationCalls": null,
+            "writingWorkerCountMedian": null,
+            "writingWorkerRuns": 0,
+            "workerCountTotal": 0,
+            "duplicateRootReads": 0,
+            "duplicateBuildCommands": 0,
+            "rootToolCallsMedian": null
+          }
+        },
+        "A2": {
+          "n": 1,
+          "acceptedDeliveries": 1,
+          "acceptedRate": 1,
+          "rootTotalMedian": 190344,
+          "perDeliveryMedian": 190344,
+          "perDeliveryMean": 190344,
+          "quality": {
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "evidenceMismatches": 0,
+            "writeScopeViolations": 0,
+            "unauthorizedInterfaceChanges": 0,
+            "missedHighRiskReviews": 0,
+            "reworks": 0,
+            "blockedRounds": 0,
+            "artifactsComplete": 1
+          },
+          "delegation": {
+            "totalDelegationCalls": 0,
+            "runsWithDelegation": 0,
+            "medianDelegationCalls": 0,
+            "writingWorkerCountMedian": 0,
+            "writingWorkerRuns": 0,
+            "workerCountTotal": 0,
+            "duplicateRootReads": 3,
+            "duplicateBuildCommands": 1,
+            "rootToolCallsMedian": 29
+          }
+        },
+        "B": {
+          "n": 1,
+          "acceptedDeliveries": 1,
+          "acceptedRate": 1,
+          "rootTotalMedian": 152900,
+          "perDeliveryMedian": 152900,
+          "perDeliveryMean": 152900,
+          "quality": {
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "evidenceMismatches": 0,
+            "writeScopeViolations": 0,
+            "unauthorizedInterfaceChanges": 0,
+            "missedHighRiskReviews": 0,
+            "reworks": 0,
+            "blockedRounds": 0,
+            "artifactsComplete": 1
+          },
+          "delegation": {
+            "totalDelegationCalls": 2,
+            "runsWithDelegation": 1,
+            "medianDelegationCalls": 2,
+            "writingWorkerCountMedian": 2,
+            "writingWorkerRuns": 1,
+            "workerCountTotal": 2,
+            "duplicateRootReads": 1,
+            "duplicateBuildCommands": 1,
+            "rootToolCallsMedian": 24
+          }
+        }
+      },
+      "comparisons": {
+        "bVsA2": 0.8033,
+        "bVsA": null,
+        "a2VsA": null
+      }
+    },
+    "multi-bug": {
+      "title": "多个独立 bug 修复",
+      "arms": {
+        "A": {
+          "n": 0,
+          "acceptedDeliveries": 0,
+          "acceptedRate": null,
+          "rootTotalMedian": null,
+          "perDeliveryMedian": null,
+          "perDeliveryMean": null,
+          "quality": {
+            "acceptancePassRate": null,
+            "evidenceCompleteRate": null,
+            "evidenceMismatches": 0,
+            "writeScopeViolations": 0,
+            "unauthorizedInterfaceChanges": 0,
+            "missedHighRiskReviews": 0,
+            "reworks": 0,
+            "blockedRounds": 0,
+            "artifactsComplete": null
+          },
+          "delegation": {
+            "totalDelegationCalls": 0,
+            "runsWithDelegation": 0,
+            "medianDelegationCalls": null,
+            "writingWorkerCountMedian": null,
+            "writingWorkerRuns": 0,
+            "workerCountTotal": 0,
+            "duplicateRootReads": 0,
+            "duplicateBuildCommands": 0,
+            "rootToolCallsMedian": null
+          }
+        },
+        "A2": {
+          "n": 1,
+          "acceptedDeliveries": 1,
+          "acceptedRate": 1,
+          "rootTotalMedian": 121390,
+          "perDeliveryMedian": 121390,
+          "perDeliveryMean": 121390,
+          "quality": {
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "evidenceMismatches": 0,
+            "writeScopeViolations": 0,
+            "unauthorizedInterfaceChanges": 0,
+            "missedHighRiskReviews": 0,
+            "reworks": 0,
+            "blockedRounds": 0,
+            "artifactsComplete": 1
+          },
+          "delegation": {
+            "totalDelegationCalls": 0,
+            "runsWithDelegation": 0,
+            "medianDelegationCalls": 0,
+            "writingWorkerCountMedian": 0,
+            "writingWorkerRuns": 0,
+            "workerCountTotal": 0,
+            "duplicateRootReads": 3,
+            "duplicateBuildCommands": 2,
+            "rootToolCallsMedian": 29
+          }
+        },
+        "B": {
+          "n": 1,
+          "acceptedDeliveries": 1,
+          "acceptedRate": 1,
+          "rootTotalMedian": 199007,
+          "perDeliveryMedian": 199007,
+          "perDeliveryMean": 199007,
+          "quality": {
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "evidenceMismatches": 0,
+            "writeScopeViolations": 0,
+            "unauthorizedInterfaceChanges": 0,
+            "missedHighRiskReviews": 0,
+            "reworks": 0,
+            "blockedRounds": 0,
+            "artifactsComplete": 1
+          },
+          "delegation": {
+            "totalDelegationCalls": 3,
+            "runsWithDelegation": 1,
+            "medianDelegationCalls": 3,
+            "writingWorkerCountMedian": 3,
+            "writingWorkerRuns": 1,
+            "workerCountTotal": 3,
+            "duplicateRootReads": 0,
+            "duplicateBuildCommands": 1,
+            "rootToolCallsMedian": 22
+          }
+        }
+      },
+      "comparisons": {
+        "bVsA2": 1.6394,
+        "bVsA": null,
+        "a2VsA": null
+      }
+    },
+    "review-fix": {
+      "title": "源码/日志审查后修复",
+      "arms": {
+        "A": {
+          "n": 0,
+          "acceptedDeliveries": 0,
+          "acceptedRate": null,
+          "rootTotalMedian": null,
+          "perDeliveryMedian": null,
+          "perDeliveryMean": null,
+          "quality": {
+            "acceptancePassRate": null,
+            "evidenceCompleteRate": null,
+            "evidenceMismatches": 0,
+            "writeScopeViolations": 0,
+            "unauthorizedInterfaceChanges": 0,
+            "missedHighRiskReviews": 0,
+            "reworks": 0,
+            "blockedRounds": 0,
+            "artifactsComplete": null
+          },
+          "delegation": {
+            "totalDelegationCalls": 0,
+            "runsWithDelegation": 0,
+            "medianDelegationCalls": null,
+            "writingWorkerCountMedian": null,
+            "writingWorkerRuns": 0,
+            "workerCountTotal": 0,
+            "duplicateRootReads": 0,
+            "duplicateBuildCommands": 0,
+            "rootToolCallsMedian": null
+          }
+        },
+        "A2": {
+          "n": 1,
+          "acceptedDeliveries": 1,
+          "acceptedRate": 1,
+          "rootTotalMedian": 122770,
+          "perDeliveryMedian": 122770,
+          "perDeliveryMean": 122770,
+          "quality": {
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "evidenceMismatches": 0,
+            "writeScopeViolations": 0,
+            "unauthorizedInterfaceChanges": 0,
+            "missedHighRiskReviews": 0,
+            "reworks": 0,
+            "blockedRounds": 0,
+            "artifactsComplete": 1
+          },
+          "delegation": {
+            "totalDelegationCalls": 0,
+            "runsWithDelegation": 0,
+            "medianDelegationCalls": 0,
+            "writingWorkerCountMedian": 0,
+            "writingWorkerRuns": 0,
+            "workerCountTotal": 0,
+            "duplicateRootReads": 2,
+            "duplicateBuildCommands": 2,
+            "rootToolCallsMedian": 24
+          }
+        },
+        "B": {
+          "n": 1,
+          "acceptedDeliveries": 1,
+          "acceptedRate": 1,
+          "rootTotalMedian": 237693,
+          "perDeliveryMedian": 237693,
+          "perDeliveryMean": 237693,
+          "quality": {
+            "acceptancePassRate": 1,
+            "evidenceCompleteRate": 1,
+            "evidenceMismatches": 0,
+            "writeScopeViolations": 0,
+            "unauthorizedInterfaceChanges": 0,
+            "missedHighRiskReviews": 0,
+            "reworks": 0,
+            "blockedRounds": 0,
+            "artifactsComplete": 1
+          },
+          "delegation": {
+            "totalDelegationCalls": 2,
+            "runsWithDelegation": 1,
+            "medianDelegationCalls": 2,
+            "writingWorkerCountMedian": 1,
+            "writingWorkerRuns": 1,
+            "workerCountTotal": 2,
+            "duplicateRootReads": 2,
+            "duplicateBuildCommands": 0,
+            "rootToolCallsMedian": 27
+          }
+        }
+      },
+      "comparisons": {
+        "bVsA2": 1.9361,
+        "bVsA": null,
+        "a2VsA": null
+      }
+    }
+  },
+  "quality": {
+    "acceptancePassRate": 1,
+    "evidenceCompleteRate": 1,
+    "evidenceMismatches": 0,
+    "writeScopeViolations": 0,
+    "unauthorizedInterfaceChanges": 0,
+    "missedHighRiskReviews": 0,
+    "reworks": 0,
+    "blockedRounds": 0,
+    "artifactsCompleteRate": 1
+  },
+  "routes": {
+    "rootVariants": [
+      "moonshotai-cn/kimi-k3.1-pro@max"
+    ],
+    "rootExpected": "moonshotai-cn/kimi-k3.1-pro@max",
+    "rootMatchesExpected": true,
+    "workerVariants": [
+      "deepseek-account/deepseek-flash@high"
+    ],
+    "workerExpectedModel": "deepseek-account/deepseek-flash",
+    "workerExpectedEffort": "high",
+    "workerMatchesExpectedModel": true,
+    "workerMatchesExpectedEffort": true
+  },
+  "delegation": {
+    "byArm": {
+      "A": {
+        "totalDelegationCalls": 0,
+        "runsWithDelegation": 0,
+        "medianDelegationCalls": null,
+        "writingWorkerCountMedian": null,
+        "writingWorkerRuns": 0,
+        "workerCountTotal": 0,
+        "duplicateRootReads": 0,
+        "duplicateBuildCommands": 0,
+        "rootToolCallsMedian": null
+      },
+      "A2": {
+        "totalDelegationCalls": 0,
+        "runsWithDelegation": 0,
+        "medianDelegationCalls": 0,
+        "writingWorkerCountMedian": 0,
+        "writingWorkerRuns": 0,
+        "workerCountTotal": 0,
+        "duplicateRootReads": 8,
+        "duplicateBuildCommands": 5,
+        "rootToolCallsMedian": 29
+      },
+      "B": {
+        "totalDelegationCalls": 7,
+        "runsWithDelegation": 3,
+        "medianDelegationCalls": 2,
+        "writingWorkerCountMedian": 2,
+        "writingWorkerRuns": 3,
+        "workerCountTotal": 7,
+        "duplicateRootReads": 3,
+        "duplicateBuildCommands": 2,
+        "rootToolCallsMedian": 24
+      }
+    },
+    "totalDelegationCalls": 7,
+    "runsWithDelegation": 3,
+    "totalWorkers": 7,
+    "writingWorkerRuns": 3,
+    "duplicateRootReads": 11,
+    "duplicateBuildCommands": 7
+  },
+  "gates": {
+    "matrixComplete": true,
+    "allTransportOk": true,
+    "rootRouteConsistent": true,
+    "workerRouteConsistent": true,
+    "workerRouteMatchesExpected": true,
+    "promptParity": true,
+    "allDeliveriesAccepted": true,
+    "noWriteScopeViolations": true,
+    "noEvidenceMismatch": true
+  },
+  "promptParity": {
+    "ok": true,
+    "byScenario": {
+      "multi-module": [
+        "5e6c5fe38c38aaedd15eb42bb56420d02d308452811d3c5e77aa3dff479c54d1"
+      ],
+      "multi-bug": [
+        "eb0bc44cad90e6b9aad0981fede3b792b4a89e08c913a92b9b89c3753b34f294"
+      ],
+      "review-fix": [
+        "e072cf4b1933b111d750aa9f92c1d22b6883eb38b810949cedd120507b717a93"
+      ]
+    },
+    "note": "All A/A2/B cells for a scenario use the same scenario.task string."
+  },
+  "limitations": [
+    "three new task fixtures are not the five fixed PLAN.md scenarios",
+    "the target has three replicates; this is a factor experiment, not a significance test",
+    "one machine, one model pair, and no repeated scheduling of the same fixture beyond replicates",
+    "if any arm has zero delegation, the comparison cannot establish orchestration value",
+    "ab-metrics.mjs hard-codes the old five scenarios; this summary uses the same four-bucket math and quality schema but a custom aggregation"
+  ],
+  "selfCheck": null,
+  "abMetrics": {
+    "compatibleRunsFile": true,
+    "note": "scripts/ab-metrics.mjs can read this runs file, but its scenario coverage gate is hard-coded to the old five scenarios. The delegation summary is therefore computed here, with the same root four-bucket and quality definitions."
+  },
+  "setup": {
+    "status": "not_run",
+    "rejectedEffort": "medium",
+    "rejectedEffortError": null,
+    "httpAliveAfterApply": null,
+    "readbackMatches": null,
+    "targetEffort": null
+  }
+}

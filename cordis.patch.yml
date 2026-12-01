@@ -1,0 +1,8 @@
+- insert:
+    # Ensure the official Session-policy emitter exists in headless/minimal
+    # profiles as well as desktop. The registry refcount-shares our identical
+    # stateVersion=1 projection; user settings still own enabled/allowedModels.
+    - id: subagent-model-selection-settings
+      name: '@deepseek-ai/dsh-tool-subagent/model-selection-settings'
+    - id: multiagent-orchestrator
+      name: '@local/dsh-multiagent-orchestrator'

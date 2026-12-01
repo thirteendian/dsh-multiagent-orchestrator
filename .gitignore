@@ -1,0 +1,7 @@
+client.js
+dist/
+node_modules/
+coverage/
+test-output/
+*.tgz
+.DS_Store
