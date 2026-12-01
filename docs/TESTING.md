@@ -2,7 +2,34 @@
 
 本文给出可执行命令、隔离环境、人工验收与证据格式。**未运行或未通过的项必须保留 `not_run` / `fail`，不得在 README 或发布说明中改写成“已验证”。** `pending` 只表示“另一任务尚未交付”，同样不算通过。
 
-## 0.2.0 当前验收状态（2026-12-01）
+## 0.3.0 当前验收状态（2026-12-01）
+
+0.3.0 是 refactor 版本；**本地全量 `npm run check` 已通过**（2026-12-01，412/412 tests、0 fail、0 skipped），包含真实临时 Git fixture 的 `test/worktrees.real.test.js`。本轮未安装/启用 profile，未做 token/价格实验，也不宣称真实 Desktop Host 升级/模型会话冒烟或 GUI 已验收。
+
+| 项目 | 状态 | 证据 |
+|---|---|---|
+| 文档与版本门禁 | **pass** | `npm run check:docs` → `exit 0`；`npm run check:version` → `exit 0`（2026-12-01 实际执行） |
+| 0.3.0 单元/契约测试 | **pass（412/412）** | `npm run check` 内 `node --test`：412 pass / 0 fail / 0 skipped / 0 todo（2026-12-01） |
+| 四个 root-only 工具（`code_probe` / `verify` / `delegate_many` / `wait_children`） | **pass（本地）** | 只在 root Agent 注册；本地注册/契约测试通过；`npm pack` 含 `src/tools/delegation.js`、`src/tools/probe-verify.js`；真实 Desktop Host 升级/模型会话冒烟 `not_run` |
+| watchdog（默认只 log） | **pass（本地）** | 默认 log-only、显式 `watchdogNotify` 才提示根；本地故障注入测试通过；真实 Host `not_run` |
+| 共享 cwd 默认 | **pass（本地）** | shared 批次沿用调用方 cwd 并拒绝重叠 `writeScope`；本地测试通过 |
+| opt-in worktree 隔离 | **pass（本地 + 真实 fixture）** | `test/worktrees.real.test.js` 的 `real createBatch isolates two worktrees on one base commit without touching the main checkout` 通过（约 8.8s）；仅 POSIX，Windows 显式拒绝 `unsupported-platform`；不自动合并/清理 |
+| continuable reviewer | **pass（本地）** | 同 `key`+`domain` 低/中风险复用同一 reviewer，高风险/`fresh`/不同 domain 新开；`self` 自审拒绝；插件 `dispose` 会 interrupt 在飞 reviewer（本地断言 `interrupted:1`），空闲 reviewer 不重复中断 |
+| Config 新开关字段 | **pass（已冻结）** | `modelTools=true`、`watchdog=true`、`watchdogIntervalMs=30000`、`watchdogStallMs=300000`、`watchdogNotify=false` |
+| 0.3.0 GUI | `not_run` | 沿用 0.2.0 的 `authentication required` 限制，未做视觉/交互验收 |
+| 真实 Desktop Host 升级/模型会话冒烟 | `not_run` | 未升级/安装启用 profile，未做真实模型调用、桌面 Session 路由与重启持久化 |
+| 新增模型工具计数 | 0.2.0 为 0；0.3.0 为 4（root-only） | 0.2.0 为历史事实；0.3.0 本地注册 4 个，真实 Desktop Host 升级/模型会话冒烟 `not_run` |
+
+本轮实际执行（2026-12-01）：
+
+- `npm run check` → `exit 0`；`node --test` 412/412 pass、0 fail、0 skipped、0 todo，含真实临时 Git fixture（约 8.8s）。
+- `npm run check:docs` → `exit 0`；`npm run check:version` → `exit 0`。
+- `env HOME=/tmp/dma-final-home npm_config_cache=/tmp/dma-final-cache npm_config_logs_dir=/tmp/dma-final-logs npm pack --dry-run --json --ignore-scripts` → `exit 0`：40 files，tarball 175,186 B / unpacked 636,628 B；只含发布文件，不含 `reports/`、`PLAN*`/`REFACTOR*`、`test/` 或测试日志；含 `src/tools/delegation.js`、`src/tools/probe-verify.js`、`src/watchdog.js`、`src/worktrees.js`、`src/reviewers.js`。直接 `npm pack --dry-run --json` 在该沙箱因 `~/.npm/_logs` 不可写而失败，改用隔离 HOME/cache 后通过；该限制只影响日志目录，不影响包内容。
+- 未安装或启用 profile，未运行 token/价格实验，未做真实 Desktop Host 升级/模型会话冒烟。
+
+## 0.2.0 历史验收状态（2026-12-01，保留）
+
+以下为 0.2.0 的验收记录，**不证明 0.3.0**；0.3.0 当前状态见上表。
 
 环境：DSH `0.2.2-rc.5`、Node `v25.5.0`、macOS 26.5.2 arm64。0.2.0 实现了新的 Config、prompts、setup 交互与 worker effort 读取；真实 Desktop 已执行 `set_plugin` disable/enable，但**没有在真实 GUI 上执行新验收**。
 
@@ -238,4 +265,4 @@ exit 0; assertions: origin/depth/route/no_parent_effort 全 ok; failures: []
 - 质量门槛不因短回报、省 token 或重派而退步。
 - 样本不足时只发布为 experimental，并保留所有 `not_run` / `pending`。
 
-当前状态：0.2.0 的 `npm run check` 已 exit 0（301/301 tests、31 项语法检查、Client 65,502 B raw / 20,604 B gzip），真实 Desktop 的 `set_plugin` disable/enable 均 `applied`，真实 worker effort 与 live settings 已由 V02 验证，V03 prompt v3 的 6/18 run 真实回归已交付（6/6 accepted、B 7 次委派、总体 B/A2 1.621，未证明节省）；V02 的 +3.1% 保留为历史。但 0.2.0 新 GUI、卸载/升级仍未运行；V03 目标 18 run 未跑满，桌面 GUI、桌面新 Session 路由与重启持久化仍为 `not_run`，因此**只能保持 experimental**。
+当前状态：0.2.0 的历史验收（`npm run check` exit 0、301/301 tests、Client 65,502 B raw / 20,604 B gzip、真实 Desktop `applied`、V02/V03）**不证明 0.3.0**。0.3.0 已完成本地 `npm run check` exit 0（412/412 tests、0 fail、0 skipped，含真实 worktree fixture）与 `npm pack` 打包检查（40 files，不含 reports/plans/tests/logs）；四个 root-only 工具、watchdog、shared cwd、opt-in worktree、continuable reviewer 与新内部集成点本地验收通过。**真实 Desktop Host 升级/安装启用、模型会话冒烟、GUI 与桌面 Session 路由仍为 `not_run`**，因此 0.3.0 只能保持 `experimental`；发布前仍必须在真实 Desktop Host 上补做升级/启用与模型会话冒烟，不能沿用 0.2.0 数字或把本地通过当作真实 Host 已通过。

@@ -7,8 +7,9 @@
 //   2. docs 必要文件与内容：COMPAT（engines、能力检测、降级、未测标记）、TESTING（命令、
 //      隔离环境、回滚）、TOKEN-METRICS（四类 token、A/B、not_run 口径）。
 //   3. package/文档同源：exports、files、cordis.patch.yml、dsh.client、scripts 目标存在，
-//      engines.dsh 原文出现在 README 或 COMPAT；并且「首版模型工具 0」既有文档声明，
-//      也有静态证据（src 里没有工具注册调用）。
+//      engines.dsh 原文出现在 README 或 COMPAT；0.3.0 的四个 root-scope 模型工具
+//      （code_probe/verify/delegate_many/wait_children）既有文档声明，也有静态白名单：
+//      只有 probe/verify 与 delegation 两个模块能带审计标记注册工具。
 //
 // 退出码：0 通过；1 有缺失/不一致。
 import { readFile } from 'node:fs/promises'
@@ -73,9 +74,14 @@ const DOC_CONTENT_REQUIREMENTS = [
   },
 ]
 
-/** 「首版新增模型工具为 0」的文档声明（README 或 COMPAT 任一命中即可）。 */
-const ZERO_TOOLS_CLAIM =
-  /(?:新增)?\s*模型(?:可见)?工具\s*(?:为|是)?\s*[:：]?\s*[*_`\s]*0(?![0-9])|0\s*个\s*模型(?:可见)?工具|no\s+new\s+model(?:-visible)?\s+tools|zero\s+model\s+tools/i
+/** 0.3.0 root-scope 模型工具白名单（与 index.js 的 MODEL_TOOL_NAMES 一致）。 */
+const MODEL_TOOL_WHITELIST = ['code_probe', 'verify', 'delegate_many', 'wait_children']
+
+/** 唯一允许注册模型工具的模块；注册行必须带 `dma:allow-model-tool` 审计标记。 */
+const MODEL_TOOL_REGISTRATION_FILES = ['src/tools/probe-verify.js', 'src/tools/delegation.js']
+
+/** 注册审计标记（test/package.test.js 也按这个约定静态断言）。 */
+const ALLOW_MODEL_TOOL = /dma:allow-model-tool/
 
 function matchesAny(text, patterns) {
   return patterns.some((pattern) => pattern.test(text))
@@ -182,18 +188,54 @@ async function main() {
     }
   }
 
-  // ── 5. 首版模型工具 0：文档声明 + 源码静态证据 ────────────────────────
+  // ── 5. 0.3.0 四工具契约：文档声明 + 源码静态白名单 ─────────────────────
   const claimText = `${readme ?? ''}\n${(await readIfExists(join(ROOT, 'docs/COMPAT.md'))) ?? ''}`
-  if (!ZERO_TOOLS_CLAIM.test(claimText)) {
-    problems.push('README/COMPAT 没有声明「首版新增模型工具为 0」（工具 schema 是每次都付费的固定 token）')
+  const missingToolClaims = MODEL_TOOL_WHITELIST.filter((name) => !claimText.includes(name))
+  if (missingToolClaims.length > 0) {
+    problems.push(`README/COMPAT 没有声明 0.3.0 模型工具契约：缺 ${missingToolClaims.join('、')}`)
   }
   if (pkg.exports && Object.hasOwn(pkg.exports, './tools')) {
-    problems.push('package.json exports 不应导出 ./tools（首版不新增模型工具）')
+    problems.push('package.json exports 不应导出 ./tools（四个工具是 agent.ctx 注册，不是包导出）')
+  }
+  if (pkg.exports && Object.hasOwn(pkg.exports, './tool')) {
+    problems.push('package.json exports 不应导出 ./tool（四个工具是 agent.ctx 注册，不是包导出）')
   }
   const jsFiles = await collectPackageJsFiles(ROOT, pkg)
   const toolHits = await scanModelToolRegistrations(ROOT, jsFiles)
   if (toolHits.length > 0) {
-    problems.push(`源码出现模型工具注册（首版应为 0）：\n  ${toolHits.slice(0, 5).join('\n  ')}`)
+    problems.push(`源码出现未审计的模型工具注册（必须带 dma:allow-model-tool）：\n  ${toolHits.slice(0, 5).join('\n  ')}`)
+  }
+
+  // 带审计标记的注册只能落在白名单模块里，避免审计标记被挪用。
+  const markedFiles = []
+  for (const rel of jsFiles) {
+    if (!rel.startsWith('src/') && rel !== 'index.js') continue
+    const text = await readIfExists(join(ROOT, rel))
+    if (text !== null && ALLOW_MODEL_TOOL.test(text)) markedFiles.push(rel)
+  }
+  if (markedFiles.sort().join(',') !== [...MODEL_TOOL_REGISTRATION_FILES].sort().join(',')) {
+    problems.push(
+      `带 dma:allow-model-tool 的注册文件必须恰好是 ${MODEL_TOOL_REGISTRATION_FILES.join('、')}，实际 ${markedFiles.join('、') || '（无）'}`,
+    )
+  }
+
+  // 注册的工具名必须恰好是白名单里的四个（防止模块里偷偷多注册别的工具）。
+  const declaredTools = new Set()
+  for (const rel of MODEL_TOOL_REGISTRATION_FILES) {
+    const text = await readIfExists(join(ROOT, rel))
+    if (text === null) {
+      problems.push(`缺少 ${rel}（0.3.0 模型工具白名单的注册模块）`)
+      continue
+    }
+    for (const match of text.matchAll(/^\s*name:\s*'([a-z_]+)',?$/gm)) declaredTools.add(match[1])
+  }
+  const missingDeclared = MODEL_TOOL_WHITELIST.filter((name) => !declaredTools.has(name))
+  const extraDeclared = [...declaredTools].filter((name) => !MODEL_TOOL_WHITELIST.includes(name))
+  if (missingDeclared.length > 0) {
+    problems.push(`白名单模块没有注册这些工具：${missingDeclared.join('、')}`)
+  }
+  if (extraDeclared.length > 0) {
+    problems.push(`白名单模块注册了四工具以外的模型工具：${extraDeclared.join('、')}`)
   }
 
   if (problems.length > 0) {
@@ -202,7 +244,9 @@ async function main() {
     process.exitCode = 1
     return
   }
-  console.log(`[check:docs] 通过：README 主题齐全，${REQUIRED_DOCS.length} 份 docs 与包契约一致，模型工具 0`)
+  console.log(
+    `[check:docs] 通过：README 主题齐全，${REQUIRED_DOCS.length} 份 docs 与包契约一致，模型工具静态白名单 ${MODEL_TOOL_WHITELIST.join('/')} 一致`,
+  )
 }
 
 if (process.argv[1] && process.argv[1].endsWith('check-docs.mjs')) {

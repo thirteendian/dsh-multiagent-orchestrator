@@ -2,9 +2,23 @@
 
 为 DeepSeek Harness 提供**便携的主/子 Agent 路由设置、Session 级 route lock、worker 默认 effort，以及稳定的编排提示词**。
 
-**版本 0.2.0 · experimental · 目标 DSH `0.2.2-rc.5`**
+**版本 0.3.0 · experimental · 目标 DSH `0.2.2-rc.5`**
 
 > 0.2.0 新增 worker 默认 `reasoningEffort`，并用 `@deepseek-ai/schemastery`（`~3.19.0`）声明公开的 volatile Config；提示词按真实 Session 的 174 次根工具调用重写。独立质量验收 `npm run check` **exit 0**：**301/301 tests**、31 项语法检查、Client **65,502 B raw / 20,604 B gzip**。真实 Desktop 的 `set_plugin` disable/enable 均 **applied**，link 的 `package.json` 版本为 `0.2.0`。**真实 worker effort 与 live settings 已验证**（V02：HTTP high→low→high apply 均 200、apply 后 alive、最终 readback high），**V03 是最新 prompt 的真实回归**：6/6 accepted，A2→B 总体每接受交付根四桶中位数 122,770→199,007（**B/A2 1.621**），只有 multi-module 为 0.803，整体更差，**不证明节省**。**0.2.0 的新 GUI 与桌面新 Session 路由仍为 `not_run`**；V03 setup 脚本 `not_run`（复用 V02 证据）。旧 0.1.0 headless 路由与 A/A2/B pilot 只作历史证据。新增模型工具为 **0**；不修改 `maxDepth` 或 `maxActiveSubagents`。
+
+> **0.3.0（refactor，已实现并本地验收）**：四个 root-scope 模型工具 `code_probe` / `verify` / `delegate_many` / `wait_children`、默认只 log 的 Host watchdog（30s 间隔 / 5min stall，显式 `watchdogNotify` 才提示根）、shared 默认沿用调用方 cwd、opt-in `worktree` 隔离与 continuable reviewer 均已实现。本地 `npm run check` **exit 0（412/412 tests、0 fail）**，含真实临时 Git fixture 的 `test/worktrees.real.test.js`（在同一个 base commit 上隔离两个 worktree 且不触碰主 checkout，约 8.8s）；`npm pack --dry-run --json` 40 files、tarball 175,186 B。**真实 Desktop Host 的升级/安装启用、模型会话冒烟与 GUI 仍为 `not_run`**；0.3.0 不再做 token/价格实验；V02/V03 只作 0.2.0 历史证据保留。
+
+## 0.3.0 变更状态（2026-12-01）
+
+| 变更 | 状态 |
+|---|---|
+| 四个 root-scope 模型工具 `code_probe` / `verify` / `delegate_many` / `wait_children` | **已实现并本地验收**：只在 root Agent 注册（`origin: 'subagent'` 跳过），`modelTools=false` 可整体关闭；本地注册/契约测试通过，真实 Desktop Host 升级/模型会话冒烟 `not_run` |
+| Host watchdog | **已实现并本地验收**：默认只 log（`watchdogNotify=false`），显式开启才提示根，不自动 interrupt 或杀长 build；本地故障注入测试通过 |
+| 共享 cwd 默认 | **已实现并本地验收**：shared 批次沿用调用方 cwd，并拒绝重叠 `writeScope`；本地测试通过 |
+| opt-in worktree 隔离 | **已实现并本地验收**：仅 POSIX（Windows 显式拒绝 `unsupported-platform`），要求 ≥2 worker 且每项 `name`/`writeScope`/`acceptance`，不自动合并或清理；真实临时 Git fixture 通过，不承诺沙箱写隔离 |
+| continuable reviewer | **已实现并本地验收**：同 `key`+`domain` 的低/中风险审查复用同一 reviewer（`send_message` 续跑），高风险、`fresh` 或不同 domain 新开独立 reviewer；实现者不能审自己的变更（`self` 拒绝）；插件 `dispose` 会 interrupt 在飞 reviewer 的当前 turn（本地测试断言），空闲 reviewer 不重复中断 |
+| Config 新开关 | **已冻结**：`modelTools`（true）、`watchdog`（true）、`watchdogIntervalMs`（30000）、`watchdogStallMs`（300000）、`watchdogNotify`（false），与原有 `prompts`、`defaultWorkerReasoningEffort` 同属 volatile Config |
+| 测试方向 | 412/412 tests 通过（含真实 worktree fixture）；从 token/价格对比转向功能、质量、wall-clock 与故障注入，token 实验不再扩展 |
 
 ## 它做什么
 
@@ -15,7 +29,7 @@
 - **失败即停**：策略缺失、版本不识别、backend 不支持或 preflight 失败时显式报错，不静默回退父 Kimi。
 - **单页设置与诊断**：路由、preview、写入结果、能力缺失、根/worker token、Scenario/Wave 测量标签在同一页；Scenario/Wave 默认折叠在实验诊断中。
 
-**不做**：不新建持久任务台账/DAG、通知队列、费用估算、自动重试或自定义 Session 事件；不新增模型工具；不降低根模型档位或 reasoning effort；不修改 `maxDepth`/`maxActiveSubagents`。
+**不做**：不新建持久任务台账/DAG、通知队列、费用估算、自动重试或自定义 Session 事件；不降低根模型档位或 reasoning effort；不修改 `maxDepth`/`maxActiveSubagents`；不开发 worker token 计量或价格对比。0.2.0 的历史状态是「新增模型工具为 0」；0.3.0 的四个 root-only 工具只在 root Agent 注册，本地验收通过，真实 Desktop Host 升级/模型会话冒烟仍为 `not_run`。
 
 ## 环境要求
 
@@ -115,7 +129,9 @@ apply 成功即对**同一 profile 之后创建的新根对话/新工作区默�
 
 根一次规划并派发，等待期间不轮询；worker 不发例行 progress，只在完成、BLOCKED、越界或预算耗尽时联系根。返工回原 worker。
 
-## token 口径
+## token 口径（0.2.0 历史；0.3.0 起不再做 token/价格实验）
+
+> 0.3.0 已取消 token/价格实验与 worker token 计量；以下为 0.2.0 的历史口径与结果，保留用于对照，不再扩展。
 
 根 Session 分别记录 `uncachedInput`、`cacheRead`、`cacheWrite`、`output`，并给出四者总和；主指标是**每接受交付的根四类 token 总和**，另报 `uncachedInput + output` 作为不可缓存工作 proxy。同时记录 worker/total token、根请求数、原始结果读取次数、重派率与质量门槛。口径见 [`docs/TOKEN-METRICS.md`](docs/TOKEN-METRICS.md)。
 
@@ -149,10 +165,10 @@ Scenario/Wave **只是测量标签**，用于给 token/诊断快照分组；它�
 
 ## 兼容性与已知风险
 
-- **内部集成点**：`ctx.subagents.startActivation` 不是公开稳定契约；本插件把它隔离在单点包装层，DSH 升级后必须优先回归。
+- **内部集成点**：`ctx.subagents.startActivation`、0.3.0 的 `tools.register`、`activation.result`、`subagent/start` / `end`、`session/event` 与 worktree 边界都不是公开稳定契约；本插件把它们隔离在单点包装层，DSH 升级后必须优先回归。0.3.0 新集成点已由本地契约测试覆盖，真实 Desktop Host 升级/模型会话冒烟仍为 `not_run`，见 [`docs/COMPAT.md`](docs/COMPAT.md)。
 - **共享 projection**：`subagentModelSelectionPolicy` 的 `stateVersion`/schema 可能随平台漂移；不识别时 fail closed。
 - **volatile Config**：`defaultWorkerReasoningEffort` 的 live update 已在 V02 隔离真实 web 上验证（HTTP high→low→high apply 200、HTTP alive、readback high）；GUI 视觉与点击仍未验收。
-- **experimental**：0.1.0 的 headless 路由（child/grandchild/fork/workflow、修复后 child、关闭策略负对照）与真实 Desktop 安装/卸载/旧插件切换 applied 只作历史证据；0.2.0 已完成 `npm run check`、真实 Desktop 的 `set_plugin` disable/enable、真实 worker effort/live settings 实测、V02 与 V03 真实委派实验。**当前编排策略仍是 experimental：V03 总体 B/A2 1.621，只有 multi-module 0.803，不能暗示开启即节省。**新 GUI 与桌面新 Session 路由仍为 `not_run`；V03 setup 脚本未跑。汇总见 [`docs/TESTING.md`](docs/TESTING.md)、[`reports/AB-E2E-V02.md`](reports/AB-E2E-V02.md) 与 [`reports/AB-E2E-V03.md`](reports/AB-E2E-V03.md)。
+- **experimental**：0.1.0 的 headless 路由（child/grandchild/fork/workflow、修复后 child、关闭策略负对照）与真实 Desktop 安装/卸载/旧插件切换 applied 只作历史证据；0.2.0 已完成 `npm run check`、真实 Desktop 的 `set_plugin` disable/enable、真实 worker effort/live settings 实测、V02 与 V03 真实委派实验。0.3.0 已完成本地 `npm run check`（412/412）与 `npm pack` 打包检查，四个工具、watchdog、shared cwd、worktree 与 reviewer 均本地验收。**当前编排策略仍是 experimental：V03 总体 B/A2 1.621，只有 multi-module 0.803，不能暗示开启即节省。**真实 Desktop Host 的升级/安装启用、模型会话冒烟、新 GUI 与桌面新 Session 路由仍为 `not_run`；V03 setup 脚本未跑。汇总见 [`docs/TESTING.md`](docs/TESTING.md)、[`reports/AB-E2E-V02.md`](reports/AB-E2E-V02.md) 与 [`reports/AB-E2E-V03.md`](reports/AB-E2E-V03.md)。
 
 完整的版本、能力探测与升级检查见 [`docs/COMPAT.md`](docs/COMPAT.md)。
 
@@ -183,6 +199,7 @@ Scenario/Wave **只是测量标签**，用于给 token/诊断快照分组；它�
 - [`reports/AB-E2E-V02.md`](reports/AB-E2E-V02.md) — 0.2.0 V02 真实委派实验（9/27 run，experimental）
 - [`reports/AB-E2E-V03.md`](reports/AB-E2E-V03.md) — 0.2.0 V03 prompt v3 真实回归（6/18 run，experimental）
 - [`PLAN.md`](PLAN.md) — 0.2.0 设计与验证计划
+- [`REFACTOR-PLAN.md`](REFACTOR-PLAN.md) — 0.3.0 重构方向、未验证项与风险
 
 ## License
 

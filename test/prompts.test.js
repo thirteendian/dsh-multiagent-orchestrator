@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import {
   ROOT_PROMPT,
@@ -14,6 +15,8 @@ const PROMPTS = [
   ['root', ROOT_PROMPT],
   ['worker', WORKER_PROMPT],
 ];
+
+const SKILL = readFileSync(new URL('../skills/delegation/SKILL.md', import.meta.url), 'utf8');
 
 test('exports stable prompt sections and frozen budgets', () => {
   assert.equal(typeof ROOT_PROMPT, 'string');
@@ -33,24 +36,32 @@ test('root and worker prompts stay within their character budgets', () => {
     );
     assert.equal(text, text.trim(), `${identity} prompt must not have outer whitespace`);
     assert.doesNotMatch(text, /\r/, `${identity} prompt must use LF newlines`);
+    assert.doesNotMatch(text, /[ \t]+$/m, `${identity} prompt must not have trailing spaces`);
   }
 });
 
 test('prompts contain no dynamic time, ID, count, or task-table data', () => {
+  const stableLiteral = 'timeout_ms=600000';
   const dynamicPatterns = [
     ['ASCII digit (dates, IDs, counters)', /\d/],
-    ['ISO date', /\d{4}[-/]\d{1,2}[-/]\d{1,2}/],
-    ['clock time', /\d{1,2}:\d{2}/],
-    ['UUID', /[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i],
     ['interpolation', /\$\{|\{\{/],
     ['runtime clock or randomness', /\b(?:Date|Math\.random|process\.)\b/],
     ['task/session/agent id', /\b(?:task|session|agent)[-_ ]?id\b/i],
   ];
 
   for (const [identity, text] of PROMPTS) {
+    const withoutStableLiteral = text.replaceAll(stableLiteral, '');
     for (const [label, pattern] of dynamicPatterns) {
-      assert.doesNotMatch(text, pattern, `${identity} prompt contains dynamic ${label}`);
+      assert.doesNotMatch(
+        withoutStableLiteral,
+        pattern,
+        `${identity} prompt contains dynamic ${label}`,
+      );
     }
+    assert.ok(
+      text.split(stableLiteral).length - 1 <= 1,
+      `${identity} prompt must use the single fixed ${stableLiteral} literal`,
+    );
     for (const line of text.split('\n')) {
       assert.doesNotMatch(line, /^\s*\|.*\|\s*$/, `${identity} prompt contains a task table row`);
     }
@@ -88,58 +99,39 @@ test('only the exact root identity receives the root section', () => {
   }
 });
 
-test('root prompt retains placement, uncertainty, decomposition, dependencies, integration, and final review', () => {
+test('root prompt states the two-level delegation decision and batch default', () => {
   const required = [
-    '不确定性',
-    '综合多来源证据',
-    '拆解',
-    '依赖',
-    '风险分级',
-    '共享接口',
-    '跨模块整合',
-    '终审',
-    '返工回原 worker',
-    '独立 reviewer',
-    '验收',
-    '写范围',
-  ];
-  for (const phrase of required) {
-    assert.ok(ROOT_PROMPT.includes(phrase), `root prompt must mention ${phrase}`);
-  }
-});
-
-test('root prompt plans file-to-worker slices instead of exempting implementation', () => {
-  const required = [
+    '两级委派判断',
+    '先判是否委派',
+    '再判单 worker 还是多 worker',
+    '已审定的多个独立可验收任务默认 delegate_many',
+    '单个小任务不为摊薄调用而拆',
+    'fan-out 优先 workflow',
     '计划首行',
     '委派切片',
     '文件→worker',
     '不委派理由',
+    '独立交付、可验收、写域不重叠',
     '同一缺陷族',
     '两个及以上文件',
     '顺序负责',
     '写域 worker',
     '只派 reviewer',
-    '共享接口',
-    '需要整合',
-    '避免并发',
-    '不能单独',
+    '依赖',
+    '波次',
   ];
   for (const phrase of required) {
     assert.ok(ROOT_PROMPT.includes(phrase), `root prompt must mention ${phrase}`);
   }
-
-  assert.match(ROOT_PROMPT, /委派切片[^\n]*文件→worker/);
-  assert.match(ROOT_PROMPT, /同一缺陷族[^\n]*两个及以上文件/);
-  assert.match(ROOT_PROMPT, /至少[^\n]*写域 worker/);
-  assert.match(ROOT_PROMPT, /不得只派 reviewer[^\n]*根亲自实现/);
-  assert.match(ROOT_PROMPT, /共享接口[^\n]*需要整合[^\n]*避免并发[^\n]*不能单独/);
 });
 
-test('root prompt defines integration as contract, diff, and final review, not rewriting', () => {
+test('root prompt keeps uncertainty, risk grading, integration, and final review', () => {
   const required = [
-    '整合',
-    '契约决定',
-    '最终 diff',
+    '不确定性',
+    '综合多来源证据',
+    '风险分级',
+    '共享接口',
+    '跨模块整合',
     '终审',
     '不等于根重写',
     '已知决定',
@@ -148,42 +140,84 @@ test('root prompt defines integration as contract, diff, and final review, not r
     '逐文件细节',
     '自读',
     '预先通读全部交付文件',
+    '写范围',
   ];
   for (const phrase of required) {
     assert.ok(ROOT_PROMPT.includes(phrase), `root prompt must mention ${phrase}`);
   }
-
-  assert.match(ROOT_PROMPT, /整合只指[^\n]*不等于根重写/);
-  assert.match(ROOT_PROMPT, /已知决定[^\n]*契约、入口与基线/);
-  assert.match(ROOT_PROMPT, /逐文件细节由 worker 自读/);
-  assert.match(ROOT_PROMPT, /不得为了写 brief 预先通读全部交付文件/);
+  assert.match(ROOT_PROMPT, /整合只指[^\n]*契约决定[^\n]*最终 diff[^\n]*不等于根重写/);
+  assert.match(ROOT_PROMPT, /共享接口[^\n]*需要整合[^\n]*避免并发[^\n]*不能单独/);
 });
 
-test('root prompt stays out of a running worker and uses diff-based acceptance', () => {
+test('root prompt separates native wait_agent from caller wait_children semantics', () => {
   const required = [
     'worker 运行中',
-    '不读取其 brief 文件',
+    '不读取其 brief',
+    '不重复取证',
     '不跑同一验收',
     '递进等待',
-    '独立工作',
-    '结束回合',
-    '一次 wait',
-    '六十秒',
+    '只做独立工作或结束回合',
+    '原生 subagent 只剩等待时结束回合',
+    '由完成通知唤醒',
+    'wait_agent(timeout_ms=600000)',
+    '确需本回合等待才一次 wait_agent(timeout_ms=600000)',
+    '自定义 caller 批次',
+    'wait_children',
+    '不能结束回合等通知',
+    'Host watchdog 默认只 log',
+    '根不轮询',
+  ];
+  for (const phrase of required) {
+    assert.ok(ROOT_PROMPT.includes(phrase), `root prompt must mention ${phrase}`);
+  }
+  assert.match(
+    ROOT_PROMPT,
+    /原生 subagent 只剩等待时结束回合[^\n]*完成通知唤醒[^\n]*确需本回合等待才一次 wait_agent\(timeout_ms=600000\)/,
+  );
+  assert.doesNotMatch(ROOT_PROMPT, /原生 subagent[^\n]*不得结束回合/);
+});
+
+test('root prompt accepts with diff and exit codes, not structured claims', () => {
+  const required = [
     'git diff',
     '改动行',
     '退出码',
     '不整文件重读',
     '只读相关行',
+    'structured 输出只约束交付形状',
+    '不等于事实',
+    'schema 通过不替代可观察证据',
+    '不以“已完成”当证据',
+    '失败保留退出码',
   ];
   for (const phrase of required) {
     assert.ok(ROOT_PROMPT.includes(phrase), `root prompt must mention ${phrase}`);
   }
+});
 
-  assert.match(ROOT_PROMPT, /worker 运行中[^\n]*不读取其 brief 文件[^\n]*不跑同一验收/);
-  assert.match(ROOT_PROMPT, /只做独立工作或结束回合/);
-  assert.match(ROOT_PROMPT, /一次 wait 不少于六十秒/);
-  assert.match(ROOT_PROMPT, /根验收优先 git diff、改动行与 worker 退出码/);
-  assert.match(ROOT_PROMPT, /不整文件重读[^\n]*只读相关行/);
+test('root prompt scopes worktrees as opt-in and keeps reviewer lifecycle explicit', () => {
+  const required = [
+    '返工回原 worker',
+    '独立 reviewer',
+    '同领域小审查',
+    'continuable reviewer',
+    '换域、高风险或漂移才重开',
+    'worktree 仅 opt-in',
+    '独立模块且不同文件',
+    '不承诺同文件并行或沙箱隔离',
+    '不做 token/价格实验',
+  ];
+  for (const phrase of required) {
+    assert.ok(ROOT_PROMPT.includes(phrase), `root prompt must mention ${phrase}`);
+  }
+});
+
+test('root prompt distinguishes the five failure classes from drift', () => {
+  const required = ['区分五类故障', '截断', '协议错误', '假完成', '漂移'];
+  for (const phrase of required) {
+    assert.ok(ROOT_PROMPT.includes(phrase), `root prompt must mention ${phrase}`);
+  }
+  assert.match(ROOT_PROMPT, /不把截断、协议错误或假完成都归为漂移/);
 });
 
 test('root prompt delegates build/test and root-owned docs without duplicate iteration', () => {
@@ -193,8 +227,7 @@ test('root prompt delegates build/test and root-owned docs without duplicate ite
     '机械迭代',
     'exit/pass-fail/体积',
     '不重复迭代',
-    '不得重复做正在运行 worker 的取证',
-    '写域独立实现应派 worker',
+    '不重复取证',
   ];
   for (const phrase of required) {
     assert.ok(ROOT_PROMPT.includes(phrase), `root prompt must mention ${phrase}`);
@@ -210,6 +243,8 @@ test('worker prompt states short delivery, write scope, evidence, stop condition
     'BLOCKED',
     '不发送例行 progress',
     'brief 缺时间或步骤预算',
+    'structured 或 schema 交付只约束返回形状',
+    '未运行的检查不得写成已通过',
   ];
   for (const phrase of required) {
     assert.ok(WORKER_PROMPT.includes(phrase), `worker prompt must mention ${phrase}`);
@@ -218,10 +253,10 @@ test('worker prompt states short delivery, write scope, evidence, stop condition
 
 test('quality protection lines are not dropped for brevity', () => {
   const rootQuality = [
-    '不以“已完成”当证据',
-    '失败保留退出码',
     '不得静默扩大写范围、修改共享接口或降低测试标准',
     '路由、设置与能力失败必须显式报错',
+    '控制根回合数',
+    '根不另建模型心跳/看门狗',
   ];
   for (const phrase of rootQuality) {
     assert.ok(ROOT_PROMPT.includes(phrase), `root prompt must retain quality line: ${phrase}`);
@@ -231,6 +266,7 @@ test('quality protection lines are not dropped for brevity', () => {
     '不得先改后说',
     '说明已尝试、卡点',
     '改动尽量最小且充分',
+    '不猜测继续',
   ];
   for (const phrase of workerQuality) {
     assert.ok(WORKER_PROMPT.includes(phrase), `worker prompt must retain quality line: ${phrase}`);
@@ -254,4 +290,38 @@ test('the same rule is not duplicated across the two stable sections', () => {
   for (const line of WORKER_PROMPT.split('\n').filter((entry) => entry.length > 0)) {
     assert.equal(rootLines.has(line), false, `duplicated stable line: ${line}`);
   }
+});
+
+test('low-frequency templates live in the delegation skill, not the stable prompts', () => {
+  const required = [
+    '两级委派判断',
+    'delegate_many',
+    'wait_agent(timeout_ms=600000)',
+    'wait_children',
+    '不能结束回合',
+    'outputSchema',
+    '只约束交付形状',
+    'worktree',
+    'opt-in',
+    '独立模块',
+    '不同文件',
+    'continuable reviewer',
+    '换域',
+    '重开',
+    '五类故障',
+    '截断',
+    '协议',
+    '完成通知唤醒',
+    '不做 token',
+  ];
+  for (const phrase of required) {
+    assert.ok(SKILL.includes(phrase), `SKILL.md must mention ${phrase}`);
+  }
+
+  assert.ok(ROOT_PROMPT.includes('wait_children'));
+  assert.ok(ROOT_PROMPT.includes('worktree'));
+  assert.equal(ROOT_PROMPT.includes('outputSchema'), false);
+  assert.equal(WORKER_PROMPT.includes('outputSchema'), false);
+  assert.ok(SKILL.includes('```json'), 'skill must keep the structured-delivery template');
+  assert.ok(SKILL.includes('```text'), 'skill must keep the brief/worktree/handoff templates');
 });

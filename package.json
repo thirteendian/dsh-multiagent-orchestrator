@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-multiagent-orchestrator",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Portable coordinator/worker model setup, session-scoped route locking, and token-conscious orchestration prompts for DeepSeek Harness.",
   "type": "module",

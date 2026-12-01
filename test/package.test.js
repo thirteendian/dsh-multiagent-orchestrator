@@ -1,7 +1,8 @@
 // 包契约测试：独立于 scripts/ 的「预言机」，只读 package.json 与磁盘，不导入 check-*.mjs 的期望。
 //
 // 覆盖（任务书第 6 条）：exports / files / engines / scripts / cordis.patch / dsh.client /
-// 零运行时依赖；另外锁住 P1/P3 的两条硬约束：首版模型工具 0、Client 64 KiB 双预算。
+// 零运行时依赖；另外锁住 P1/P3 的硬约束：0.3.0 四工具静态白名单、无私有
+// startActivation、模型工具不直连 fs/child_process、无 token 价格逻辑、Client 64 KiB 双预算。
 //
 // 未完成的产物（index.js、client.js、docs/、locale/、icon.svg）在整合前允许缺席：
 // 默认对这些**存在性**断言记 skip 并给出原因；发布前用 `DMA_STRICT_PACKAGE=1 npm test`
@@ -59,6 +60,16 @@ const CHECK_ORDER = [
 ]
 
 const exists = (rel) => existsSync(join(ROOT, rel))
+const relOf = (abs) => (abs.startsWith(ROOT) ? abs.slice(ROOT.length) : abs)
+
+/** 0.3.0 root-scope 模型工具白名单（顺序 = 注册顺序，必须与 index.js 导出一致）。 */
+const MODEL_TOOL_WHITELIST = ['code_probe', 'verify', 'delegate_many', 'wait_children']
+
+/** 允许出现 `dma:allow-model-tool` 审计标记的注册文件：注册只能发生在这两个模块。 */
+const MODEL_TOOL_REGISTRATION_FILES = ['src/tools/probe-verify.js', 'src/tools/delegation.js']
+
+/** 合法拥有本地 git worktree 的模块；模型工具自身不得绕过 fs/subprocess 服务。 */
+const DIRECT_FS_ALLOWED = new Set(['src/worktrees.js'])
 
 /** files 白名单是否覆盖某个具体相对路径（支持 `dir/*.ext` 简单 glob）。 */
 function filesCover(files, target) {
@@ -180,12 +191,12 @@ test('运行时依赖只包含声明配置 schema 所需的官方 Schemastery', 
   assert.deepEqual(dev, ['esbuild'], 'devDependencies 只允许 esbuild（构建期依赖）')
 })
 
-test('exports 不暴露工具入口（首版模型工具 0）', () => {
+test('exports 不暴露工具入口：四工具注册在 agent.ctx，不是包导出', () => {
   assert.ok(!Object.hasOwn(pkg.exports, './tools'), '不要导出 ./tools')
   assert.ok(!Object.hasOwn(pkg.exports, './tool'), '不要导出 ./tool')
 })
 
-test('源码静态证据：没有注册新的模型可见工具', () => {
+test('源码静态证据：模型工具注册只在四工具白名单内', () => {
   const patterns = [
     /\btools\s*\.\s*register\s*\(/,
     /\bregisterTool\s*\(/,
@@ -199,16 +210,79 @@ test('源码静态证据：没有注册新的模型可见工具', () => {
       return false
     }
   })
-  const hits = []
+  const unmarked = []
+  const markedFiles = new Set()
   for (const file of files) {
+    const rel = relOf(file)
     readFileSync(file, 'utf8')
       .split('\n')
       .forEach((line, index) => {
-        if (/dma:allow-model-tool/.test(line)) return
-        if (patterns.some((pattern) => pattern.test(line))) hits.push(`${file.replace(`${ROOT}/`, '')}:${index + 1}`)
+        if (!patterns.some((pattern) => pattern.test(line))) return
+        if (/dma:allow-model-tool/.test(line)) {
+          markedFiles.add(rel)
+          return
+        }
+        unmarked.push(`${rel}:${index + 1}`)
       })
   }
-  assert.deepEqual(hits, [], `首版不允许模型工具注册：${hits.join(', ')}`)
+  assert.deepEqual(unmarked, [], `模型工具注册必须带 dma:allow-model-tool 审计标记：${unmarked.join(', ')}`)
+  assert.deepEqual(
+    [...markedFiles].sort(),
+    [...MODEL_TOOL_REGISTRATION_FILES].sort(),
+    '带审计标记的注册只能出现在 probe/verify 与 delegation 模块',
+  )
+
+  // 注册的工具名必须是白名单内的四个，且注册调用就发生在这两个模块里。
+  const declared = new Set()
+  for (const rel of MODEL_TOOL_REGISTRATION_FILES) {
+    const source = readFileSync(join(ROOT, rel), 'utf8')
+    for (const match of source.matchAll(/^\s*name:\s*'([a-z_]+)',?$/gm)) declared.add(match[1])
+  }
+  assert.deepEqual(
+    [...declared].sort(),
+    [...MODEL_TOOL_WHITELIST].sort(),
+    '源码注册的模型工具名必须恰好是 code_probe/verify/delegate_many/wait_children',
+  )
+  assert.deepEqual(
+    readFileSync(join(ROOT, 'index.js'), 'utf8').includes('dma:allow-model-tool'),
+    false,
+    'index.js 只能组装四个模块，不能自己注册模型工具',
+  )
+})
+
+test('源码静态证据：不私有捕获 startActivation、不直连 fs/child_process、无 token 价格逻辑', () => {
+  const files = [join(ROOT, 'index.js'), ...listJs(join(ROOT, 'src'))].filter((file) => {
+    try {
+      return statSync(file).isFile()
+    } catch {
+      return false
+    }
+  })
+  const privateStart = [
+    /=\s*[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*\.startActivation\s*(?:;|,|\)|$)/,
+    /\.startActivation\.(?:bind|call|apply)\s*\(/,
+  ]
+  const directProcess = [/(?:from\s+|require\(\s*)['"]node:fs(?:\/promises)?['"]/, /['"]node:child_process['"]/]
+  const pricing = /\b(?:tokenPrice|pricePer|pricing|costUsd|usdPer)\b/i
+  const violations = []
+  for (const file of files) {
+    const rel = relOf(file)
+    // route-activation.js 就是 route lock 本体：只有它需要保存原方法做包装。
+    const routeLock = rel === 'src/route-activation.js'
+    readFileSync(file, 'utf8')
+      .split('\n')
+      .forEach((line, index) => {
+        const at = `${rel}:${index + 1}`
+        if (!routeLock && privateStart.some((pattern) => pattern.test(line))) {
+          violations.push(`私有 startActivation ${at}`)
+        }
+        if (!DIRECT_FS_ALLOWED.has(rel) && directProcess.some((pattern) => pattern.test(line))) {
+          violations.push(`直连 fs/child_process ${at}`)
+        }
+        if (pricing.test(line)) violations.push(`token 价格逻辑 ${at}`)
+      })
+  }
+  assert.deepEqual(violations, [], `静态约束被破坏：${violations.join(', ')}`)
 })
 
 test('Client 双预算：64 KiB 原始 + 64 KiB gzip，超预算即失败', async (t) => {

@@ -1,6 +1,6 @@
 # 兼容性
 
-插件版本：`0.2.0`（experimental）。目标环境：DeepSeek Harness Desktop `@deepseek-ai/dsh@0.2.2-rc.5`。本文区分**设计期源码核对**与**运行时验收**；0.2.0 已通过完整 `npm run check`，真实 Desktop 的 `set_plugin` disable/enable 均 `applied`；真实 worker effort 与 live settings 已由 V02 隔离真实 web 验证；V03 prompt v3 完成 6/18 run 真实回归。**新 GUI 视觉/点击、桌面新 Session 路由、V03 setup 脚本与卸载/升级仍未验收**，标 `not_run`。已执行的 0.1.0 运行时证据见 [`reports/E2E.md`](../reports/E2E.md)，不得当作 0.2.0 已兼容。
+插件版本：`0.3.0`（experimental，refactor）。目标环境：DeepSeek Harness Desktop `@deepseek-ai/dsh@0.2.2-rc.5`。本文区分**本地验收**与**真实 Host 运行时验收**：0.2.0 的完整 `npm run check`、真实 Desktop `set_plugin` disable/enable、真实 worker effort/live settings 与 V02/V03 均有历史记录；0.3.0 的四个 root-only 工具、watchdog、shared cwd、opt-in worktree、continuable reviewer 与新增内部集成点已在本地 `npm run check`（412/412）和打包检查中验收（reviewer 队列 `dispose` 会 interrupt 在飞 reviewer 的当前 turn），**真实 Desktop Host 的升级/安装启用、模型会话冒烟与 GUI 仍为 `not_run`**，不得把本地通过当作真实 Host 已兼容。0.1.0 运行时证据见 [`reports/E2E.md`](../reports/E2E.md)，不得当作 0.2.0 或 0.3.0 已兼容。
 
 ## 版本矩阵
 
@@ -10,8 +10,9 @@
 | `0.2.x` 其他版本 | 未知 | 未验证；`startActivation`、projection `stateVersion` 与 settings schema 均可能不同 |
 | `<0.2.2-rc.5` | 不支持 | `engines.dsh` 拒绝安装 |
 | `>=0.3.0` | 不支持 | `engines.dsh` 上界为 `<0.3.0-0`，需先完成升级评审 |
+| `0.2.2-rc.5` + 插件 `0.3.0` | **本地通过（真实 Host `not_run`）** | `npm run check` exit 0（412/412），`npm pack` 40 files / 175,186 B 含四个工具与 worktree/reviewer/watchdog；真实 Desktop Host 升级/安装启用与模型会话冒烟未执行 |
 
-Node.js 要求 `>=22.15.0`。模型后端必须支持 `capabilities.agentOptions`；否则路由包装会明确报错，不声称已纳管。0.2.0 唯一新增 runtime dependency 为 `@deepseek-ai/schemastery ~3.19.0`，用于公开的 volatile `Config`；**新增模型工具为 0**。
+Node.js 要求 `>=22.15.0`。模型后端必须支持 `capabilities.agentOptions`；否则路由包装会明确报错，不声称已纳管。0.2.0 唯一新增 runtime dependency 为 `@deepseek-ai/schemastery ~3.19.0`，用于公开的 volatile `Config`；0.2.0 的历史状态是「新增模型工具为 0」。**0.3.0 已新增四个 root-only 模型工具（`code_probe` / `verify` / `delegate_many` / `wait_children`），只在 root Agent 注册，`modelTools=false` 可整体关闭；本地注册/契约测试通过，真实 Desktop Host 升级/模型会话冒烟 `not_run`。** Config 默认值为 `modelTools=true`、`watchdog=true`、`watchdogIntervalMs=30000`、`watchdogStallMs=300000`、`watchdogNotify=false`。
 
 ## 设计期核对的接口（rc.5）
 
@@ -24,7 +25,19 @@ Node.js 要求 `>=22.15.0`。模型后端必须支持 `capabilities.agentOptions
 | 设置读写 | `dsh-settings/src/index.ts:302-360` | `describe()` / `update()` / `replace()`，`update()` 带 expected revision |
 | 旧的全局读取 | `model-selection-settings.ts:82` | `current()` 为 private，且读取进程级当前值；新实现**不再使用** |
 | Session policy projection | `model-selection-policy.ts` | 复写同 key/stateVersion/schema，按父 Session 实际策略读取 |
-| 插件公开 Config | `@deepseek-ai/schemastery` | `prompts` 与 `defaultWorkerReasoningEffort` 的 volatile Config；不注册模型工具 |
+| 插件公开 Config | `@deepseek-ai/schemastery` | `prompts` 与 `defaultWorkerReasoningEffort` 的 volatile Config；0.2.0 不注册模型工具；0.3.0 注册四个 root-only 工具并新增 `modelTools` / `watchdog` 等配置（本地验收通过，真实 Desktop Host `not_run`） |
+
+## 0.3.0 新增内部集成点（本地契约测试通过，真实 Desktop Host `not_run`）
+
+| 集成点 | 设计期假设 | 0.3.0 状态 |
+|---|---|---|
+| `tools.register` | 注册 `code_probe` / `verify` / `delegate_many` / `wait_children` 四个 root-only 工具；参数、render 上限、错误状态与 signal/timeout 由插件自设 | 本地注册/契约测试通过；真实 Desktop Host `not_run` |
+| `startActivation` 的 `activation.result` | 由插件持有每个 activation 的 `{ output, structured, stopReason }`，供 `wait_children` 回收；schema 缺失或校验失败必须显式报错 | 本地契约测试通过；真实 Host `not_run` |
+| `subagent/start` 与 `subagent/end` | Host 侧事件用于 watchdog 状态表与异常检测 | 本地契约测试通过；真实 Host `not_run` |
+| `session/event` | Host 侧事件流用于重复/循环检测与 handoff 信号 | 本地契约测试通过；真实 Host `not_run` |
+| worktree 边界 | 仅 Git checkout 隔离；要求 ≥2 worker 且每项 `name`/`writeScope`/`acceptance`；仅 POSIX（Windows 拒绝 `unsupported-platform`）；沙箱写边界来自 Session workspace root，不随 cwd 自动收窄 | 真实临时 Git fixture 与本地契约测试通过；真实 Host `not_run` |
+
+以上均为内部契约，不是公开稳定 API；本地契约测试与真实 Desktop Host 冒烟必须分开记录，不得把本地通过写成真实 Host 已通过。reviewer 队列的 `dispose` 会通过 `subagents.interrupt(childId, { kind: 'ancestor' })` 中断在飞 reviewer 的当前 turn（本地测试断言 `interrupted:1`），空闲 reviewer 不重复中断。`maxDepth` / `maxActiveSubagents` 仍不修改；超过 `maxActiveSubagents` 会抛错而非排队，批量工具必须自行分批并保留未派发项。
 
 ## 能力探测与降级
 
@@ -111,3 +124,5 @@ setup preview 与启动诊断都会探测；缺失能力时显式报错，不静
 7. root/worker prompt 字符预算、去重与身份选择；`agent/created` 注入时机。
 8. `@deepseek-ai/schemastery` 与 Host settings live update 的兼容性：V02 隔离真实 web 已验证 write/readback，GUI 内仍未验收。
 9. `engines.dsh` 上下界；升级后重新运行 `npm run check`。
+10. 0.3.0 新增：`tools.register`、`activation.result`、`subagent/start` / `end`、`session/event` 与 worktree 边界（本地契约测试通过，真实 Desktop Host `not_run`）。
+11. 0.3.0 的 shared cwd 默认、watchdog 只 log 行为（30s 间隔 / 5min stall）与 opt-in worktree 选择条件（仅 POSIX；Windows 显式拒绝），以及 continuable reviewer 的复用/新开与 dispose interrupt 边界。

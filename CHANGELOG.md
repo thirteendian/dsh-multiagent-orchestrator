@@ -2,6 +2,39 @@
 
 本文件记录用户可见的变化。版本号遵循 SemVer；`0.x` 期间接口可能变化。
 
+## 0.3.0 — 2026-12-01
+
+refactor 版本，experimental；目标 DSH 仍为 `0.2.2-rc.5`（`engines.dsh` 未改）。四个 root-only 工具、watchdog、shared cwd、worktree 与 reviewer 已实现并在本地验收通过；**真实 Desktop Host 的升级/安装启用与模型会话冒烟仍为 `not_run`**，不宣称 GUI 或真实 Host 已验收，也不写未实测的 token/体积收益。
+
+### Added
+
+- 四个 root-only 模型工具：`code_probe` 只回命中位置、必要摘录、省略数与完整结果 spill 路径；`verify` 返回退出码、失败项与必要尾部日志；`delegate_many` 批量启动已审定任务并结构化返回 `started / rejected / unscheduled`；`wait_children` 按 batchId 等待并返回每项的 `name / stopReason / structured / outputFallback / error`。只在 root Agent 注册（worker 跳过），`modelTools=false` 可整体关闭；本地注册/契约测试通过，真实 Desktop Host 升级/模型会话冒烟 `not_run`。
+- Host watchdog：默认只记录日志，显式 `watchdogNotify` 才提示根，不自动 interrupt 或杀死长 build；`watchdog`、`watchdogIntervalMs`（30000）、`watchdogStallMs`（300000）可配；本地故障注入测试通过。
+- 共享 cwd 默认：委派默认沿用调用方 cwd（shared 批次拒绝重叠 `writeScope`），opt-in `worktree` 才切换 checkout。
+- opt-in worktree 隔离：每个 worker 获得独立保留的 checkout/分支，要求 ≥2 worker 且每项 `name`/`writeScope`/`acceptance`；仅 POSIX，Windows 显式拒绝 `unsupported-platform`；Electron 需 `ELECTRON_RUN_AS_NODE=1`；不自动合并或清理，不承诺沙箱写隔离。真实临时 Git fixture 通过。
+- continuable reviewer：同 `key`+`domain` 的低/中风险审查复用同一 reviewer（`send_message` 续跑），高风险、`fresh`、不同 domain 或调用方检测到漂移时新开独立 reviewer；实现者不能审自己的变更（`self` 拒绝）；插件 `dispose` 会 interrupt 在飞 reviewer 的当前 turn（本地测试断言 `interrupted:1`），空闲 reviewer 不重复中断。
+
+### Changed
+
+- 测试方向：0.3.0 不再做 token/价格实验或 worker token 计量；只做功能、质量、wall-clock 与故障注入验收。V02/V03 的 token 数据只作 0.2.0 历史。
+- Config 已冻结新增字段与默认值：`modelTools=true`、`watchdog=true`、`watchdogIntervalMs=30000`、`watchdogStallMs=300000`、`watchdogNotify=false`。
+- prompts 与委派技能同步两级委派、批量派发、调用方等待与 reviewer 复用边界；未在本轮重新测量字符预算与 bundle 哈希，故不写未测数字。
+
+### Verified
+
+- `npm run check` exit 0（2026-12-01）：`node --test` 412/412 pass、0 fail、0 skipped、0 todo；docs/version/client 门禁与语法检查全部通过。
+- `npm run check:docs` exit 0、`npm run check:version` exit 0（2026-12-01）。
+- `env HOME=/tmp/dma-final-home npm_config_cache=/tmp/dma-final-cache npm_config_logs_dir=/tmp/dma-final-logs npm pack --dry-run --json --ignore-scripts` exit 0：40 files，tarball 175,186 B（unpacked 636,628 B）；只含发布文件，不含 `reports/`、`PLAN*`/`REFACTOR*`、`test/` 或测试日志，含 `src/tools/delegation.js`、`src/tools/probe-verify.js`、`src/watchdog.js`、`src/worktrees.js`、`src/reviewers.js`。直接 `npm pack --dry-run --json` 在该沙箱因 `~/.npm/_logs` 不可写而 exit 1，改用隔离 HOME/cache 后通过。
+- 真实临时 Git fixture `test/worktrees.real.test.js`：`real createBatch isolates two worktrees on one base commit without touching the main checkout` 通过（约 8.8s）。
+
+### Not run
+
+- 真实 Desktop Host 的升级与安装/启用、真实模型会话冒烟、桌面 Session 路由与重启持久化（`not_run`；不宣称 GUI 或真实 Host 已验收）。
+
+### Compatibility
+
+- 0.2.0 的 V02/V03 与 0.1.0 的路由证据只作历史，不证明 0.3.0。0.3.0 新增工具与内部集成点已由本地契约测试覆盖；独立源码定向复审已完成并接受（无 blocking），但不替代真实运行时验收。真实 Desktop Host 升级/模型会话冒烟与 GUI 安装/启用仍为 `not_run`，Windows 不支持 worktree。
+
 ## 0.2.0 — 2026-12-01
 
 experimental，目标 DSH `0.2.2-rc.5`。

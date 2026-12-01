@@ -1,13 +1,19 @@
 import test, { afterEach, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import {
   apply,
+  Config,
   createCoreRuntime,
   createSetupIntegration,
   inject,
+  installHostExtensions,
   installPromptSections,
+  MODEL_TOOL_NAMES,
   name as pluginName,
+  resolveAgentRepoRoot,
+  SUBAGENT_TOOL_PROVIDER,
 } from '../index.js';
 import { ROOT_PROMPT, WORKER_PROMPT } from '../src/prompts.js';
 import { ROUTE_CODES } from '../src/route-facts.js';
@@ -409,11 +415,21 @@ const ZERO_TOKENS = Object.freeze({
 /**
  * Apply fixture whose `effect` mirrors Cordis' contract: the callback runs at
  * registration time and its return value is stored as the disposer, never
- * invoked. HTTP and projection teardown both record their order.
+ * invoked. HTTP and projection teardown both record their order. Agents are
+ * exposed through the `agents` service (Cordis lists existing agents there)
+ * and `agent/created` can be emitted because the Host integration subscribes
+ * to it.
  */
-function createApplyFixture({ httpDisposeError, runtimeDisposeError } = {}) {
+function createApplyFixture({
+  httpDisposeError,
+  runtimeDisposeError,
+  agents = [],
+  services = {},
+} = {}) {
   const events = [];
   const effects = [];
+  const listeners = [];
+  let registeredRoute = null;
   const subagents = new PrototypeSubagents();
   const llm = createLlm();
   const logger = createLogger();
@@ -432,8 +448,9 @@ function createApplyFixture({ httpDisposeError, runtimeDisposeError } = {}) {
   };
   const connection = {
     fetch: {
-      register() {
+      register(route) {
         events.push('http.register');
+        registeredRoute = route;
         return async () => {
           events.push('http.dispose');
           if (httpDisposeError !== undefined) throw httpDisposeError;
@@ -447,8 +464,21 @@ function createApplyFixture({ httpDisposeError, runtimeDisposeError } = {}) {
     llm,
     logger: logger.logger,
     connection,
-    on() {
-      return () => {};
+    agents: { list: () => agents },
+    get(name) {
+      return services[name];
+    },
+    on(event, listener) {
+      listeners.push({ event, listener });
+      return () => {
+        const index = listeners.findIndex(entry => entry.listener === listener);
+        if (index >= 0) listeners.splice(index, 1);
+      };
+    },
+    emit(event, payload) {
+      for (const entry of [...listeners]) {
+        if (entry.event === event) entry.listener(payload);
+      }
     },
     effect(callback, label) {
       const disposer = callback();
@@ -456,8 +486,381 @@ function createApplyFixture({ httpDisposeError, runtimeDisposeError } = {}) {
       return { dispose: () => disposer() };
     },
   };
-  return { ctx, subagents, projection, effects, events, logger };
+  return {
+    ctx,
+    subagents,
+    projection,
+    effects,
+    events,
+    logger,
+    listeners,
+    get registeredRoute() {
+      return registeredRoute;
+    },
+  };
 }
+
+/** The core teardown effect, which is no longer necessarily effects[0]. */
+function coreEffect(fixture) {
+  const effect = fixture.effects.find(entry => entry.label === 'multiagent-orchestrator:core');
+  assert.notEqual(effect, undefined, 'apply registered the core teardown effect');
+  return effect;
+}
+
+/**
+ * Root-agent tool fixture: `agent.ctx.tools.register` records definitions and
+ * returns an unregister function, `agent.ctx.get()` exposes the fs/subprocess
+ * services, and `agent.ctx.effect()` captures the agent-scope cleanup.
+ */
+function createHostAgent({
+  id = 'agent-1',
+  origin = 'root',
+  rejectAt = null,
+  services = {},
+} = {}) {
+  const calls = [];
+  const disposed = [];
+  const definitions = new Map();
+  const agentEffects = [];
+  const available = {
+    fs: { service: 'fs' },
+    subprocess: { service: 'subprocess' },
+    ...services,
+  };
+  const tools = {
+    register(definition) {
+      calls.push(definition.name);
+      if (rejectAt !== null && calls.length === rejectAt) {
+        throw new Error(`tool registry rejected ${definition.name}`);
+      }
+      definitions.set(definition.name, definition);
+      return () => {
+        disposed.push(definition.name);
+      };
+    },
+  };
+  const agentCtx = {
+    tools,
+    get(name) {
+      if (name === 'tools') return tools;
+      return available[name];
+    },
+    effect(callback, label) {
+      const disposer = callback();
+      agentEffects.push({ label, disposer });
+      return { dispose: () => disposer?.() };
+    },
+  };
+  return {
+    agent: { id, session: { id, header: { origin } }, ctx: agentCtx },
+    calls,
+    disposed,
+    definitions,
+    agentEffects,
+  };
+}
+
+/** Minimal Host context for the extensions: agents service, events, effects. */
+function createExtensionsFixture({
+  agents = [],
+  logger = createLogger(),
+  subagents = createOwnSubagents().subagents,
+  services = {},
+} = {}) {
+  const listeners = [];
+  const effects = [];
+  const intervals = [];
+  const ctx = {
+    subagents,
+    logger: logger.logger,
+    agents: { list: () => agents },
+    get(name) {
+      return services[name];
+    },
+    on(event, listener) {
+      listeners.push({ event, listener });
+      return () => {
+        const index = listeners.findIndex(entry => entry.listener === listener);
+        if (index >= 0) listeners.splice(index, 1);
+      };
+    },
+    emit(event, payload) {
+      for (const entry of [...listeners]) {
+        if (entry.event === event) entry.listener(payload);
+      }
+    },
+    effect(callback, label) {
+      const disposer = callback();
+      effects.push({ label, disposer });
+      return { dispose: () => disposer?.() };
+    },
+    interval(fire, ms) {
+      const handle = {
+        fire,
+        ms,
+        disposed: false,
+        dispose() {
+          this.disposed = true;
+        },
+      };
+      intervals.push(handle);
+      return handle;
+    },
+  };
+  return { ctx, listeners, effects, intervals, logger };
+}
+
+const EXPECTED_MODEL_TOOLS = ['code_probe', 'verify', 'delegate_many', 'wait_children'];
+
+test('Config keeps the 0.2.0 fields and freezes the 0.3.0 integration switches', () => {
+  assert.deepEqual(Config({}).get(), {
+    prompts: true,
+    defaultWorkerReasoningEffort: '',
+    modelTools: true,
+    watchdog: true,
+    watchdogIntervalMs: 30000,
+    watchdogStallMs: 300000,
+    watchdogNotify: false,
+  });
+  assert.equal(Config({ prompts: false, modelTools: false, watchdog: false }).get().modelTools, false);
+  assert.equal(Config({ watchdogNotify: true }).get().watchdogNotify, true);
+});
+
+test('a root agent receives exactly the four model tools on its own ctx', () => {
+  const fixture = createExtensionsFixture();
+  const root = createHostAgent();
+  const extensions = installHostExtensions(fixture.ctx, {});
+
+  fixture.ctx.emit('agent/created', { agent: root.agent });
+
+  assert.deepEqual(root.calls, EXPECTED_MODEL_TOOLS);
+  assert.deepEqual([...root.definitions.keys()], EXPECTED_MODEL_TOOLS);
+  assert.deepEqual([...MODEL_TOOL_NAMES], EXPECTED_MODEL_TOOLS);
+  assert.equal(SUBAGENT_TOOL_PROVIDER, 'spawn');
+
+  const diagnostics = extensions.diagnostics();
+  assert.equal(diagnostics.modelToolsAdded, 4);
+  assert.deepEqual(diagnostics.modelTools.toolNames, EXPECTED_MODEL_TOOLS);
+  assert.deepEqual(diagnostics.modelTools.perTool, {
+    code_probe: 1,
+    verify: 1,
+    delegate_many: 1,
+    wait_children: 1,
+  });
+  assert.equal(diagnostics.modelTools.attempted, 1);
+  assert.equal(diagnostics.modelTools.failed, 0);
+  assert.equal(diagnostics.modelTools.duplicates, 0);
+  assert.equal(diagnostics.modelTools.skippedWorkers, 0);
+  assert.equal(diagnostics.modelTools.provider, SUBAGENT_TOOL_PROVIDER);
+  assert.deepEqual(diagnostics.modelTools.agents, [
+    { agentId: 'agent-1', tools: EXPECTED_MODEL_TOOLS },
+  ]);
+  assert.deepEqual(diagnostics.modelTools.failures, []);
+  assert.equal(diagnostics.modelTools.disposed, false);
+  assert.equal(root.agentEffects.length, 1);
+  assert.equal(root.agentEffects[0].label, 'multiagent-orchestrator:model-tools:agent-1');
+  assert.equal(diagnostics.watchdog.installed, true);
+  assert.equal(diagnostics.watchdog.enabled, true);
+  assert.equal(diagnostics.watchdog.intervalMs, 30000);
+  assert.equal(diagnostics.watchdog.stallMs, 300000);
+  assert.equal(diagnostics.watchdog.notify, false);
+  assert.equal(fixture.intervals.length, 1);
+  assert.equal(fixture.intervals[0].ms, 30000);
+
+  extensions.dispose();
+});
+
+test('delegate_many calls the route-locked subagents service with the real spawn provider', async () => {
+  const activations = [];
+  const subagents = {
+    async startActivation(spec) {
+      activations.push({ spec, receiver: this });
+      return {
+        activated: { runId: 'run-1', name: spec.name ?? 'child-1' },
+        result: Promise.resolve({ stopReason: 'completed', output: [] }),
+        async dispose() {},
+      };
+    },
+  };
+  const fixture = createExtensionsFixture({ subagents });
+  const root = createHostAgent();
+  const extensions = installHostExtensions(fixture.ctx, {});
+  fixture.ctx.emit('agent/created', { agent: root.agent });
+
+  const delegate = root.definitions.get('delegate_many');
+  const result = await delegate.execute(
+    { tasks: [{ description: 'task one', prompt: 'do the task' }] },
+    { agent: root.agent, signal: new AbortController().signal },
+  );
+
+  assert.equal(activations.length, 1);
+  assert.equal(activations[0].receiver, subagents);
+  assert.equal(activations[0].spec.provider, 'spawn');
+  assert.equal(activations[0].spec.delivery, 'caller');
+  assert.equal(activations[0].spec.parent, root.agent);
+  assert.equal(result.total, 1);
+  assert.equal(result.started.length, 1);
+  extensions.dispose();
+});
+
+test('worktree batches resolve their repo root from the root Session workspace', () => {
+  const fromHeader = resolveAgentRepoRoot({
+    session: { id: 'root-session', header: { origin: 'root', cwd: '/workspace/repo' } },
+    ctx: {},
+  });
+  assert.equal(fromHeader, '/workspace/repo');
+
+  const live = {
+    get(session) {
+      assert.equal(session.id, 'root-session');
+      return '/workspace/live';
+    },
+  };
+  const fromLiveProjection = resolveAgentRepoRoot(
+    { session: { id: 'root-session', header: { origin: 'root', cwd: '/workspace/stale' } }, ctx: {} },
+    { get: (name) => (name === 'workingDirectory' ? live : undefined) },
+  );
+  assert.equal(fromLiveProjection, '/workspace/live');
+  assert.equal(resolveAgentRepoRoot({ session: { id: 'root-session', header: {} }, ctx: {} }), '');
+
+  // Host wiring: delegation gets the resolver and the spawn-env capability, and
+  // the repo root never falls back to the DSH desktop process cwd.
+  const source = readFileSync(new URL('../index.js', import.meta.url), 'utf8');
+  assert.match(source, /repoRoot: \(\) => resolveAgentRepoRoot\(agent, agentCtx\)/);
+  assert.match(source, /subprocessEnv: true/);
+  assert.doesNotMatch(source, /process\.cwd\(\)/);
+});
+
+test('worker agents never receive model tools', () => {
+  const fixture = createExtensionsFixture();
+  const worker = createHostAgent({ id: 'worker-1', origin: 'subagent' });
+  const extensions = installHostExtensions(fixture.ctx, {});
+
+  fixture.ctx.emit('agent/created', { agent: worker.agent });
+
+  assert.deepEqual(worker.calls, []);
+  const diagnostics = extensions.diagnostics();
+  assert.equal(diagnostics.modelToolsAdded, 0);
+  assert.equal(diagnostics.modelTools.skippedWorkers, 1);
+  assert.deepEqual(diagnostics.modelTools.agents, []);
+  extensions.dispose();
+});
+
+test('a duplicate agent/created event never registers a second time', () => {
+  const fixture = createExtensionsFixture();
+  const root = createHostAgent();
+  const extensions = installHostExtensions(fixture.ctx, {});
+
+  fixture.ctx.emit('agent/created', { agent: root.agent });
+  fixture.ctx.emit('agent/created', { agent: root.agent });
+
+  assert.deepEqual(root.calls, EXPECTED_MODEL_TOOLS);
+  const diagnostics = extensions.diagnostics();
+  assert.equal(diagnostics.modelToolsAdded, 4);
+  assert.equal(diagnostics.modelTools.duplicates, 1);
+  assert.equal(diagnostics.modelTools.attempted, 1);
+  extensions.dispose();
+});
+
+test('existing root agents are registered once and worker agents are skipped', () => {
+  const root = createHostAgent({ id: 'root-existing' });
+  const worker = createHostAgent({ id: 'worker-existing', origin: 'subagent' });
+  const fixture = createExtensionsFixture({ agents: [root.agent, worker.agent] });
+  const extensions = installHostExtensions(fixture.ctx, {});
+
+  assert.deepEqual(root.calls, EXPECTED_MODEL_TOOLS);
+  assert.deepEqual(worker.calls, []);
+  assert.equal(extensions.diagnostics().modelTools.skippedWorkers, 1);
+  extensions.dispose();
+});
+
+test('the integration switches disable model tools and the watchdog', () => {
+  const fixture = createExtensionsFixture();
+  const root = createHostAgent();
+  const extensions = installHostExtensions(fixture.ctx, {
+    modelTools: false,
+    watchdog: false,
+  });
+
+  fixture.ctx.emit('agent/created', { agent: root.agent });
+
+  assert.deepEqual(root.calls, []);
+  const diagnostics = extensions.diagnostics();
+  assert.equal(diagnostics.modelTools.enabled, false);
+  assert.equal(diagnostics.modelToolsAdded, 0);
+  assert.equal(diagnostics.watchdog.enabled, false);
+  assert.equal(diagnostics.watchdog.installed, true);
+  assert.equal(fixture.listeners.length, 0);
+  extensions.dispose();
+});
+
+test('a rejected tool registration rolls back, logs, and is never counted as added', () => {
+  const fixture = createExtensionsFixture();
+  const root = createHostAgent({ rejectAt: 2 });
+  const extensions = installHostExtensions(fixture.ctx, {});
+
+  fixture.ctx.emit('agent/created', { agent: root.agent });
+
+  const diagnostics = extensions.diagnostics();
+  assert.equal(diagnostics.modelToolsAdded, 0);
+  assert.equal(diagnostics.modelTools.attempted, 1);
+  assert.equal(diagnostics.modelTools.failed, 1);
+  assert.equal(diagnostics.modelTools.perTool.code_probe, 0);
+  assert.deepEqual(diagnostics.modelTools.agents, []);
+  assert.equal(diagnostics.modelTools.failures.length, 1);
+  assert.equal(diagnostics.modelTools.failures[0].agentId, 'agent-1');
+  assert.equal(diagnostics.modelTools.failures[0].stage, 'register');
+  assert.match(diagnostics.modelTools.failures[0].error, /tool registry rejected verify/);
+  assert.deepEqual(root.disposed, ['code_probe']);
+  assert.ok(fixture.logger.entries.some(
+    entry => entry.event === 'multiagent-orchestrator model tools not registered',
+  ));
+  extensions.dispose();
+});
+
+test('a root agent without fs/subprocess services is reported, not faked', () => {
+  const fixture = createExtensionsFixture();
+  const root = createHostAgent({ services: { fs: undefined } });
+  const extensions = installHostExtensions(fixture.ctx, {});
+
+  fixture.ctx.emit('agent/created', { agent: root.agent });
+
+  assert.deepEqual(root.calls, []);
+  const diagnostics = extensions.diagnostics();
+  assert.equal(diagnostics.modelToolsAdded, 0);
+  assert.equal(diagnostics.modelTools.failed, 1);
+  assert.equal(diagnostics.modelTools.failures[0].stage, 'services');
+  extensions.dispose();
+});
+
+test('plugin teardown unregisters all four tools and is idempotent', () => {
+  const fixture = createExtensionsFixture();
+  const root = createHostAgent();
+  const extensions = installHostExtensions(fixture.ctx, {});
+  fixture.ctx.emit('agent/created', { agent: root.agent });
+
+  extensions.dispose();
+  extensions.dispose();
+
+  assert.deepEqual([...root.disposed].sort(), [...EXPECTED_MODEL_TOOLS].sort());
+  assert.equal(extensions.diagnostics().modelTools.disposed, true);
+  assert.equal(extensions.diagnostics().modelToolsAdded, 4);
+  assert.equal(fixture.listeners.length, 0);
+  assert.equal(fixture.intervals[0].disposed, true);
+});
+
+test('the agent-scope effect removes tools and plugin teardown stays idempotent afterwards', () => {
+  const fixture = createExtensionsFixture();
+  const root = createHostAgent();
+  const extensions = installHostExtensions(fixture.ctx, {});
+  fixture.ctx.emit('agent/created', { agent: root.agent });
+
+  root.agentEffects[0].disposer();
+  assert.deepEqual([...root.disposed].sort(), [...EXPECTED_MODEL_TOOLS].sort());
+
+  extensions.dispose();
+  assert.deepEqual([...root.disposed].sort(), [...EXPECTED_MODEL_TOOLS].sort());
+});
 
 test('inject asks only for the route-critical Host services', () => {
   assert.equal(pluginName, 'multiagent-orchestrator');
@@ -498,7 +901,9 @@ test('a default child route reads the parent Session policy and applies allowedM
   assert.equal(diagnostics.routeReadiness, 'ready');
   assert.equal(diagnostics.routeReadinessError, null);
   assert.equal(diagnostics.routeStateVersion, EXPECTED_STATE_VERSION);
-  assert.equal(diagnostics.modelToolsAdded, 0);
+  // Model tools are installed by the Host integration, not by the core
+  // runtime: the core diagnostics must not advertise a count it never made.
+  assert.equal(Object.hasOwn(diagnostics, 'modelToolsAdded'), false);
   const applied = diagnostics.audit.find(entry => entry.event === 'route.lock.applied');
   assert.equal(applied.reason, 'default');
   assert.deepEqual(applied.route, FLASH);
@@ -1347,13 +1752,17 @@ test('apply defers teardown to the effect disposer and keeps routing alive until
   await apply(fixture.ctx, { prompts: false });
 
   assert.deepEqual(fixture.events, ['http.register']);
-  assert.equal(fixture.effects.length, 1);
-  assert.equal(fixture.effects[0].label, 'multiagent-orchestrator:core');
-  assert.equal(typeof fixture.effects[0].disposer, 'function');
+  assert.equal(fixture.effects.length, 2);
+  assert.deepEqual(
+    fixture.effects.map(effect => effect.label).sort(),
+    ['multiagent-orchestrator:core', 'multiagent-orchestrator:watchdog'],
+  );
+  const teardown = coreEffect(fixture);
+  assert.equal(typeof teardown.disposer, 'function');
   assert.equal(Object.hasOwn(fixture.subagents, 'startActivation'), true);
   assert.notEqual(fixture.subagents.startActivation, PrototypeSubagents.prototype.startActivation);
 
-  await fixture.effects[0].disposer();
+  await teardown.disposer();
 
   assert.deepEqual(fixture.events, ['http.register', 'http.dispose', 'runtime.dispose']);
   assert.equal(Object.hasOwn(fixture.subagents, 'startActivation'), false);
@@ -1385,7 +1794,7 @@ test('apply waits for a late desktop connection without delaying the route lock'
   whenConnected();
   assert.deepEqual(fixture.events, ['http.register']);
 
-  await fixture.effects[0].disposer();
+  await coreEffect(fixture).disposer();
   assert.deepEqual(fixture.events, ['http.register', 'http.dispose', 'runtime.dispose']);
 });
 
@@ -1394,7 +1803,7 @@ test('the apply disposer still disposes the runtime when HTTP disposal fails', a
   const fixture = createApplyFixture({ httpDisposeError: error });
 
   await apply(fixture.ctx, { prompts: false });
-  await assert.rejects(() => fixture.effects[0].disposer(), error);
+  await assert.rejects(() => coreEffect(fixture).disposer(), error);
 
   assert.deepEqual(fixture.events, ['http.register', 'http.dispose', 'runtime.dispose']);
   assert.equal(Object.hasOwn(fixture.subagents, 'startActivation'), false);
@@ -1406,10 +1815,63 @@ test('the apply disposer disposes HTTP before a failing runtime teardown', async
   const fixture = createApplyFixture({ runtimeDisposeError: error });
 
   await apply(fixture.ctx, { prompts: false });
-  await assert.rejects(() => fixture.effects[0].disposer(), error);
+  await assert.rejects(() => coreEffect(fixture).disposer(), error);
 
   assert.deepEqual(fixture.events, ['http.register', 'http.dispose', 'runtime.dispose']);
   assert.equal(Object.hasOwn(fixture.subagents, 'startActivation'), false);
+});
+
+test('apply registers the four tools on existing root agents only and keeps the route lock', async () => {
+  const root = createHostAgent({ id: 'root-1' });
+  const worker = createHostAgent({ id: 'worker-1', origin: 'subagent' });
+  const fixture = createApplyFixture({ agents: [root.agent, worker.agent] });
+
+  await apply(fixture.ctx, { prompts: false });
+
+  assert.deepEqual(root.calls, EXPECTED_MODEL_TOOLS);
+  assert.deepEqual(worker.calls, []);
+  assert.notEqual(fixture.subagents.startActivation, PrototypeSubagents.prototype.startActivation);
+
+  await coreEffect(fixture).disposer();
+
+  assert.deepEqual([...root.disposed].sort(), [...EXPECTED_MODEL_TOOLS].sort());
+  assert.deepEqual(fixture.events, ['http.register', 'http.dispose', 'runtime.dispose']);
+  assert.equal(fixture.subagents.startActivation, PrototypeSubagents.prototype.startActivation);
+});
+
+test('setup diagnostics report the real tool counts and watchdog state', async () => {
+  const { ctx } = createSetupHost();
+  const fixture = createExtensionsFixture();
+  const root = createHostAgent();
+  const extensions = installHostExtensions(fixture.ctx, {});
+  fixture.ctx.emit('agent/created', { agent: root.agent });
+  const setup = createSetupIntegration(
+    ctx,
+    {
+      diagnostics: () => ({
+        routeReadiness: 'ready',
+        routeReadinessError: null,
+        routeStateVersion: EXPECTED_STATE_VERSION,
+        audit: [],
+      }),
+    },
+    {},
+    extensions,
+  );
+
+  const body = await getSetupDiagnostics(setup);
+
+  assert.equal(body.orchestrator.routeReadiness, 'ready');
+  assert.equal(body.orchestrator.modelToolsAdded, 4);
+  assert.deepEqual(body.orchestrator.modelTools.toolNames, EXPECTED_MODEL_TOOLS);
+  assert.deepEqual(body.orchestrator.modelTools.agents, [
+    { agentId: 'agent-1', tools: EXPECTED_MODEL_TOOLS },
+  ]);
+  assert.equal(body.orchestrator.modelTools.provider, 'spawn');
+  assert.equal(body.orchestrator.watchdog.installed, true);
+  assert.equal(body.orchestrator.watchdog.intervalMs, 30000);
+  assert.equal(body.orchestrator.watchdog.stallMs, 300000);
+  extensions.dispose();
 });
 
 test('the usage handler reads delivery counts from the nested counts payload', () => {
