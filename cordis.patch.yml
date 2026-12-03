@@ -6,3 +6,15 @@
       name: '@deepseek-ai/dsh-tool-subagent/model-selection-settings'
     - id: multiagent-orchestrator
       name: '@local/dsh-multiagent-orchestrator'
+
+# The Host tool-result pruner deterministically trims every tool result above
+# 8192 code points to 4096 head + 1024 tail during automatic compaction. Worker
+# results must remain complete, so disable that one row only; the broader
+# compaction plugins stay enabled. Base bundle rows are id-targeted here, and
+# this bundle layer is applied after the base bundle.
+# NOTE: this disables the root base row only. The live standard agent preset
+# embeds a second tool-result-pruner under `preset-standard.config.plugins`;
+# src/preset-compaction-overlay.js disables that nested row at load time.
+- id: tool-result-pruner
+  name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+  disabled: true

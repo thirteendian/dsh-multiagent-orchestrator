@@ -2,6 +2,65 @@
 
 本文件记录用户可见的变化。版本号遵循 SemVer；`0.x` 期间接口可能变化。
 
+## 0.5.0 — 2026-12-02
+
+**local candidate（实现与根本地检查完成，最终验收未完成）**：P0-A/P0-B 按 `docs/plans/0.5.0/plan.md` 的记录为 verified（P0-A 根复跑 482/482、P0-B 490/490，证据见 `reports/acceptance/0.5.0-p0b/`）；P1-A 的版本同源与提示词稳定层、P1-B 的委派/read-only/等待语义、P2 的诊断与技能沉淀均已实现，根已执行 `npm test` 与 `npm run check`（532/532，0 fail）。**独立 review 已完成、发现已闭环；0.5.0 最终新轮冻结与 fresh verifier 尚未执行**；真实 Desktop Host、真实模型会话与完整 `mountPreset` 仍为 `not_run`，因此只能称 local candidate，不得称为已验收或 fully accepted。
+
+### Added
+
+- 运行时版本同源：`src/version.js` 用 JSON module attribute 直接 import `package.json` 并导出 `PLUGIN_VERSION`；`index.js` 的 setup 版本改用同一常量，不再硬编码 `0.3.0`。`scripts/check-version.mjs` 现在同时校验 package / 运行时 / CHANGELOG / COMPAT，并拒绝 `index.js` 中任何引号包裹的硬编码 semver 字面量或缺失的 `version: PLUGIN_VERSION` wiring。
+- `test/version.test.js`：覆盖 package/运行时/CHANGELOG/COMPAT/index.js 同源、各类不一致失败，以及 `check:version` 脚本真实退出码。
+- 提示词稳定层的文档纪律：worker 段新增“按索引、标题与行号定位、按需读取；plan/progress/AGENTS/handoff 不整篇贴入上下文或交付，低频长流程看 skill”。预算未调整（root 1500 / worker 1000 字符），根复跑实际 root 1500 / worker 715。
+- `test/prompts.test.js` 新增反整篇注入断言：稳定段不得嵌入文档标题、模板围栏或已验收标记。
+
+### Changed
+
+- `package.json` 版本 `0.5.0`；description 去掉过时的 token-conscious 表述。
+- `docs/COMPAT.md`、`README.md` 更新为 0.5.0 local candidate，并补充 P0-A 的 Session cwd / `WORKSPACE_UNKNOWN` / 目录 read 行为；0.4.0 及更早的数字仅作历史证据保留。
+
+### Verified
+
+- `npm test`：exit 0，`tests 532`、`pass 532`、`fail 0`、`skipped 0`、`todo 0`（根实际执行，2026-12-02）。
+- `npm run check`：exit 0；测试同为 532/532，语法、docs/version/client 门禁通过；client raw `65,502 B` / gzip `20,604 B`，预算 `65,536 B`；`git diff --check` exit 0。
+- P2 目标回归与 P1-B 委派/read-only/等待语义本地回归通过；root/worker prompt 实际 1500/715 字符，预算未变。以上是根本地检查，不是最终冻结或独立 verifier 结论。
+
+### Not run
+
+- 独立 review 已完成、发现已闭环；0.5.0 最终新轮冻结与 fresh verifier（实现者自测不等于独立验收）、真实 Desktop 重载、真实模型会话 S1–S10、完整 `mountPreset`：全部 `not_run`。
+
+### Compatibility
+
+- 历史 0.4.0 / 0.3.0 / 0.2.0 的 472/490/412/301 测试数字只是各自版本的历史证据，不混入 0.5.0；0.5.0 的本地检查是 532/532，最终以新轮冻结与独立 verifier 为准。
+
+## 0.4.0 — 2026-12-02
+
+worker sandbox、完整回传与精确工具结果 pruner 定稿；目标 DSH 仍为 `0.2.2-rc.5`（`engines.dsh` 未改）。
+
+### Added
+
+- worker sandbox 硬边界（不可配置、始终启用；无 Config 开关、无 false 旁路，`modelTools=false` 也不能关闭；apply 无条件安装，失败必 throw）：所有本地 `origin=subagent` 在模型与工具调用前加 guard，并获得持久 `workspace-write`；root 不变；缺 policy/root、模式被加宽或 escalation 全部 fail-closed；worker 外部 CLI 由 `subagents.startActivation` 服务边界按 parent origin/provider capability 封堵，覆盖任意 toolName；root/local 不受影响；in-process 后代按 parent origin 继承；`subagent_claude_code` / `subagent_codex` 的 guard 仅作纵深；OS bash/pwsh 走 `workspace-write`。卸载只移除 guard，不宣称持久记录仍被强制。
+- `wait_children` 完整回传所有 task 的 `structured` JSON、`outputFallback`、`error` 与 `description`，无插件字符或条数截断；`delegate_many` 不设插件 task 上限，容量由 Host 显式报错。
+
+### Changed
+
+- 根 patch + 后挂载 preset overlay + 主路径用 `ctx.reflect.store` 扫描 active `impl.value` 并 patch `pruneSession`（不是 loader；`internal/config` 覆盖未来 preset；strict/index 失败即拒绝；真实 detached store 测试；`dispose` 恢复原方法）；保留其它 compaction。完整 mountPreset 与 GUI 未做。
+- 初始专业/证据面细拆，不设固定数；下一波综合 worker 只做建议，root 终审。
+- 测试方向仍为功能、质量、wall-clock 与故障注入；不做 token/价格实验。
+
+### Verified
+
+- `npm run check` exit 0（2026-12-02）：`node --test` 472/472 pass、0 fail、0 skipped、0 todo；docs/version/client 门禁与语法检查全部通过。
+- `npm run check:docs` exit 0、`npm run check:version` exit 0（2026-12-02，实际执行）。
+- `env HOME=/tmp/dma-fin-home npm_config_cache=/tmp/dma-fin-cache npm_config_logs_dir=/tmp/dma-fin-logs npm pack --dry-run --json --ignore-scripts` exit 0：`42 files`，tarball `190011 B`（unpacked `687846 B`）；只含发布文件，不含 `reports/`、`PLAN*`/`REFACTOR*`、`test/` 或测试日志。直接 `npm pack --dry-run --json` 在该沙箱因 `~/.npm/_logs` 不可写而 exit 1，改用隔离 HOME/cache 后通过，该限制不影响包内容。
+
+### Not run
+
+- 真实 GUI、真实模型会话冒烟、Desktop Host 升级/安装启用、完整 mountPreset 场景（`not_run`；不写已生效，不用本地/模拟测试替代真实运行时验收）。
+
+### Compatibility
+
+- 卸载只移除 worker sandbox guard；不宣称持久 `workspace-write` 记录仍被强制。0.1.0/0.2.0/0.3.0 的运行时证据只作历史，不证明 0.4.0。
+
 ## 0.3.0 — 2026-12-01
 
 refactor 版本，experimental；目标 DSH 仍为 `0.2.2-rc.5`（`engines.dsh` 未改）。四个 root-only 工具、watchdog、shared cwd、worktree 与 reviewer 已实现并在本地验收通过；**真实 Desktop Host 的升级/安装启用与模型会话冒烟仍为 `not_run`**，不宣称 GUI 或真实 Host 已验收，也不写未实测的 token/体积收益。

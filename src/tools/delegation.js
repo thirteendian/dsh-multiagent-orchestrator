@@ -24,12 +24,6 @@ export const DELEGATION_TOOL_NAMES = Object.freeze(['delegate_many', 'wait_child
 const DEFAULT_WAIT_TIMEOUT_MS = 600_000;
 /** Hard ceiling for one wait so a tool call cannot hang forever. */
 const MAX_WAIT_TIMEOUT_MS = 3_600_000;
-/** Maximum characters kept from a child's free-form closing output. */
-const MAX_OUTPUT_FALLBACK_CHARS = 4_000;
-/** Hard bound for any rendered tool text. */
-const MAX_RENDER_CHARS = 12_000;
-/** Maximum characters kept from one error message. */
-const MAX_ERROR_MESSAGE_CHARS = 1_000;
 /** Same name rule the subagent service enforces for cataloged children. */
 const TASK_NAME_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
 /** Reviewer risk levels accepted by the frozen queue API. */
@@ -48,7 +42,8 @@ let batchSequence = 0;
  * @param {string | (() => string)} [deps.provider] - Registered subagent
  *   backend name. Required at call time when not supplied here.
  * @param {string | (() => string)} [deps.repoRoot] - Absolute repository root
- *   for worktree batches. Falls back to `scope.config.repoRoot` or cwd.
+ *   for worktree batches. Falls back to `scope.repoRoot` or
+ *   `scope.config.repoRoot`; the Host process cwd is never a fallback.
  * @param {object} [deps.worktreeManager] - Prebuilt worktree manager (tests).
  * @param {Function} [deps.createWorktreeManager] - Worktree manager factory seam.
  * @param {object} [deps.reviewerQueue] - Prebuilt reviewer queue (tests).
@@ -91,7 +86,9 @@ export function registerDelegationTools(scope, deps = {}) {
   const delegateDefinition = {
     name: 'delegate_many',
     description:
-      'Start two or more independent subagent tasks in one batch. Workers start through the route-locked '
+      'Start two or more independent subagent tasks in one batch. Use the native subagent tool (or do the work '
+      + 'directly) when there is only a single task: one task is still accepted for backward compatibility, but '
+      + 'this tool is meant for two or more independent deliverables or evidence surfaces. Workers start through the route-locked '
       + 'subagents service with caller delivery; reviewer tasks go through the continuable reviewer queue and '
       + 'share the same batch result. No completion notice is sent to the parent: after this call, continue '
       + 'independent work or call wait_children; do not end the turn to wait for the batch. "shared" isolation '
@@ -106,7 +103,8 @@ export function registerDelegationTools(scope, deps = {}) {
       properties: {
         tasks: {
           type: 'array',
-          description: 'Independent tasks to start together. Each task is one subagent.',
+          description: 'Two or more independent tasks to start together; a single task should use the native '
+            + 'subagent tool or be done directly. Each task is one subagent.',
           items: {
             type: 'object',
             additionalProperties: false,
@@ -132,8 +130,10 @@ export function registerDelegationTools(scope, deps = {}) {
               writeScope: {
                 type: 'array',
                 items: { type: 'string' },
-                description: 'Optional relative paths this task may write. Required in worktree mode. In shared mode, '
-                  + 'overlapping or identical entries across tasks are rejected.',
+                description: 'Optional relative paths this task may write. Required and non-empty in worktree mode. '
+                  + 'Omitted in shared mode means read-only: the worker must not modify any file (explicit [] is '
+                  + 'invalid), read-only tasks are excluded from write-scope overlap checks, and overlapping entries '
+                  + 'between real write scopes are rejected.',
               },
               acceptance: {
                 type: 'string',
@@ -241,6 +241,7 @@ export function registerDelegationTools(scope, deps = {}) {
           name: verdict.value?.name,
           cwd: verdict.value?.cwd,
           writeScope: verdict.value?.writeScope,
+          readOnly: verdict.value?.readOnly === true,
           acceptance: verdict.value?.acceptance,
           resultSchema: verdict.value?.resultSchema,
           reviewer: verdict.value?.reviewer,
@@ -326,7 +327,7 @@ export function registerDelegationTools(scope, deps = {}) {
             continue;
           }
 
-          const prompt = task.worktree === undefined ? task.prompt : buildWorktreePrompt(task);
+          const prompt = task.worktree === undefined ? buildSharedPrompt(task) : buildWorktreePrompt(task);
           const cwd = task.worktree === undefined ? task.cwd : task.worktree.path;
           let activation;
           try {
@@ -395,11 +396,13 @@ export function registerDelegationTools(scope, deps = {}) {
     name: 'wait_children',
     description:
       'Wait for every started task in one delegate_many batch, or until timeoutMs (default 600000; 0 returns an '
-      + 'immediate snapshot). Returns each task name, stopReason, structured result when resultSchema was requested '
-      + 'and produced, a bounded outputFallback, an explicit error, and a pending flag. Worktree tasks also return '
-      + 'path, branch, baseCommit and integrationRequired. Reviewer tasks return reviewer.reused and no structured '
-      + 'result. A timeout or caller abort stops waiting but does not cancel the children; call again to collect '
-      + 'them. Unknown batch ids and partial starts are reported explicitly, never as success.',
+      + 'immediate snapshot). Returns every task in full: name, complete stopReason, the actual structured JSON '
+      + 'value when resultSchema was requested and produced, the complete outputFallback, the complete explicit '
+      + 'error, and a pending flag. Results are never truncated, summarized or dropped, regardless of batch size '
+      + 'or output length. Worktree tasks also return path, branch, baseCommit and integrationRequired. Reviewer '
+      + 'tasks return reviewer.reused and no structured result. A timeout or caller abort stops waiting but does '
+      + 'not cancel the children; call again to collect them. Unknown batch ids and partial starts are reported '
+      + 'explicitly, never as success.',
     parameters: {
       type: 'object',
       additionalProperties: false,
@@ -606,7 +609,11 @@ export function registerDelegationTools(scope, deps = {}) {
         key: task.reviewer.key,
         domain: task.reviewer.domain,
         description: task.description,
-        prompt: task.prompt,
+        // Reviewer and verifier roles are read-only by role: inject the
+        // task-level contract for every reviewer submission, even when the
+        // caller supplied a writeScope. The reviewer queue builds its
+        // activation and continuation messageBlocks from this prompt.
+        prompt: withReadOnlyContract(task.prompt),
         ...(task.reviewer.risk === undefined ? {} : { risk: task.reviewer.risk }),
         ...(task.reviewer.fresh === undefined ? {} : { fresh: task.reviewer.fresh }),
         goal: task.reviewer.goal,
@@ -652,9 +659,12 @@ export function registerDelegationTools(scope, deps = {}) {
    */
   function resolveRepoRoot(exec) {
     const configured = typeof deps.repoRoot === 'function' ? deps.repoRoot(exec) : deps.repoRoot;
-    const root = configured ?? scope?.repoRoot ?? scope?.config?.repoRoot ?? process.cwd();
+    const root = configured ?? scope?.repoRoot ?? scope?.config?.repoRoot;
     if (typeof root !== 'string' || root.trim() === '') {
-      throw new Error('delegate_many: worktree isolation needs an absolute repoRoot; pass deps.repoRoot');
+      throw new Error(
+        'delegate_many: worktree isolation needs an absolute repoRoot; inject deps.repoRoot '
+        + '(the Host process cwd is not a fallback)',
+      );
     }
     return root;
   }
@@ -823,7 +833,7 @@ function buildOutcome(task, result, options = {}) {
     outcome.error = {
       code: `STOP_${stopReason.toUpperCase().replace(/[^A-Z0-9]+/g, '_')}`,
       message: typeof result?.diagnostic === 'string' && result.diagnostic.trim() !== ''
-        ? clip(result.diagnostic, MAX_ERROR_MESSAGE_CHARS)
+        ? result.diagnostic
         : `subagent stopped with reason "${stopReason}"`,
     };
   } else if (structuredMissing) {
@@ -972,7 +982,7 @@ function validateTask(raw, index) {
   }
 
   const description = typeof raw.description === 'string' ? raw.description.trim() : '';
-  const display = description === '' ? fallbackDescription : clip(description, 200);
+  const display = description === '' ? fallbackDescription : description;
   if (description === '') {
     return invalidTask(fallbackDescription, 'INVALID_TASK', 'task.description must be a non-empty string');
   }
@@ -1033,6 +1043,7 @@ function validateTask(raw, index) {
     value: {
       description,
       prompt: raw.prompt,
+      readOnly: writeScope === undefined,
       ...(name === undefined ? {} : { name }),
       ...(cwd === undefined ? {} : { cwd }),
       ...(writeScope === undefined ? {} : { writeScope }),
@@ -1166,6 +1177,32 @@ function isRelativeWritePath(value) {
  */
 function pathsOverlap(a, b) {
   return a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
+}
+
+/**
+ * Task-level read-only contract. The shared-mode worker prompt carries this
+ * exact sentence because an omitted `writeScope` is the read-only marker; the
+ * stable WORKER_PROMPT cannot express a per-task contract.
+ */
+const READ_ONLY_CONTRACT = '只读任务：不得修改任何文件；如需变更，停止并回报 BLOCKED';
+
+/**
+ * Compose the worker prompt for one shared-mode task.
+ * @param {object} task - Batch task.
+ * @returns {string} Prompt with the read-only contract appended when applicable.
+ */
+function buildSharedPrompt(task) {
+  if (task.readOnly !== true) return task.prompt;
+  return withReadOnlyContract(task.prompt);
+}
+
+/**
+ * Append the task-level read-only contract to a prompt.
+ * @param {string} prompt - Base task prompt.
+ * @returns {string} Prompt with the read-only contract.
+ */
+function withReadOnlyContract(prompt) {
+  return [prompt, '', READ_ONLY_CONTRACT].join('\n');
 }
 
 /**
@@ -1330,49 +1367,39 @@ function resolveProviderName(deps, scope) {
 }
 
 /**
- * Extract bounded text from assistant content blocks.
+ * Extract the complete assistant text from content blocks.
+ *
+ * `wait_children` is the only result-return path for the root, so clipping
+ * here would make the child's closing output unrecoverable.
  * @param {unknown} output - `SubagentResult.output`.
- * @returns {string | undefined} Bounded fallback text, or undefined when empty.
+ * @returns {string | undefined} Complete fallback text, or undefined when empty.
  */
 function outputText(output) {
   if (!Array.isArray(output)) return undefined;
   const parts = [];
   for (const block of output) {
     if (block !== null && typeof block === 'object' && block.type === 'text' && typeof block.text === 'string') {
-      const text = block.text.trim();
-      if (text !== '') parts.push(text);
+      if (block.text.trim() !== '') parts.push(block.text);
     }
   }
   if (parts.length === 0) return undefined;
-  return clip(parts.join('\n'), MAX_OUTPUT_FALLBACK_CHARS, '\n…[truncated]');
+  return parts.join('\n');
 }
 
 /**
  * @param {unknown} error - Failure value.
- * @returns {string} Bounded message.
+ * @returns {string} Complete message.
  */
 function errorMessage(error) {
-  if (typeof error === 'string') return clip(error, MAX_ERROR_MESSAGE_CHARS);
+  if (typeof error === 'string') return error;
   if (error !== null && typeof error === 'object' && typeof error.message === 'string') {
-    return clip(error.message, MAX_ERROR_MESSAGE_CHARS);
+    return error.message;
   }
   try {
-    return clip(String(error), MAX_ERROR_MESSAGE_CHARS);
+    return String(error);
   } catch {
     return 'unknown error';
   }
-}
-
-/**
- * @param {string} text - Text to bound.
- * @param {number} max - Maximum characters.
- * @param {string} [marker] - Suffix appended when truncated.
- * @returns {string} Bounded text.
- */
-function clip(text, max, marker = '…[truncated]') {
-  const value = typeof text === 'string' ? text : String(text ?? '');
-  if (value.length <= max) return value;
-  return `${value.slice(0, max)}${marker}`;
 }
 
 /**
@@ -1410,7 +1437,11 @@ async function safeDisposeActivation(activation) {
 }
 
 /**
- * Bound the delegate_many card.
+ * Render the delegate_many startup card.
+ *
+ * The card stays one line per task, but it never slices the admission lists
+ * or truncates a rejection reason: every started, rejected and unscheduled
+ * task must stay visible to the root.
  * @param {unknown} _args - Validated arguments.
  * @param {unknown} value - Canonical result.
  * @returns {Array<{ type: 'text', text: string }>} Model content.
@@ -1425,30 +1456,67 @@ function renderDelegateResult(_args, value) {
       + `started ${started.length}, rejected ${rejected.length}, unscheduled ${unscheduled.length} `
       + `of ${value?.total ?? started.length}`,
     ];
-    for (const item of started.slice(0, 8)) {
+    for (const item of started) {
       const bits = [];
       if (item.name !== undefined) bits.push(String(item.name));
-      if (item.branch !== undefined) bits.push(`branch ${item.branch} @ ${String(item.baseCommit ?? '').slice(0, 8)}`);
+      if (item.branch !== undefined) bits.push(`branch ${item.branch} @ ${String(item.baseCommit ?? '')}`);
       if (item.reviewer !== undefined) bits.push(item.reviewer.reused === true ? 'reviewer reused' : 'reviewer');
       lines.push(`- started [${item.index}] ${bits.join('; ') || 'worker'}`);
     }
-    for (const item of rejected.slice(0, 5)) {
-      lines.push(`- rejected [${item.index}] ${item.error?.code ?? 'ERROR'}: ${clip(item.error?.message, 200)}`);
+    for (const item of rejected) {
+      lines.push(`- rejected [${item.index}] ${item.error?.code ?? 'ERROR'}: ${textOf(item.error?.message)}`);
     }
-    for (const item of unscheduled.slice(0, 5)) {
-      lines.push(`- unscheduled [${item.index}] ${item.error?.code ?? 'ERROR'}: ${clip(item.error?.message, 200)}`);
+    for (const item of unscheduled) {
+      lines.push(`- unscheduled [${item.index}] ${item.error?.code ?? 'ERROR'}: ${textOf(item.error?.message)}`);
     }
     lines.push('Results arrive only through wait_children; continue independent work or call wait_children, '
       + 'and do not end the turn waiting. Worktrees are retained for root integration and are never auto-merged '
       + 'or deleted.');
-    return [{ type: 'text', text: clip(lines.join('\n'), MAX_RENDER_CHARS) }];
+    return [{ type: 'text', text: lines.join('\n') }];
   } catch {
     return [{ type: 'text', text: 'delegate_many completed; call wait_children for the batch result.' }];
   }
 }
 
 /**
- * Bound the wait_children card; structured values are summarized, never dumped.
+ * Serialize a structured result without dropping any value.
+ * @param {unknown} value - Structured subagent result.
+ * @returns {string} JSON text (or a string form for non-JSON values).
+ */
+function jsonText(value) {
+  try {
+    const text = JSON.stringify(value);
+    if (text !== undefined) return text;
+  } catch {
+    // Fall through to the lossless-enough String form.
+  }
+  try {
+    return String(value);
+  } catch {
+    return '[unrenderable structured value]';
+  }
+}
+
+/**
+ * @param {unknown} value - Text-like value.
+ * @returns {string} String form that never throws.
+ */
+function textOf(value) {
+  if (typeof value === 'string') return value;
+  if (value === undefined) return '';
+  try {
+    return String(value);
+  } catch {
+    return '[unrenderable value]';
+  }
+}
+
+/**
+ * Render the complete wait_children result.
+ *
+ * Every task is rendered; structured results are emitted as their actual JSON
+ * value and outputFallback/error/stopReason are copied verbatim. No list is
+ * sliced and no text is clipped: the root can only see this render.
  * @param {unknown} _args - Validated arguments.
  * @param {unknown} value - Canonical result.
  * @returns {Array<{ type: 'text', text: string }>} Model content.
@@ -1457,27 +1525,33 @@ function renderWaitResult(_args, value) {
   try {
     const tasks = Array.isArray(value?.tasks) ? value.tasks : [];
     const lines = [
-      `wait_children ${value?.batchId ?? '?'}: ${value?.status ?? 'unknown'}, pending ${value?.pending ?? 0}`,
+      `wait_children ${value?.batchId ?? '?'}: ${value?.status ?? 'unknown'}, pending ${value?.pending ?? 0}, `
+      + `tasks ${tasks.length}`,
     ];
     if (value?.error !== undefined) {
-      lines.push(`- batch error ${value.error.code ?? 'ERROR'}: ${clip(value.error.message, 200)}`);
+      lines.push(`- batch error ${value.error.code ?? 'ERROR'}: ${textOf(value.error.message)}`);
     }
-    for (const task of tasks.slice(0, 12)) {
+    for (const task of tasks) {
       const label = task.name ?? task.description ?? `#${task.index}`;
       const bits = [String(task.status ?? 'task')];
-      if (task.stopReason !== undefined) bits.push(String(task.stopReason));
-      if (task.branch !== undefined) bits.push(`branch ${task.branch} @ ${String(task.baseCommit ?? '').slice(0, 8)}`);
+      if (task.stopReason !== undefined) bits.push(`stopReason ${textOf(task.stopReason)}`);
+      if (task.branch !== undefined) bits.push(`branch ${task.branch} @ ${String(task.baseCommit ?? '')}`);
       if (task.integrationRequired === true) bits.push('integration required');
       if (task.reviewer !== undefined) bits.push(task.reviewer.reused === true ? 'reviewer reused' : 'reviewer');
-      if (task.structured !== undefined) bits.push('structured result');
       if (task.structuredMissing === true) bits.push('structured missing');
-      if (task.error !== undefined) bits.push(`${task.error.code ?? 'ERROR'}: ${clip(task.error.message, 160)}`);
-      if (task.outputFallback !== undefined) bits.push(`output: ${clip(task.outputFallback, 160)}`);
+      if (task.outputFallback !== undefined) bits.push('outputFallback follows');
       if (task.pending === true) bits.push('pending');
-      lines.push(`- ${label} — ${bits.join('; ')}`);
+      lines.push(`- [${task.index}] ${textOf(label)} — ${bits.join('; ')}`);
+      if (task.name !== undefined && task.description !== undefined) {
+        lines.push(`  description: ${textOf(task.description)}`);
+      }
+      if (task.structured !== undefined) lines.push(`  structured: ${jsonText(task.structured)}`);
+      if (task.outputFallback !== undefined) lines.push(`  outputFallback:\n${textOf(task.outputFallback)}`);
+      if (task.error !== undefined) {
+        lines.push(`  error ${task.error.code ?? 'ERROR'}: ${textOf(task.error.message)}`);
+      }
     }
-    if (tasks.length > 12) lines.push(`… ${tasks.length - 12} more task(s) not rendered`);
-    return [{ type: 'text', text: clip(lines.join('\n'), MAX_RENDER_CHARS) }];
+    return [{ type: 'text', text: lines.join('\n') }];
   } catch {
     return [{ type: 'text', text: 'wait_children returned a result that could not be rendered.' }];
   }

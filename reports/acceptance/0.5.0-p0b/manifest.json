@@ -1,0 +1,699 @@
+{
+  "format": "dsh-acceptance-manifest",
+  "version": 1,
+  "round": "0.5.0-p0b",
+  "frozenAt": "2026-12-02T09:08:49.538Z",
+  "frozenBy": "root",
+  "root": "/Users/yuxuan/Project/dsh-multiagent-orchestrator",
+  "tool": {
+    "name": "scripts/acceptance-freeze.mjs",
+    "argv": [
+      "--round",
+      "0.5.0-p0b",
+      "--out",
+      "reports/acceptance/0.5.0-p0b",
+      "--frozen-by",
+      "root"
+    ]
+  },
+  "package": {
+    "name": "@local/dsh-multiagent-orchestrator",
+    "version": "0.4.0"
+  },
+  "baseline": {
+    "available": true,
+    "commit": "a9f37297ca92c44c39db6ed6418d2010fbc8bc64",
+    "branch": "main",
+    "dirty": true,
+    "statusPorcelain": " M CHANGELOG.md\u0000 M README.md\u0000 M REFACTOR-PLAN.md\u0000 M cordis.patch.yml\u0000 M docs/COMPAT.md\u0000 M docs/TESTING.md\u0000 M index.js\u0000 M package.json\u0000 M skills/delegation/SKILL.md\u0000 M src/prompts.js\u0000 M src/tools/delegation.js\u0000 M src/tools/probe-verify.js\u0000 M test/delegation.test.js\u0000 M test/host-core.test.js\u0000 M test/package.test.js\u0000 M test/probe-verify.test.js\u0000 M test/prompts.test.js\u0000?? NEXT-REFACTOR-PLAN.md\u0000?? docs/ACCEPTANCE.md\u0000?? scripts/acceptance-freeze.mjs\u0000?? scripts/verify-round.mjs\u0000?? src/preset-compaction-overlay.js\u0000?? src/session-workspace.js\u0000?? src/worker-sandbox.js\u0000?? test/acceptance.test.js\u0000?? test/preset-compaction-overlay.test.js\u0000?? test/probe-verify.integration.test.js\u0000?? test/worker-sandbox.test.js\u0000",
+    "statusPorcelainSha256": "3b69a03b668a4a51351d908521e8fa987e89eb1caab29a62394cbca2cf782b33",
+    "diff": {
+      "sha256": "6ce5ea13906f621798cb927b6dfb71a90143f2a9f40af27b4f95d4bf5e632330",
+      "bytes": 114653,
+      "algorithm": "sha256(git diff HEAD --binary)"
+    },
+    "untracked": {
+      "count": 11,
+      "sha256": "0932826b7f1c229421fc4221c3f62e549566acb63cd2ed557ec2dcb2603a2b17",
+      "files": [
+        {
+          "path": "NEXT-REFACTOR-PLAN.md",
+          "type": "file",
+          "sha256": "de8efaebd156fababe2ee7dc2eecc5ab78eeff216af37e3f6f8818e00ca15f32",
+          "size": 61406
+        },
+        {
+          "path": "docs/ACCEPTANCE.md",
+          "type": "file",
+          "sha256": "45c9e662fcea9efd2eea29ea0f51bac6e68a205108b3dc15f1574a492beee9f2",
+          "size": 7208
+        },
+        {
+          "path": "scripts/acceptance-freeze.mjs",
+          "type": "file",
+          "sha256": "c8e1b36e8ee80ecb86c6d1123b7d3623d3101359a5365e84614c5b36b87adad5",
+          "size": 17346
+        },
+        {
+          "path": "scripts/verify-round.mjs",
+          "type": "file",
+          "sha256": "409b8203815a818dce0fc917426870923a91955f1187a680caa19207335ca337",
+          "size": 19948
+        },
+        {
+          "path": "src/preset-compaction-overlay.js",
+          "type": "file",
+          "sha256": "0d60671f90da8fbbcc1001cf9e8b9c5ae34013356a76975e461a175b079b1c15",
+          "size": 12675
+        },
+        {
+          "path": "src/session-workspace.js",
+          "type": "file",
+          "sha256": "32de01a7c86c989015ac04c0af4ca002bd483b5d5a7dc207428b7ceac45327d1",
+          "size": 2563
+        },
+        {
+          "path": "src/worker-sandbox.js",
+          "type": "file",
+          "sha256": "466a4bfa7a77466d3e1291ff4a9f4619cf4ba979c44039a94938a7d81eb0511e",
+          "size": 22174
+        },
+        {
+          "path": "test/acceptance.test.js",
+          "type": "file",
+          "sha256": "58b2649db9b466bd159839d473c1e0e795246c2b61108e2440fb4766e56a0542",
+          "size": 15844
+        },
+        {
+          "path": "test/preset-compaction-overlay.test.js",
+          "type": "file",
+          "sha256": "210cef4ee19d9d4b6a7d9c08e6e8cf41451965e40aad56840edf662dc53a9d5e",
+          "size": 21703
+        },
+        {
+          "path": "test/probe-verify.integration.test.js",
+          "type": "file",
+          "sha256": "0267da47a6d44ab57abd79df14738ce4e4675f44f1e5f3f48286b4cdc7e4d097",
+          "size": 8518
+        },
+        {
+          "path": "test/worker-sandbox.test.js",
+          "type": "file",
+          "sha256": "cffff2c6b9149cb801ececabc6aedea89ffb743084311d0f9ca839eebb9a31b5",
+          "size": 24488
+        }
+      ]
+    }
+  },
+  "protected": {
+    "excludes": [
+      "coverage/",
+      "dist/",
+      "node_modules/",
+      "reports/",
+      "test-output/",
+      ".git/",
+      ".DS_Store"
+    ],
+    "algorithm": "sha256 of sorted lines `<path>\\0<type>\\0<sha256>\\0<link>\\n`",
+    "fileCount": 91,
+    "treeSha256": "f12633c58b60e04793f4bf7410f0aa1b1f86b1835a3c0b9f6b31ab425097eb54",
+    "files": [
+      {
+        "path": ".gitignore",
+        "type": "file",
+        "sha256": "fb26e9969c89fab314303a6f95f38507c68512380e6f7ceb9617ae0717a04c52",
+        "size": 69
+      },
+      {
+        "path": "CHANGELOG.md",
+        "type": "file",
+        "sha256": "7d8134a75e8c4850c7c6cb0185f932b1ea58717331d4c294a96668fbfb4afe81",
+        "size": 17342
+      },
+      {
+        "path": "LICENSE",
+        "type": "file",
+        "sha256": "8187698114a3c96a43fe9389e95b96ada466a612757ac5deaf909d451d5cb139",
+        "size": 1068
+      },
+      {
+        "path": "NEXT-REFACTOR-PLAN.md",
+        "type": "file",
+        "sha256": "de8efaebd156fababe2ee7dc2eecc5ab78eeff216af37e3f6f8818e00ca15f32",
+        "size": 61406
+      },
+      {
+        "path": "PLAN.md",
+        "type": "file",
+        "sha256": "4bc61fcc1efe8188da9792d8bb49103a9999c5bfd180b2aa3eaa5aa57617d2d7",
+        "size": 10360
+      },
+      {
+        "path": "README.md",
+        "type": "file",
+        "sha256": "07779a6fe58efd2ce0ae31585d5918c4cca925df5c47edc2679c2bcbce657f84",
+        "size": 23285
+      },
+      {
+        "path": "REFACTOR-PLAN.md",
+        "type": "file",
+        "sha256": "f576073a31bba615d166c86023ee55cbd00e70927453bfd32977a6a9ecf67af2",
+        "size": 21037
+      },
+      {
+        "path": "client.js",
+        "type": "file",
+        "sha256": "89e23b7f2865b60133ebac54dbc77ed66c84eeda83754c3cfc76c518a21e5a4d",
+        "size": 65502
+      },
+      {
+        "path": "cordis.patch.yml",
+        "type": "file",
+        "sha256": "3e0707101e3352969547b54e3f2898266bdbbae9b16d30c7ac7cfe0d911d8db4",
+        "size": 1133
+      },
+      {
+        "path": "docs/ACCEPTANCE.md",
+        "type": "file",
+        "sha256": "45c9e662fcea9efd2eea29ea0f51bac6e68a205108b3dc15f1574a492beee9f2",
+        "size": 7208
+      },
+      {
+        "path": "docs/COMPAT.md",
+        "type": "file",
+        "sha256": "8474413c8f735d3bfb6aace68a49751734fd5474f0b7cf5fd09fc9ca1470d398",
+        "size": 17173
+      },
+      {
+        "path": "docs/DETAIL.md",
+        "type": "file",
+        "sha256": "12dcfd09ff765edd3e8f65315e0a36e547635869ffb4f80eb8518d15ad672362",
+        "size": 80
+      },
+      {
+        "path": "docs/DETAIL.zh.md",
+        "type": "file",
+        "sha256": "6ffd26c5a819c84c5165294dee04c96586f70be4c5a2f05507b2d3eb25e03f86",
+        "size": 78
+      },
+      {
+        "path": "docs/TESTING.md",
+        "type": "file",
+        "sha256": "be413c4f493bcfd423432c053d6d6e0e4363d4d2b4352589fbd9c68f3c8479bb",
+        "size": 25620
+      },
+      {
+        "path": "docs/TOKEN-METRICS.md",
+        "type": "file",
+        "sha256": "9c562b3064f7554e143a475b9ae1896bbe8bd63b4dc70adf6e58af050533e7a5",
+        "size": 5608
+      },
+      {
+        "path": "docs/preview.svg",
+        "type": "file",
+        "sha256": "c929fa4ba54b8e43b33001d8bf0c2587abce1d57f75c981a67ef5218f2c58add",
+        "size": 2244
+      },
+      {
+        "path": "icon.svg",
+        "type": "file",
+        "sha256": "d713007ef29c0847e5cc4a5d9a1e4fb41167c1a22368e0f6b4a1dd8cdd298071",
+        "size": 487
+      },
+      {
+        "path": "index.js",
+        "type": "file",
+        "sha256": "4fd254ede04d7b3fbb109a8bbe004980a9dd40bbd088b42cf00e7176391cb2e5",
+        "size": 27491
+      },
+      {
+        "path": "locale/en.json",
+        "type": "file",
+        "sha256": "0ae362d52c0bccad62e0bdab53b9543c3840e112d4e41a053eb2be2f393fe622",
+        "size": 797
+      },
+      {
+        "path": "locale/zh.json",
+        "type": "file",
+        "sha256": "646856f21c388b2d8157e25c819bf3daa5d5f507078e27c179ce9d2837a21232",
+        "size": 756
+      },
+      {
+        "path": "package-lock.json",
+        "type": "file",
+        "sha256": "544f8b1702ecc7378ff776bfa8f8e1b950f900523edbdeb637c8e7228318afae",
+        "size": 15821
+      },
+      {
+        "path": "package.json",
+        "type": "file",
+        "sha256": "e1e886d37cbb03f44a35b5c6bf35ce96bcf9d7665bc076891c590f29d588b186",
+        "size": 1598
+      },
+      {
+        "path": "scripts/ab-metrics.mjs",
+        "type": "file",
+        "sha256": "ed43a6abf383967a072662553d32bfcadea615d06fa729e94e3a6cd1179958e9",
+        "size": 37184
+      },
+      {
+        "path": "scripts/acceptance-freeze.mjs",
+        "type": "file",
+        "sha256": "c8e1b36e8ee80ecb86c6d1123b7d3623d3101359a5365e84614c5b36b87adad5",
+        "size": 17346
+      },
+      {
+        "path": "scripts/build-client.mjs",
+        "type": "file",
+        "sha256": "851da4c079ba2abca769aa12adfe1c5d291f5088c587af43adc1eb8b068baf3b",
+        "size": 9389
+      },
+      {
+        "path": "scripts/check-client-size.mjs",
+        "type": "file",
+        "sha256": "7fc5391d102b52bc0f9042582ff93bd89e6b9cc06782e8c24ba763f83256f7da",
+        "size": 2732
+      },
+      {
+        "path": "scripts/check-docs.mjs",
+        "type": "file",
+        "sha256": "69e303309d6ce9bd002895cad2bc1a65b4c81e69e562370e3ceace039975a69f",
+        "size": 12179
+      },
+      {
+        "path": "scripts/check-syntax.mjs",
+        "type": "file",
+        "sha256": "632b376f69ff02bde9c2c9774a59b060c5c223ca25f0b0a2be8b9d9efcce4887",
+        "size": 5000
+      },
+      {
+        "path": "scripts/check-version.mjs",
+        "type": "file",
+        "sha256": "7606368a80d0afcc376904a8940f6d90da6edfbc7734fcc852727d8aadc3d6f7",
+        "size": 4507
+      },
+      {
+        "path": "scripts/e2e-session-assert.mjs",
+        "type": "file",
+        "sha256": "89247d8371e142709074ad76052719710c1a85d565c7fa84f50f8e4f35655cce",
+        "size": 25615
+      },
+      {
+        "path": "scripts/lib/client-budget.mjs",
+        "type": "file",
+        "sha256": "9fffe021f3bb27afd208c8b25cfb7a8634a4baa4cabfc399d2e04fafdc740b38",
+        "size": 3233
+      },
+      {
+        "path": "scripts/lib/package-contract.mjs",
+        "type": "file",
+        "sha256": "b63ec6807361b1a2d5f8f69a60236f68c05f59433d6731bde63f62783da5cd51",
+        "size": 6035
+      },
+      {
+        "path": "scripts/run-ab-e2e-v02-setup.mjs",
+        "type": "file",
+        "sha256": "9b928d82e1b6186e4cf0541623d97c4eae28f19e5b8f2dc259bdab02cbd32f20",
+        "size": 16289
+      },
+      {
+        "path": "scripts/run-ab-e2e-v02.mjs",
+        "type": "file",
+        "sha256": "2cc040b7a684abdf03e69e431176309ff438461e161e706fa8a6d9c6ebbb92b9",
+        "size": 118592
+      },
+      {
+        "path": "scripts/run-ab-e2e-v03-setup.mjs",
+        "type": "file",
+        "sha256": "cdb9ccde9b2dbb7d5f2389c47e57fcecd2ad38fed9902a6eb31860e9f61dac0c",
+        "size": 16289
+      },
+      {
+        "path": "scripts/run-ab-e2e-v03.mjs",
+        "type": "file",
+        "sha256": "d1b809fec6fa7ab87df66c7676ff03ffd59c229fd38eb5e58addaca6b0e1f7ae",
+        "size": 120363
+      },
+      {
+        "path": "scripts/run-ab-e2e.mjs",
+        "type": "file",
+        "sha256": "47db9bad582b8571a6b279bda2274d5dee2e07069d4ab2480c0bbc8b6ef12298",
+        "size": 43010
+      },
+      {
+        "path": "scripts/run-delegation-ab.mjs",
+        "type": "file",
+        "sha256": "c5a348b79db789710f95f6cef00afede94cb802830a0abeea03ac8eee778ca1e",
+        "size": 99358
+      },
+      {
+        "path": "scripts/verify-round.mjs",
+        "type": "file",
+        "sha256": "409b8203815a818dce0fc917426870923a91955f1187a680caa19207335ca337",
+        "size": 19948
+      },
+      {
+        "path": "skills/delegation/SKILL.md",
+        "type": "file",
+        "sha256": "c2f092e1ce502be1c3c558d426ebe366c95b3eeacb00a9057fc976bc9d9dd820",
+        "size": 10100
+      },
+      {
+        "path": "src/client/api.js",
+        "type": "file",
+        "sha256": "0ce42a5fdfcb949ac3ad79aa60d9d3d4bb1176e7f59197649ca7a07104bfaa39",
+        "size": 3921
+      },
+      {
+        "path": "src/client/client.js",
+        "type": "file",
+        "sha256": "03de14efd43f3dbd3824b999160293ba0b51bdf945853bcb0cd66dbe7707b7f5",
+        "size": 1507
+      },
+      {
+        "path": "src/client/constants.js",
+        "type": "file",
+        "sha256": "9409297d152ccca0f695d8455caeb443b3e4e296c23a2bc9b352e7015bef35ae",
+        "size": 807
+      },
+      {
+        "path": "src/client/index.js",
+        "type": "file",
+        "sha256": "aa90eab117fd8309c0ae5efd1fec3d5e5a97b6a0be364dc7032de8c94d4597e2",
+        "size": 461
+      },
+      {
+        "path": "src/client/model.js",
+        "type": "file",
+        "sha256": "5459004a13fe9d7e12cb979f9f1807ee1f0631b9dbc7bc99aea398e1525dbed8",
+        "size": 33823
+      },
+      {
+        "path": "src/client/route-editor.js",
+        "type": "file",
+        "sha256": "ba26415ab27802055b15c74604b496c94a29ed7e426fd0927dee66f99d9e918d",
+        "size": 8449
+      },
+      {
+        "path": "src/client/session-usage.js",
+        "type": "file",
+        "sha256": "d3658a6b4543f1b6f0a1178b1f3fadfd5adcfc9820b943043c5d71a52042685b",
+        "size": 6168
+      },
+      {
+        "path": "src/client/setup-page.js",
+        "type": "file",
+        "sha256": "2cdb192674560a30dc03df7214221522f3f0389ecc3ef24afe94d0088c532a24",
+        "size": 52407
+      },
+      {
+        "path": "src/client/styles.css",
+        "type": "file",
+        "sha256": "49f8588c46cb274b485cabb60e214e157cbc038f672823b658422d07afe1f7ce",
+        "size": 6033
+      },
+      {
+        "path": "src/client/styles.js",
+        "type": "file",
+        "sha256": "fdfb3339162056d88139c3001833171833fe0b0678f9c94d76653f51b1cc0a34",
+        "size": 1141
+      },
+      {
+        "path": "src/client/ui.js",
+        "type": "file",
+        "sha256": "e48ced5259244550a2d7562029de95537f524f4ace9a39e5ac266efa586a1711",
+        "size": 2249
+      },
+      {
+        "path": "src/host-capabilities.js",
+        "type": "file",
+        "sha256": "7d9c469029cebfe9ba4367457afd27649c189c74a408a95dd52e397b95937af7",
+        "size": 10567
+      },
+      {
+        "path": "src/preset-compaction-overlay.js",
+        "type": "file",
+        "sha256": "0d60671f90da8fbbcc1001cf9e8b9c5ae34013356a76975e461a175b079b1c15",
+        "size": 12675
+      },
+      {
+        "path": "src/prompts.js",
+        "type": "file",
+        "sha256": "8300bfd5c1b86a467aff702a5d7e5e5a08794aa4f14325db1e4a2b7889c6ecba",
+        "size": 6988
+      },
+      {
+        "path": "src/reviewers.js",
+        "type": "file",
+        "sha256": "3c3a67d197aca7ce4b2b8d3ce8cc0e77d99521bc97af90f3554a52831e237a0c",
+        "size": 37299
+      },
+      {
+        "path": "src/route-activation.js",
+        "type": "file",
+        "sha256": "98e2db4271202685f05ea4c271f5697fc7ed68dffa6e3cf89f68c622dd99bf37",
+        "size": 16762
+      },
+      {
+        "path": "src/route-facts.js",
+        "type": "file",
+        "sha256": "f6172569068451f736130362a427f165169af942e07f0c75c81099a5cfebf381",
+        "size": 13591
+      },
+      {
+        "path": "src/session-model-policy.js",
+        "type": "file",
+        "sha256": "9cd14eb0a1ac0428fdc923adf23929b415451608631f8707084e2ab72fd5bbf9",
+        "size": 13352
+      },
+      {
+        "path": "src/session-workspace.js",
+        "type": "file",
+        "sha256": "32de01a7c86c989015ac04c0af4ca002bd483b5d5a7dc207428b7ceac45327d1",
+        "size": 2563
+      },
+      {
+        "path": "src/setup-http.js",
+        "type": "file",
+        "sha256": "2182a08f9e67fd21c0c0ef72b5af01fc0a2b579cb8f23e8b7ab783f791f49d1a",
+        "size": 13731
+      },
+      {
+        "path": "src/setup-service.js",
+        "type": "file",
+        "sha256": "0c5b286f18de04be2a6404ce9cbf4dbc9cb3ef825287661e8ae158a05723ddf6",
+        "size": 78602
+      },
+      {
+        "path": "src/tools/delegation.js",
+        "type": "file",
+        "sha256": "8b16c69ea23d4172a7835798b57fae972e4a97c9c8686b65feda839e85267fb3",
+        "size": 59601
+      },
+      {
+        "path": "src/tools/probe-verify.js",
+        "type": "file",
+        "sha256": "efe7b04a3fbdb751672cfe4bb917c4ef8f972309ba6dfd2fd8af1e2dbb06ad88",
+        "size": 34408
+      },
+      {
+        "path": "src/usage.js",
+        "type": "file",
+        "sha256": "e83e1e1b3801e18ceabf709a42a2c38de6aefbf57477958cb1b8d675038b43b9",
+        "size": 21715
+      },
+      {
+        "path": "src/watchdog.js",
+        "type": "file",
+        "sha256": "dac62b3133e758e89bb098ae157c6936a1a0f670c045118daffbed0a5f4a0080",
+        "size": 14761
+      },
+      {
+        "path": "src/worker-sandbox.js",
+        "type": "file",
+        "sha256": "466a4bfa7a77466d3e1291ff4a9f4619cf4ba979c44039a94938a7d81eb0511e",
+        "size": 22174
+      },
+      {
+        "path": "src/worktrees.js",
+        "type": "file",
+        "sha256": "cb142db74dcede8b208bb13a30ea3200ed0836d673ac8f112320b82f9c980161",
+        "size": 34198
+      },
+      {
+        "path": "test/ab-metrics.test.js",
+        "type": "file",
+        "sha256": "b38c57559272f46777d682cc8ff936cf66e2acf0fe17636cb035bf367033b977",
+        "size": 16202
+      },
+      {
+        "path": "test/acceptance.test.js",
+        "type": "file",
+        "sha256": "58b2649db9b466bd159839d473c1e0e795246c2b61108e2440fb4766e56a0542",
+        "size": 15844
+      },
+      {
+        "path": "test/client-contract.test.js",
+        "type": "file",
+        "sha256": "e4fa67116f481e659283c2d9640250866c35b65efd3c06d315ce365fe76e36ef",
+        "size": 35440
+      },
+      {
+        "path": "test/client-usage.test.js",
+        "type": "file",
+        "sha256": "9fd302ba350e7d70f1c0494a101680e51871a8755638d21dbc2037a15c4facbb",
+        "size": 10348
+      },
+      {
+        "path": "test/delegation.test.js",
+        "type": "file",
+        "sha256": "7a2aa69d2ae5c71bad1922ec8becacbc43a5a0c51b50b2bd69b0a9a0bb06a628",
+        "size": 47517
+      },
+      {
+        "path": "test/e2e-session-assert.test.js",
+        "type": "file",
+        "sha256": "a6352b72a582b83d1de24dc65daed2e53f57be34fd3ad71504f5a404ad7900f3",
+        "size": 12563
+      },
+      {
+        "path": "test/host-capabilities.test.js",
+        "type": "file",
+        "sha256": "16135d826aee5bb0ab31e7a4ea1b9d5b7f08faf0e7df7d78da8ffd3b2e082bc5",
+        "size": 13264
+      },
+      {
+        "path": "test/host-core.test.js",
+        "type": "file",
+        "sha256": "6b0cf018b74698677bb82227f968cc2ad8a54cd46ec9e5b3079d82cfc1d1ee8d",
+        "size": 80707
+      },
+      {
+        "path": "test/package.test.js",
+        "type": "file",
+        "sha256": "cffa28016a432e7b77423e989ebb5b24d8d90627e51f4626d770ee85e7f066af",
+        "size": 18472
+      },
+      {
+        "path": "test/preset-compaction-overlay.test.js",
+        "type": "file",
+        "sha256": "210cef4ee19d9d4b6a7d9c08e6e8cf41451965e40aad56840edf662dc53a9d5e",
+        "size": 21703
+      },
+      {
+        "path": "test/probe-verify.integration.test.js",
+        "type": "file",
+        "sha256": "0267da47a6d44ab57abd79df14738ce4e4675f44f1e5f3f48286b4cdc7e4d097",
+        "size": 8518
+      },
+      {
+        "path": "test/probe-verify.test.js",
+        "type": "file",
+        "sha256": "bdf3e3be4429f8f9d4d78aa9d1e465e0701120f8321fb45aa7f6c4debb55b47b",
+        "size": 18907
+      },
+      {
+        "path": "test/prompts.test.js",
+        "type": "file",
+        "sha256": "9576f489a7354acf1f7f5063e952bd3a35029d3f36a06de84e71e14e07da4642",
+        "size": 12699
+      },
+      {
+        "path": "test/reviewers.test.js",
+        "type": "file",
+        "sha256": "aa735ac8083a5edac14418388fa6cb217baa1a29282f73cafdee7a7360f47725",
+        "size": 31035
+      },
+      {
+        "path": "test/route-activation.test.js",
+        "type": "file",
+        "sha256": "a894e162c3a9284622ede9eb23714c2d5b6f60f5035a4427e8f47e1f931b7148",
+        "size": 18085
+      },
+      {
+        "path": "test/route-facts.test.js",
+        "type": "file",
+        "sha256": "a4c86774251d23d73a6f1c57a591c94903b21096d44daf2f340431340043b027",
+        "size": 15163
+      },
+      {
+        "path": "test/session-model-policy.test.js",
+        "type": "file",
+        "sha256": "0dd49a1a6c277b37684a38522f3fe589685a505f9f57fcd27e723562426bd399",
+        "size": 16126
+      },
+      {
+        "path": "test/setup-http.test.js",
+        "type": "file",
+        "sha256": "e7c1e2f0b13edb1ec484c4fc2abecccd0eb33fdc469a0aebcc5de43c631f0b41",
+        "size": 16940
+      },
+      {
+        "path": "test/setup-service.test.js",
+        "type": "file",
+        "sha256": "45879d736bd8a207def8423c081fcce160277b05adad3919f26bb2700c9c6548",
+        "size": 34831
+      },
+      {
+        "path": "test/usage.test.js",
+        "type": "file",
+        "sha256": "1d7813e91d02725998bfee9de7f7d6f1c7b18bbed0de8f96a2837c4074c49852",
+        "size": 22990
+      },
+      {
+        "path": "test/watchdog.test.js",
+        "type": "file",
+        "sha256": "df09d889789865cd56bd576a58e47150d2ab43451be027e04e5de781007e9577",
+        "size": 10336
+      },
+      {
+        "path": "test/worker-sandbox.test.js",
+        "type": "file",
+        "sha256": "cffff2c6b9149cb801ececabc6aedea89ffb743084311d0f9ca839eebb9a31b5",
+        "size": 24488
+      },
+      {
+        "path": "test/worktrees.real.test.js",
+        "type": "file",
+        "sha256": "54e8cb353ef1d22bed00777d1a40ca9fea4de73d46b0f4fb86e2f1969e43c1f4",
+        "size": 9030
+      },
+      {
+        "path": "test/worktrees.test.js",
+        "type": "file",
+        "sha256": "e8bf5ef8222dcefb1c2c4b84070859d9e677cee6dde58d26b491541ee3411fb4",
+        "size": 22513
+      }
+    ]
+  },
+  "commands": [
+    {
+      "index": 1,
+      "command": "npm test",
+      "expect": "exit 0",
+      "timeoutMs": 1800000
+    },
+    {
+      "index": 2,
+      "command": "npm run check",
+      "expect": "exit 0",
+      "timeoutMs": 1800000
+    }
+  ],
+  "environment": {
+    "node": "v25.5.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "os": {
+      "type": "Darwin",
+      "release": "25.5.0"
+    },
+    "dshDesktop": "unknown",
+    "dshProfile": "desktop"
+  },
+  "expected": {
+    "passSignal": "每条命令 exitCode=0，且验收前后受保护树、baseline commit/diff/untracked 与 manifest 一致",
+    "failureHandling": "命令非零记 command_failed；受保护文件变化、未跟踪文件变化或 baseline 变化记 round_invalid；不重试、不自动修复、不跳过失败"
+  }
+}

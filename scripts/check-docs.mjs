@@ -12,7 +12,7 @@
 //      只有 probe/verify 与 delegation 两个模块能带审计标记注册工具。
 //
 // 退出码：0 通过；1 有缺失/不一致。
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -83,12 +83,96 @@ const MODEL_TOOL_REGISTRATION_FILES = ['src/tools/probe-verify.js', 'src/tools/d
 /** 注册审计标记（test/package.test.js 也按这个约定静态断言）。 */
 const ALLOW_MODEL_TOOL = /dma:allow-model-tool/
 
+/** 0.5.0 稳定文档与 P1-A 文档结构契约（test/docs-0-5.test.js 独立维护另一份断言）。 */
+const AGENTS_DOC = 'AGENTS.md'
+const AGENTS_MAX_LINES = 120
+const PLAN_ENTRY = 'docs/plans/0.5.0/plan.md'
+const PROGRESS_DOC = 'progress.md'
+const HANDOFF_DOC = 'handoff.md'
+const CONTEXT_SKILL = 'skills/context-discipline/SKILL.md'
+const DELEGATION_SKILL = 'skills/delegation/SKILL.md'
+const TESTING_DOC = 'docs/TESTING.md'
+const PROGRESS_STATES = ['not_started', 'in_progress', 'verified', 'blocked', 'not_run']
+const PROGRESS_EVIDENCE = /(?:node --test|npm (?:test|run)|exit(?:\s*code)?\s*[:=]?\s*0|reports\/|test\/|manifest|SHA-?256|\.json\b|\.log\b)/i
+
+/** AGENTS.md 必须覆盖的稳定内容（每组至少命中一个模式）。 */
+const AGENTS_REQUIRED = [
+  { label: '项目目标', patterns: [/项目目标/] },
+  { label: '不变量', patterns: [/不变量/] },
+  { label: '安装命令', patterns: [/npm ci/] },
+  { label: '构建命令', patterns: [/npm run build:client/] },
+  { label: '测试命令', patterns: [/npm test/] },
+  { label: '文档/版本门禁', patterns: [/npm run check:docs/, /npm run check:version/] },
+  { label: '写域', patterns: [/写域/] },
+  { label: '公共验收入口', patterns: [/公共验收入口/] },
+  { label: '文档索引', patterns: [/文档索引/] },
+  { label: '计划唯一入口', patterns: [/计划唯一入口/] },
+  { label: '已知限制', patterns: [/已知限制/] },
+  { label: 'not_run 口径', patterns: [/not_run/] },
+  { label: '根决策边界', patterns: [/需要根决策/] },
+]
+
+/** AGENTS.md 禁止出现的动态状态。 */
+const AGENTS_FORBIDDEN = [
+  { label: '日期', patterns: [/\b20\d{2}-\d{2}-\d{2}\b/] },
+  { label: '当前分支', patterns: [/当前分支|所在分支|git branch/] },
+  { label: '任务进度状态', patterns: [/当前进度|实时进度/, /\b(?:in_progress|verified|blocked|not_started)\b/] },
+  { label: '临时 TODO', patterns: [/\b(?:TODO|FIXME|TBD)\b/] },
+  { label: 'token 统计', patterns: [/\b\d[\d,.]*\s*tokens?\b/i, /token\s*(?:消耗|成本|统计)/i] },
+  { label: '会话 ID', patterns: [/\bsession[_ -]?id\b/i, /会话\s*ID/i] },
+]
+
+/** §5.2 handoff.md 必填字段。 */
+const HANDOFF_FIELD_LABELS = [
+  '目标：',
+  '当前阶段与状态：',
+  '已验收：',
+  '当前 diff / commit：',
+  '未决问题：',
+  '已排除方向：',
+  '下一步：',
+  '工件路径：',
+  '风险与权限边界：',
+]
+
+/** 上下文纪律 skill 必须覆盖的关键协议。 */
+const CONTEXT_SKILL_REQUIRED = [
+  { label: '不运行时压缩', patterns: [/不实现.*运行时.*压缩/, /不做运行时压缩/] },
+  { label: '原始证据', patterns: [/原始证据/] },
+  { label: 'JIT 按需读取', patterns: [/JIT/, /按需读取/] },
+  { label: '文档 owner', patterns: [/owner/i] },
+  { label: '写域', patterns: [/写域/] },
+  { label: '新鲜度/过期', patterns: [/新鲜度|过期/] },
+  { label: 'handoff 触发条件', patterns: [/触发条件/] },
+  { label: 'handoff 完整模板', patterns: [/当前阶段与状态：[\s\S]*风险与权限边界：/] },
+  { label: '新会话读取顺序', patterns: [/读取顺序/] },
+  { label: '不自动创建根 Session', patterns: [/不自动创建根 Session/, /不擅自创建根 Session/] },
+  { label: '摘要不替代原文', patterns: [/摘要不替代原文/] },
+]
+
 function matchesAny(text, patterns) {
   return patterns.some((pattern) => pattern.test(text))
 }
 
 function findMissingThemes(text, requirements) {
   return requirements.filter((item) => !matchesAny(text, item.patterns)).map((item) => item.label)
+}
+
+function findForbidden(text, rules) {
+  return rules.filter((item) => item.patterns.some((pattern) => pattern.test(text))).map((item) => item.label)
+}
+
+/** 读取 Markdown 管道表行，跳过表头分隔行；返回每行单元格（已 trim）。 */
+function parseMarkdownTableRows(text) {
+  const rows = []
+  for (const line of text.split(/\r?\n/)) {
+    const trimmed = line.trim()
+    if (!trimmed.startsWith('|') || !trimmed.endsWith('|')) continue
+    const cells = trimmed.slice(1, -1).split('|').map((cell) => cell.trim())
+    if (cells.every((cell) => /^:?-{3,}:?$/.test(cell))) continue
+    rows.push(cells)
+  }
+  return rows
 }
 
 async function readIfExists(abs) {
@@ -238,6 +322,124 @@ async function main() {
     problems.push(`白名单模块注册了四工具以外的模型工具：${extraDeclared.join('、')}`)
   }
 
+  // ── 6. 0.5.0 稳定文档、懒加载技能与计划入口（P1-A）────────────────────
+  const agents = await readIfExists(join(ROOT, AGENTS_DOC))
+  if (agents === null) {
+    problems.push(`缺少 ${AGENTS_DOC}（稳定命令、写域、文档索引与 not_run 口径的长期入口）`)
+  } else {
+    const lineCount = agents.replace(/\r?\n$/, '').split(/\r?\n/).length
+    if (lineCount > AGENTS_MAX_LINES) {
+      problems.push(`${AGENTS_DOC} 共 ${lineCount} 行，超过稳定文档上限 ${AGENTS_MAX_LINES} 行`)
+    }
+    const missing = findMissingThemes(agents, AGENTS_REQUIRED)
+    if (missing.length > 0) problems.push(`${AGENTS_DOC} 缺少稳定内容：${missing.join('、')}`)
+    const forbidden = findForbidden(agents, AGENTS_FORBIDDEN)
+    if (forbidden.length > 0) problems.push(`${AGENTS_DOC} 出现动态状态：${forbidden.join('、')}`)
+    const uniqueMarkers = (agents.match(/计划唯一入口/g) ?? []).length
+    if (uniqueMarkers !== 1 || !agents.includes(PLAN_ENTRY)) {
+      problems.push(`${AGENTS_DOC} 必须恰有一处「计划唯一入口」并指向 ${PLAN_ENTRY}`)
+    }
+    if (!/不会自动整篇注入|插件.*不.*整篇注入/.test(agents)) {
+      problems.push(`${AGENTS_DOC} 必须说明文档不会被自动整篇注入每轮对话`)
+    }
+  }
+
+  const plan = await readIfExists(join(ROOT, PLAN_ENTRY))
+  if (plan === null) {
+    problems.push(`缺少计划唯一入口 ${PLAN_ENTRY}`)
+  } else {
+    const planThemes = [
+      { label: '目标', patterns: [/目标/] },
+      { label: '非目标', patterns: [/非目标/] },
+      { label: '基线', patterns: [/基线/] },
+      { label: '波次/依赖', patterns: [/波次/] },
+      { label: '文档 owner/更新时机', patterns: [/文档 owner/] },
+      { label: '验收', patterns: [/验收/] },
+    ]
+    const missing = findMissingThemes(plan, planThemes)
+    if (missing.length > 0) problems.push(`${PLAN_ENTRY} 缺少字段：${missing.join('、')}`)
+  }
+
+  const rootEntries = await readdir(ROOT).catch(() => [])
+  if (rootEntries.includes('plan.md')) {
+    problems.push('仓库根存在 plan.md；0.5.0 唯一计划入口必须是 docs/plans/0.5.0/plan.md，历史 PLAN.md 不得与 plan.md 混用')
+  }
+
+  const progress = await readIfExists(join(ROOT, PROGRESS_DOC))
+  if (progress === null) {
+    problems.push(`缺少 ${PROGRESS_DOC}（可验收状态、证据与下一步的根独占入口）`)
+  } else {
+    if (!progress.includes('已排除方向') || !progress.includes('下一步')) {
+      problems.push(`${PROGRESS_DOC} 缺少「已排除方向」或「下一步」段`)
+    }
+    const rows = parseMarkdownTableRows(progress).filter((cells) => cells.length >= 3 && cells[1] !== '状态')
+    if (rows.length === 0) problems.push(`${PROGRESS_DOC} 没有可解析的状态表行`)
+    for (const cells of rows) {
+      const [item, state, evidence = ''] = cells
+      if (!PROGRESS_STATES.includes(state)) {
+        problems.push(`${PROGRESS_DOC} 状态词非法：${item || '（空项）'} = ${JSON.stringify(state)}`)
+        continue
+      }
+      if (state === 'verified' && !PROGRESS_EVIDENCE.test(evidence)) {
+        problems.push(`${PROGRESS_DOC} verified 项缺证据指针：${item}`)
+      }
+    }
+  }
+
+  const handoff = await readIfExists(join(ROOT, HANDOFF_DOC))
+  if (handoff === null) {
+    problems.push(`缺少 ${HANDOFF_DOC}（阶段/预算/漂移交接）`)
+  } else {
+    const missing = HANDOFF_FIELD_LABELS.filter((label) => !handoff.includes(label))
+    if (missing.length > 0) problems.push(`${HANDOFF_DOC} 缺少必填字段：${missing.join('、')}`)
+  }
+
+  const contextSkill = await readIfExists(join(ROOT, CONTEXT_SKILL))
+  if (contextSkill === null) {
+    problems.push(`缺少 ${CONTEXT_SKILL}（上下文/文档/handoff 的懒加载技能）`)
+  } else {
+    const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(contextSkill)
+    if (frontmatter === null) {
+      problems.push(`${CONTEXT_SKILL} 缺少 YAML frontmatter`)
+    } else {
+      if (!/^name:\s*context-discipline\s*$/m.test(frontmatter[1])) {
+        problems.push(`${CONTEXT_SKILL} frontmatter name 必须是 context-discipline`)
+      }
+      const description = /^description:\s*(.+)$/m.exec(frontmatter[1])
+      if (description === null || description[1].trim().length < 60) {
+        problems.push(`${CONTEXT_SKILL} frontmatter description 缺失或过短（应说明懒加载触发场景）`)
+      }
+    }
+    const missing = findMissingThemes(contextSkill, CONTEXT_SKILL_REQUIRED)
+    if (missing.length > 0) problems.push(`${CONTEXT_SKILL} 缺少关键协议：${missing.join('、')}`)
+  }
+
+  const delegationSkill = await readIfExists(join(ROOT, DELEGATION_SKILL))
+  if (delegationSkill === null) {
+    problems.push(`缺少 ${DELEGATION_SKILL}`)
+  } else {
+    for (const required of [HANDOFF_DOC, CONTEXT_SKILL, AGENTS_DOC, PLAN_ENTRY, 'root-owned']) {
+      if (!delegationSkill.includes(required)) {
+        problems.push(`${DELEGATION_SKILL} 未同步 P1-A 文档/交接索引：缺 ${required}`)
+      }
+    }
+  }
+
+  const testing = await readIfExists(join(ROOT, TESTING_DOC))
+  if (testing !== null) {
+    for (const required of ['0.5.0', 'node --test test/docs-0-5.test.js', 'node --check scripts/check-docs.mjs', 'npm run check:docs', 'not_run']) {
+      if (!testing.includes(required)) problems.push(`${TESTING_DOC} 未记录 0.5.0 文档验收：缺 ${required}`)
+    }
+  }
+
+  const docReadPattern = /(?:readFile|readFileSync)\s*\([^)]*(?:AGENTS\.md|progress\.md|handoff\.md|docs\/plans\/0\.5\.0\/plan\.md)/
+  for (const rel of ['index.js', 'src/prompts.js']) {
+    const text = await readIfExists(join(ROOT, rel))
+    if (text !== null && docReadPattern.test(text)) {
+      problems.push(`${rel} 直接读取整篇稳定文档；文档只能按需读取，不能自动注入`)
+    }
+  }
+
   if (problems.length > 0) {
     console.error('[check:docs] 未通过：')
     for (const problem of problems) console.error(`- ${problem}`)
@@ -245,7 +447,7 @@ async function main() {
     return
   }
   console.log(
-    `[check:docs] 通过：README 主题齐全，${REQUIRED_DOCS.length} 份 docs 与包契约一致，模型工具静态白名单 ${MODEL_TOOL_WHITELIST.join('/')} 一致`,
+    `[check:docs] 通过：README 主题齐全，${REQUIRED_DOCS.length} 份 docs 与包契约一致，模型工具静态白名单 ${MODEL_TOOL_WHITELIST.join('/')} 一致，0.5.0 稳定文档/技能/计划入口/状态与 handoff 契约一致`,
   )
 }
 

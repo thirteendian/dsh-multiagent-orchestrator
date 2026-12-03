@@ -15,6 +15,10 @@
  * `verify` relies on the subprocess service's own selected-output spill files.
  */
 
+import path from 'node:path'
+
+import { requireSessionWorkspace } from '../session-workspace.js'
+
 export const PROBE_VERIFY_TOOL_NAMES = Object.freeze(['code_probe', 'verify'])
 
 const MIN_BUDGET_BYTES = 8 * 1024
@@ -26,6 +30,7 @@ const MAX_SCAN_FILES = 2000
 const MAX_SCAN_DEPTH = 10
 const COLLECT_BYTES = 128 * 1024
 const SPILL_BYTES = 8 * 1024 * 1024
+const MAX_DIRECTORY_ENTRIES = 200
 const DEFAULT_TIMEOUT_MS = 120 * 1000
 const MIN_TIMEOUT_MS = 100
 const MAX_TIMEOUT_MS = 10 * 60 * 1000
@@ -226,19 +231,31 @@ function resolveTimeout(value, deps) {
   return clampInteger(requested, DEFAULT_TIMEOUT_MS, MIN_TIMEOUT_MS, MAX_TIMEOUT_MS)
 }
 
-async function resolveCwd(fs, requested, deps, signal) {
+function workspaceOf(exec, scope, deps) {
+  // `deps.cwd` is a test seam / explicit internal override only. Production
+  // resolves the Session workspace from the executing agent; it never falls
+  // back to the Host process cwd.
+  if (typeof deps.cwd === 'string' && deps.cwd.length > 0) return deps.cwd
+  return requireSessionWorkspace(exec?.agent, scope ?? exec?.agent?.ctx, 'code_probe/verify')
+}
+
+function absoluteTargetPath(workspace, target) {
+  return path.isAbsolute(target) ? target : path.resolve(workspace, target)
+}
+
+async function resolveTarget(fs, workspace, target, signal) {
   if (typeof fs.resolve !== 'function') throw new Error('scope.fs.resolve is required')
-  const path = requested ?? deps.cwd ?? '.'
-  const target = await fs.resolve(path, {
-    ...(deps.cwd !== undefined ? { cwd: deps.cwd } : {}),
-    ...(signal !== undefined ? { signal } : {}),
-  })
+  return fs.resolve(absoluteTargetPath(workspace, target), signal === undefined ? {} : { signal })
+}
+
+async function resolveCwd(fs, workspace, requested, signal) {
+  const target = await resolveTarget(fs, workspace, requested ?? '.', signal)
   const processPath = typeof fs.processPath === 'function' ? fs.processPath(target) : undefined
   const cwd = typeof processPath === 'string' && processPath.length > 0
     ? processPath
     : target?.displayPath
-  if (typeof cwd !== 'string' || cwd.length === 0) {
-    throw new Error(`could not resolve a process path for cwd "${path}"`)
+  if (typeof cwd !== 'string' || cwd.length === 0 || !path.isAbsolute(cwd)) {
+    throw new Error(`could not resolve an absolute process path for cwd "${requested ?? workspace}"`)
   }
   return cwd
 }
@@ -341,6 +358,7 @@ function probeResult(fields) {
     omittedItems: Number.isInteger(fields.omittedItems) ? fields.omittedItems : 0,
     scannedFiles: Number.isInteger(fields.scannedFiles) ? fields.scannedFiles : 0,
     matchedItems: Number.isInteger(fields.matchedItems) ? fields.matchedItems : 0,
+    ...(fields.code !== undefined ? { code: fields.code } : {}),
     ...(fields.spillPath !== undefined ? { spillPath: fields.spillPath } : {}),
     ...(fields.note !== undefined ? { note: fields.note } : {}),
   }
@@ -357,11 +375,12 @@ async function executeCodeProbe(args, exec, scope, deps) {
   if (signal?.aborted) throw signal.reason ?? new Error('code_probe aborted')
 
   const fs = serviceOf(scope, deps, 'fs')
+  const workspace = workspaceOf(exec, scope, deps)
   if (kind === 'git-diff') {
-    return executeGitDiff({ target, budgetBytes, scope, deps, signal })
+    return executeGitDiff({ target, budgetBytes, scope, deps, signal, workspace })
   }
 
-  const resolved = await fs.resolve(target, signal === undefined ? {} : { signal })
+  const resolved = await resolveTarget(fs, workspace, target, signal)
   const info = await fs.stat(resolved, signal)
   if (info === undefined) {
     return probeResult({
@@ -374,13 +393,26 @@ async function executeCodeProbe(args, exec, scope, deps) {
   }
 
   if (kind === 'read' || kind === 'outline') {
+    if (info.type === 'directory') {
+      if (kind === 'outline') {
+        return probeResult({
+          kind,
+          target,
+          found: true,
+          text: `${target} is a directory; outline reads a regular file `
+            + '(use kind "read" for a one-level listing, or "grep"/"glob" to search files)',
+          note: 'outline requires a regular file',
+        })
+      }
+      return readDirectoryListing(fs, target, resolved, signal)
+    }
     if (info.type !== 'file') {
       return probeResult({
         kind,
         target,
         found: true,
-        text: `${target} is a ${info.type}; use kind "grep" or "glob" for directories`,
-        note: 'read and outline require a regular file',
+        text: `${target} is a ${info.type}; only regular files can be read`,
+        note: 'read requires a regular file or a directory',
       })
     }
     const raw = await fs.readText(resolved, signal)
@@ -470,6 +502,40 @@ async function executeCodeProbe(args, exec, scope, deps) {
   })
 }
 
+async function readDirectoryListing(fs, target, resolved, signal) {
+  if (typeof fs.listDir !== 'function') {
+    return probeResult({
+      kind: 'read',
+      target,
+      found: false,
+      code: 'FS_LISTDIR_UNAVAILABLE',
+      text: `cannot list ${target}: scope.fs.listDir is unavailable`,
+      note: 'the fs service cannot enumerate directories',
+    })
+  }
+  const entries = await fs.listDir(resolved, signal)
+  const sorted = [...entries].sort((left, right) => String(left.name).localeCompare(String(right.name)))
+  const kept = sorted.slice(0, MAX_DIRECTORY_ENTRIES)
+  const truncated = sorted.length > kept.length
+  const text = kept
+    .map((entry) => `${entry.type === 'directory' ? 'dir ' : entry.type === 'file' ? 'file' : (entry.type ?? 'entry')} ${entry.name}`)
+    .join('\n')
+  return probeResult({
+    kind: 'read',
+    target,
+    found: true,
+    text: text || '(empty directory)',
+    truncated,
+    omittedItems: sorted.length - kept.length,
+    scannedFiles: sorted.length,
+    matchedItems: kept.length,
+    note: combineNotes(
+      truncated ? `directory listing stopped at ${MAX_DIRECTORY_ENTRIES} entries` : undefined,
+      sorted.length === 0 ? 'directory is empty' : undefined,
+    ),
+  })
+}
+
 async function spillProbe(deps, scope, { target, fullText }) {
   if (byteLength(fullText) === 0) return undefined
   try {
@@ -481,9 +547,9 @@ async function spillProbe(deps, scope, { target, fullText }) {
   }
 }
 
-async function executeGitDiff({ target, budgetBytes, scope, deps, signal }) {
+async function executeGitDiff({ target, budgetBytes, scope, deps, signal, workspace }) {
   const fs = serviceOf(scope, deps, 'fs')
-  const cwd = await resolveCwd(fs, undefined, deps, signal)
+  const cwd = await resolveCwd(fs, workspace, undefined, signal)
   const argv = ['git', 'diff', '--no-color', '--no-ext-diff']
   if (target !== '.' && target !== './') argv.push('--', target)
   const run = await runCommand({
@@ -670,9 +736,10 @@ async function executeVerify(args, exec, scope, deps) {
   const timeoutMs = resolveTimeout(args.timeoutMs, deps)
   const signal = exec?.signal
   const fs = serviceOf(scope, deps, 'fs')
+  const workspace = workspaceOf(exec, scope, deps)
   // Resolve cwd even for an already-aborted call; runCommand then reports the
   // abort without starting a process, so the result keeps timedOut/aborted.
-  const cwd = await resolveCwd(fs, args.cwd, deps, signal?.aborted ? undefined : signal)
+  const cwd = await resolveCwd(fs, workspace, args.cwd, signal?.aborted ? undefined : signal)
   const platform = deps.platform ?? process.platform
   const argv = platform === 'win32'
     ? ['cmd.exe', '/d', '/s', '/c', command]
@@ -720,10 +787,12 @@ function renderProbe(value) {
   const lines = [`code_probe ${value.kind}: ${value.target}`]
   if (!value.found) {
     lines.push(value.text || 'target not found')
+    if (value.code) lines.push(`[code: ${value.code}]`)
     if (value.note) lines.push(`[note: ${value.note}]`)
     return lines.join('\n')
   }
   lines.push(value.text || '(no output)')
+  if (value.code) lines.push(`[code: ${value.code}]`)
   if (value.truncated) {
     lines.push(`[truncated: ${value.omittedItems} item(s), ${value.omittedBytes} byte(s) omitted]`)
   }
@@ -812,6 +881,7 @@ const PROBE_OUTPUT_SCHEMA = {
     omittedItems: { type: 'integer' },
     scannedFiles: { type: 'integer' },
     matchedItems: { type: 'integer' },
+    code: { type: 'string' },
     spillPath: { type: 'string' },
     note: { type: 'string' },
   },
@@ -904,7 +974,8 @@ function verifyDefinition(scope, deps) {
  *
  * @param {object} scope - root `agent.ctx`; must expose `tools.register`.
  * @param {object} [deps] - optional test seams: `fs`, `subprocess`, `logger`,
- *   `now`, `setTimeout`, `clearTimeout`, `spill`, `cwd`, `platform`, `env`,
+ *   `now`, `setTimeout`, `clearTimeout`, `spill`, `cwd` (test-only workspace
+ *   override; production uses `exec.agent`), `platform`, `env`,
  *   `graceMs`, `defaultTimeoutMs`, `gitTimeoutMs`, `maxFiles`, `maxDepth`.
  * @returns {() => void} synchronous, idempotent disposer.
  */

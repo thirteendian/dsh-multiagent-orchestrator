@@ -2,7 +2,11 @@
 
 为 DeepSeek Harness 提供**便携的主/子 Agent 路由设置、Session 级 route lock、worker 默认 effort，以及稳定的编排提示词**。
 
-**版本 0.3.0 · experimental · 目标 DSH `0.2.2-rc.5`**
+**版本 0.5.0 · experimental · local candidate · 目标 DSH `0.2.2-rc.5`**
+
+> **0.5.0（local candidate，实现与根本地检查完成）**：运行时版本改为从 `package.json` 读取（`src/version.js` → `index.js`），`check:version` 同时校验 package / 运行时 / CHANGELOG / COMPAT 并拒绝 `index.js` 硬编码版本；提示词稳定层保持 root ≤1500 / worker ≤1000 字符（实际 1500 / 715），只放索引、按需读取、证据与角色权限规则，不注入 plan/progress/AGENTS/handoff 全文。P0-A 的 Session cwd / 目录 read 修复按 `docs/plans/0.5.0/plan.md` 记录为 verified；P0-A/P0-B/P1-A/P1-B/P2 已实现，根执行 `npm test` 532/532、0 fail、0 skipped、0 todo，`npm run check` exit 0（client raw 65,502 B / gzip 20,604 B，预算 65,536 B），`git diff --check` exit 0。**独立 review 已完成、发现已闭环；最终新轮冻结与 fresh verifier、真实 Desktop 与真实模型会话仍为 `not_run`**，0.5.0 只能称 local candidate，不能称已验收。P2 的 `skills/drift-recovery/SKILL.md` 补充跑偏停止、检查点、Harness 原生分叉与恢复验收边界，`skills/context-discipline/SKILL.md` 同步 handoff 触发/模板/读取顺序与 drift 索引；`handoffAtTokens` 是公开 Config（阈值，默认 `500000`，用户可改），usage 不可得写 `unknown` 的口径已写入 `docs/COMPAT.md`。真实 Host 诊断、原生分叉与 `mountPreset` 仍为 `not_run`。
+
+> **0.4.0（三组修复定稿，本地验收通过）**：worker sandbox 为不可配置的硬边界（无 Config 开关、无 false 旁路；`modelTools=false` 也不能关闭；apply 无条件安装，失败必 throw）——所有本地 `origin=subagent` 在模型与工具调用前加 guard，并获得持久 `workspace-write`；root 不变；缺 policy/root、模式被加宽或 escalation 一律 fail-closed；worker 外部 CLI 由 `subagents.startActivation` 服务边界按 parent origin/provider capability 封堵，覆盖任意 toolName；root/local 不受影响；in-process 后代按 parent origin 继承；`subagent_claude_code` / `subagent_codex` 的 guard 仅作纵深；OS bash/pwsh 走 `workspace-write`。`wait_children` 完整回传所有 task 的 `structured` / `outputFallback` / `error` / `description`，无插件字符或条数截断；`delegate_many` 不设插件 task 上限，容量由 Host 显式报错。根 patch + 后挂载 preset overlay + 主路径用 `ctx.reflect.store` 扫描 active `impl.value` 并 patch `pruneSession`（不是 loader；`internal/config` 覆盖未来 preset；strict/index 失败即拒绝；真实 detached store 测试；`dispose` 恢复原方法）；保留其它 compaction。完整 mountPreset 与 GUI 未做。初始专业/证据面细拆不设固定数；下一波综合 worker 只建议，root 终审。本地 `npm run check` **exit 0（472/472 tests、0 fail）**；`npm pack --dry-run --json` **`42 files`、tarball `190011 B`**。**真实 GUI / 模型会话冒烟仍 `not_run`，不写已生效。** 卸载只移除 guard，不宣称持久 `workspace-write` 记录仍被强制。
 
 > 0.2.0 新增 worker 默认 `reasoningEffort`，并用 `@deepseek-ai/schemastery`（`~3.19.0`）声明公开的 volatile Config；提示词按真实 Session 的 174 次根工具调用重写。独立质量验收 `npm run check` **exit 0**：**301/301 tests**、31 项语法检查、Client **65,502 B raw / 20,604 B gzip**。真实 Desktop 的 `set_plugin` disable/enable 均 **applied**，link 的 `package.json` 版本为 `0.2.0`。**真实 worker effort 与 live settings 已验证**（V02：HTTP high→low→high apply 均 200、apply 后 alive、最终 readback high），**V03 是最新 prompt 的真实回归**：6/6 accepted，A2→B 总体每接受交付根四桶中位数 122,770→199,007（**B/A2 1.621**），只有 multi-module 为 0.803，整体更差，**不证明节省**。**0.2.0 的新 GUI 与桌面新 Session 路由仍为 `not_run`**；V03 setup 脚本 `not_run`（复用 V02 证据）。旧 0.1.0 headless 路由与 A/A2/B pilot 只作历史证据。新增模型工具为 **0**；不修改 `maxDepth` 或 `maxActiveSubagents`。
 
@@ -29,7 +33,7 @@
 - **失败即停**：策略缺失、版本不识别、backend 不支持或 preflight 失败时显式报错，不静默回退父 Kimi。
 - **单页设置与诊断**：路由、preview、写入结果、能力缺失、根/worker token、Scenario/Wave 测量标签在同一页；Scenario/Wave 默认折叠在实验诊断中。
 
-**不做**：不新建持久任务台账/DAG、通知队列、费用估算、自动重试或自定义 Session 事件；不降低根模型档位或 reasoning effort；不修改 `maxDepth`/`maxActiveSubagents`；不开发 worker token 计量或价格对比。0.2.0 的历史状态是「新增模型工具为 0」；0.3.0 的四个 root-only 工具只在 root Agent 注册，本地验收通过，真实 Desktop Host 升级/模型会话冒烟仍为 `not_run`。
+**不做**：不新建持久任务台账/DAG、通知队列、费用估算、自动重试或自定义 Session 事件；不降低根模型档位或 reasoning effort；不修改 `maxDepth`/`maxActiveSubagents`；不开发 worker token 计量或价格对比。0.2.0 的历史状态是「新增模型工具为 0」；0.3.0 的四个 root-only 工具只在 root Agent 注册，本地验收通过，真实 Desktop Host 升级/模型会话冒烟仍为 `not_run`。0.4.0 的 worker sandbox 是不可配置的硬边界（无 Config 开关、无 false 旁路），只约束本地 `origin=subagent` 的模型/工具调用与 `workspace-write`，root 不变；apply 无条件安装，`modelTools=false` 也不能关闭，失败必 throw；缺 policy/root、模式加宽或 escalation 均 fail-closed。卸载只移除 guard，不宣称持久 `workspace-write` 记录仍被强制；真实 GUI / 模型会话冒烟仍为 `not_run`。
 
 ## 环境要求
 
@@ -191,8 +195,16 @@ Scenario/Wave **只是测量标签**，用于给 token/诊断快照分组；它�
 
 ## 文档
 
+> **统一文档导航：[`docs/README.md`](docs/README.md)** — 按「当前契约 / 当前计划 / 研究 / 历史计划 / 运行时根文档 / 懒加载技能 / 证据区」分组索引。该页只做导航，不改变权威来源、物理位置或验收范围。
+
+以下列表保留各文档的权威来源与原有路径；完整分组与说明见统一导航页。
+
+- [`NEXT-REFACTOR-PLAN.md`](NEXT-REFACTOR-PLAN.md) — 0.5.0 需求权威、阶段门禁与完成定义
+- [`docs/plans/0.5.0/plan.md`](docs/plans/0.5.0/plan.md) — 0.5.0 当前波次、基线与证据索引
 - [`docs/COMPAT.md`](docs/COMPAT.md) — 目标版本、能力探测、降级与升级检查
 - [`docs/TESTING.md`](docs/TESTING.md) — 测试命令、隔离环境、人工验收、回滚与证据
+- [`skills/context-discipline/SKILL.md`](skills/context-discipline/SKILL.md) — 懒加载：上下文、文档、handoff 与漂移纪律
+- [`skills/drift-recovery/SKILL.md`](skills/drift-recovery/SKILL.md) — 懒加载：跑偏停止、检查点、原生分叉与恢复验收
 - [`docs/TOKEN-METRICS.md`](docs/TOKEN-METRICS.md) — 四类 token、质量指标与 A/A2/B
 - [`reports/E2E.md`](reports/E2E.md) — 0.1.0 隔离 headless 路由证据、环境与限制
 - [`reports/AB-E2E.md`](reports/AB-E2E.md) — A/A2/B 五场景实验、指标与限制

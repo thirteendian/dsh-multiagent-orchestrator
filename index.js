@@ -6,12 +6,17 @@ import {
 } from './src/session-model-policy.js'
 import { installRouteActivation } from './src/route-activation.js'
 import { selectPromptForIdentity } from './src/prompts.js'
+import { PLUGIN_VERSION } from './src/version.js'
 import { createSetupHttp } from './src/setup-http.js'
 import { buildUsageSnapshot } from './src/usage.js'
 import { detectHostCapabilities } from './src/host-capabilities.js'
+import { buildP2Diagnostics } from './src/diagnostics-0-5.js'
+import { installPresetCompactionOverlay } from './src/preset-compaction-overlay.js'
 import { installWatchdog } from './src/watchdog.js'
+import { installWorkerSandbox } from './src/worker-sandbox.js'
 import { DELEGATION_TOOL_NAMES, registerDelegationTools } from './src/tools/delegation.js'
 import { PROBE_VERIFY_TOOL_NAMES, registerProbeVerifyTools } from './src/tools/probe-verify.js'
+import { resolveSessionWorkspace } from './src/session-workspace.js'
 
 export const name = 'multiagent-orchestrator'
 
@@ -22,6 +27,10 @@ export const name = 'multiagent-orchestrator'
 export const Config = Schema.object({
   prompts: Schema.boolean().default(true),
   defaultWorkerReasoningEffort: Schema.string().default(''),
+  // User-editable handoff threshold (tokens). This is a trigger threshold, not
+  // a usage metric: the plugin only detects and reports, never writes handoff
+  // and never creates or switches a root Session.
+  handoffAtTokens: Schema.number().default(500000),
   modelTools: Schema.boolean().default(true),
   watchdog: Schema.boolean().default(true),
   watchdogIntervalMs: Schema.number().default(30000),
@@ -36,6 +45,9 @@ export const inject = [
   'subagents',
   'llm',
   'agents',
+  // The worker sandbox pins subagents to workspace-write and reads their
+  // standing mode; without this service every worker guard fails closed.
+  'sandboxPolicy',
 ]
 
 /** The four model-visible tools registered on root agents only. */
@@ -232,18 +244,7 @@ function boundedDuration(config, key, fallback) {
  * @returns {string} Absolute repository root, or '' when the Session has none.
  */
 export function resolveAgentRepoRoot(agent, agentCtx = agent?.ctx) {
-  const session = agent?.session
-  try {
-    const workingDirectory = lookupService(agentCtx, 'workingDirectory')
-    if (workingDirectory !== undefined && typeof workingDirectory.get === 'function') {
-      const directory = workingDirectory.get(session)
-      if (typeof directory === 'string' && directory !== '') return directory
-    }
-  } catch {
-    // Fall through to the durable Session header below.
-  }
-  const headerCwd = session?.header?.cwd
-  return typeof headerCwd === 'string' ? headerCwd : ''
+  return resolveSessionWorkspace(agent, agentCtx)
 }
 
 /**
@@ -276,6 +277,8 @@ export function installHostExtensions(ctx, config = {}) {
     warnings: 0,
   }
   let disposed = false
+  let compactionOverlay = null
+  let compactionOverlayError = null
 
   const warn = (message, error) => {
     counters.warnings += 1
@@ -284,6 +287,25 @@ export function installHostExtensions(ctx, config = {}) {
     } catch {
       // Logging must never break agent creation.
     }
+  }
+
+  // The tool-result pruner lives inside each agent preset's config.plugins, so
+  // the root bundle patch cannot reach it by id. Some Host bundles eagerly
+  // mount the standard preset before this plugin applies, so the overlay both
+  // listens for future preset configs and neutralizes already-mounted services
+  // through the Cordis service store.
+  try {
+    compactionOverlay = installPresetCompactionOverlay(ctx)
+    if (!compactionOverlay.installed) {
+      throw new Error(compactionOverlay.error ?? 'preset compaction overlay did not install')
+    }
+  } catch (error) {
+    compactionOverlayError = error
+    warn('multiagent-orchestrator preset compaction overlay installation failed', error)
+    // A visible pruner that cannot be neutralized is a correctness failure:
+    // refuse startup instead of returning full results while silently losing
+    // their middle later. The no-visible-pruner path stays safe.
+    throw error
   }
 
   const recordFailure = (agentId, stage, error) => {
@@ -348,6 +370,7 @@ export function installHostExtensions(ctx, config = {}) {
     }
     counters.attempted += 1
     const disposers = []
+    let delegation
     try {
       // Register probe/verify before delegation: each module only rolls back
       // its own registrations, so the Host closes earlier ones on failure.
@@ -360,7 +383,7 @@ export function installHostExtensions(ctx, config = {}) {
       // The agent context is the delegation scope: the worktree manager reads
       // `scope.subprocess` from it (src/worktrees.js:565-568), exactly like the
       // rc.5 plugins that resolve `agent.ctx.get("subprocess")`.
-      const delegation = registerDelegationTools(agentCtx, {
+      delegation = registerDelegationTools(agentCtx, {
         tools,
         subagents: ctx.subagents,
         provider: SUBAGENT_TOOL_PROVIDER,
@@ -389,8 +412,10 @@ export function installHostExtensions(ctx, config = {}) {
       return
     }
 
-    toolStates.set(agentId, { agentId, disposers, disposed: false })
-    agents.push({ agentId, tools: [...MODEL_TOOL_NAMES] })
+    toolStates.set(agentId, { agentId, disposers, delegation, disposed: false })
+    // Keep the agent reference for read-only cwd diagnostics; the modelTools
+    // projection below still exposes only ids and tool names.
+    agents.push({ agentId, tools: [...MODEL_TOOL_NAMES], agent })
     if (agents.length > 50) agents.shift()
     counters.added += MODEL_TOOL_NAMES.length
     for (const tool of MODEL_TOOL_NAMES) perTool[tool] += 1
@@ -408,6 +433,21 @@ export function installHostExtensions(ctx, config = {}) {
       // The tools are registered and plugin teardown still removes them.
       warn('multiagent-orchestrator model tool scope cleanup failed', error)
     }
+  }
+
+  // Hard boundary: workers are always pinned to workspace-write and guarded.
+  // There is no config switch and `modelTools: false` does not skip it; a Host
+  // that cannot provide the sandbox fails setup instead of exposing delegates.
+  // This runs before any model tool is registered, so delegate_many is never
+  // exposed without a guard behind it.
+  const workerSandbox = installWorkerSandbox(ctx)
+  if (workerSandbox === null || workerSandbox.diagnostics().installed !== true) {
+    try {
+      workerSandbox?.dispose?.()
+    } catch (error) {
+      warn('multiagent-orchestrator worker sandbox cleanup failed', error)
+    }
+    throw new Error('multiagent-orchestrator worker sandbox is not installed; refusing to expose model tools without it')
   }
 
   let offCreated = null
@@ -448,6 +488,40 @@ export function installHostExtensions(ctx, config = {}) {
 
   return {
     diagnostics() {
+      let p2
+      try {
+        p2 = buildP2Diagnostics({
+          capabilities: detectHostCapabilities(ctx),
+          agents: agents
+            .filter(entry => toolStates.has(entry.agentId))
+            .map(entry => ({ agentId: entry.agentId, agent: entry.agent })),
+          delegation: [...toolStates.values()]
+            .filter(state => state.disposed !== true && typeof state.delegation?.diagnostics === 'function')
+            .map(state => state.delegation.diagnostics()),
+          sandbox: workerSandbox?.diagnostics?.() ?? null,
+          pruner: {
+            installed: compactionOverlay?.installed === true,
+            ...(compactionOverlay?.diagnostics?.() ?? {}),
+          },
+          handoffAtTokens: readConfigValue(config, 'handoffAtTokens'),
+          modelTools: {
+            enabled: modelToolsEnabled,
+            added: counters.added,
+            attempted: counters.attempted,
+            failed: counters.failed,
+            duplicates: counters.duplicates,
+            skippedWorkers: counters.skippedWorkers,
+            agents,
+          },
+        })
+      } catch (error) {
+        // Diagnostics must never take down setup or the tool surface: report
+        // the failure and keep the rest of the payload readable.
+        p2 = {
+          status: 'unknown',
+          error: error instanceof Error ? error.message : String(error),
+        }
+      }
       return {
         modelToolsAdded: counters.added,
         modelTools: {
@@ -465,6 +539,33 @@ export function installHostExtensions(ctx, config = {}) {
           installed: false,
           error: watchdogError === null ? null : String(watchdogError),
         },
+        workerSandbox: workerSandbox?.diagnostics?.() ?? {
+          enabled: false,
+          installed: false,
+          error: 'worker sandbox installation failed',
+        },
+        compactionOverlay: {
+          installed: compactionOverlay?.installed === true,
+          error: compactionOverlay?.error
+            ?? compactionOverlay?.diagnostics?.().lastError
+            ?? (compactionOverlayError === null ? null : String(compactionOverlayError)),
+          ...(compactionOverlay?.diagnostics?.() ?? {
+            overlays: 0,
+            disabledRows: 0,
+            presets: [],
+            neutralized: 0,
+            storeActive: 0,
+            storePatched: 0,
+            storePending: 0,
+            storeAvailable: false,
+            overlayReady: false,
+            failures: compactionOverlayError === null ? 0 : 1,
+            lastError: compactionOverlayError === null ? null : String(compactionOverlayError),
+            healthy: false,
+            disposed,
+          }),
+        },
+        p2,
       }
     },
     dispose() {
@@ -488,6 +589,16 @@ export function installHostExtensions(ctx, config = {}) {
         watchdog?.dispose?.()
       } catch (error) {
         warn('multiagent-orchestrator watchdog dispose failed', error)
+      }
+      try {
+        workerSandbox?.dispose?.()
+      } catch (error) {
+        warn('multiagent-orchestrator worker sandbox dispose failed', error)
+      }
+      try {
+        compactionOverlay?.dispose?.()
+      } catch (error) {
+        warn('multiagent-orchestrator preset compaction overlay dispose failed', error)
       }
     },
   }
@@ -573,7 +684,7 @@ export function createSetupIntegration(ctx, runtime, config = {}, extensions = n
     llm: ctx.llm,
     agents: ctx.agents,
     logger: ctx.logger,
-    version: '0.3.0',
+    version: PLUGIN_VERSION,
     autoRegister: false,
     usageHandler,
     diagnosticsHandler(_request, readback) {

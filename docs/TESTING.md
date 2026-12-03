@@ -2,7 +2,62 @@
 
 本文给出可执行命令、隔离环境、人工验收与证据格式。**未运行或未通过的项必须保留 `not_run` / `fail`，不得在 README 或发布说明中改写成“已验证”。** `pending` 只表示“另一任务尚未交付”，同样不算通过。
 
-## 0.3.0 当前验收状态（2026-12-01）
+## 0.5.0 文档与技能验收（P1-A）
+
+本仓库新增稳定文档与懒加载技能后，必须同时通过以下结构检查：
+
+```bash
+node --check scripts/check-docs.mjs
+node --test test/docs-0-5.test.js
+npm run check:docs
+```
+
+- `AGENTS.md`：只允许稳定事实、命令、写域、文档索引与 `not_run` 口径；不得出现任务进度、日期、分支、临时 TODO、token 统计或会话 ID。
+- `docs/plans/0.5.0/plan.md`：0.5.0 唯一计划入口；`progress.md`、`handoff.md` 由根独占写，状态词固定为 `not_started | in_progress | verified | blocked | not_run`，只有带证据指针的项才能写 `verified`。
+- `skills/context-discipline/SKILL.md`：按需加载，覆盖不运行时压缩、原始证据/JIT、文档新鲜度、handoff 模板与新会话读取顺序；摘要不能替代原文。
+
+以上只是本地文档结构验收；真实 Desktop 重载、真实模型会话、完整 `mountPreset` 与原生分叉恢复仍为 `not_run`，不能用本地通过替代真实 Host 证据。
+
+## 0.5.0 P2 漂移恢复与诊断（本地结构验收）
+
+P2 的恢复技能与文档口径由独立契约测试和文档门禁覆盖；本地通过只证明结构与条款存在，不证明真实 Host 诊断或原生分叉可用：
+
+```bash
+node --test test/drift-recovery.test.js test/docs-0-5.test.js
+npm run check:docs
+git diff --check
+```
+
+- `skills/drift-recovery/SKILL.md`：懒加载恢复技能，覆盖目标偏移/越域/无新证据重复/验收持续失败/假完成/上下文污染、停止编辑并保留 dirty diff、progress 记录、最后可信检查点、旧会话只读、Harness 原生分叉、无能力 `BLOCKED`、工作区备份、破坏性回滚显式授权、恢复后重跑与独立 verifier；不依赖 `dsh-chat-rewind`，不重写历史。
+- `skills/context-discipline/SKILL.md`：同步 drift skill 索引，并与 handoff 触发条件、完整模板、新会话读取顺序保持一致；不自动注入摘要、不自动创建根 Session。
+- 真实 Host 的诊断输出（Host 能力、cwd 来源、sandbox、pruner overlay、handoff 信号）、原生分叉与完整 `mountPreset`：**not_run**。没有真实诊断输出或分叉记录时，不写成已生效。
+
+## 0.4.0 当前验收状态（2026-12-02）
+
+0.4.0 在 0.3.0 基础上定稿三组修复：worker sandbox guard、完整回传与精确工具结果 pruner。本地全量 `npm run check` 通过（472/472 pass、0 fail、0 skipped、0 todo）；真实 GUI、模型会话冒烟与 Desktop Host 升级/安装启用仍 `not_run`，不写已生效。
+
+| 项目 | 状态 | 证据 |
+|---|---|---|
+| 0.4.0 单元/契约测试 | **pass（472/472）** | `npm run check` 内 `node --test`：472/472 pass / 0 fail / 0 skipped / 0 todo（2026-12-02） |
+| 文档与版本门禁 | **pass** | `npm run check:docs` → `exit 0`；`npm run check:version` → `exit 0`（2026-12-02 实际执行） |
+| 打包 | **pass** | `npm pack --dry-run --json` `42 files`，tarball `190011 B` / unpacked `687846 B`；不含 reports/plans/tests/logs |
+| `wait_children` 完整回传 | **pass（本地）** | 所有 task 的 `structured` JSON、`outputFallback`、`error`、`description` 完整，无插件字符或条数截断 |
+| `delegate_many` 容量 | **pass（本地）** | 无插件 tasks 上限；Host 容量以显式错误返回 |
+| 工具结果 pruner | **pass（本地）** | root patch + 后挂载 preset overlay + 主路径用 `ctx.reflect.store` 扫描 active `impl.value` 并 patch `pruneSession`（不是 loader；`internal/config` 覆盖未来 preset；strict/index 失败即拒绝；真实 detached store 测试；`dispose` 恢复原方法）；保留其它 compaction |
+| worker sandbox 硬边界 | **pass（本地）** | 始终启用（不可配置、无 false 旁路；`modelTools=false` 也不能关闭；apply 无条件安装，失败必 throw）；本地 `origin=subagent` 模型/工具前 guard + 持久 `workspace-write`；root 不变；缺 policy/root、加宽模式、escalation fail-closed |
+| worker 外部 CLI 封堵与 shell | **pass（本地）** | `subagents.startActivation` 服务边界按 parent origin/provider capability 封堵任意 toolName，in-process 后代继承；root/local 不受影响；两个知名工具 guard 仅纵深；OS bash/pwsh `workspace-write` |
+| 初始专业/证据面细拆 | **pass（提示词契约）** | 不设固定数；下一波综合 worker 只建议，root 终审 |
+| 0.4.0 GUI / 真实模型会话冒烟 | `not_run` | 未升级/安装启用 profile，未做真实模型调用；完整 mountPreset 场景亦未做 |
+| 卸载语义 | **pass（本地）** | 卸载只移除 guard；不宣称持久 `workspace-write` 记录仍被强制 |
+
+本轮实际执行（2026-12-02）：
+
+- `npm run check` → `exit 0`；`node --test` 472/472 pass、0 fail、0 skipped、0 todo。
+- `env HOME=/tmp/dma-fin-home npm_config_cache=/tmp/dma-fin-cache npm_config_logs_dir=/tmp/dma-fin-logs npm pack --dry-run --json --ignore-scripts` → `exit 0`：`42 files`，tarball `190011 B` / unpacked `687846 B`；不含 `reports/`、`PLAN*`/`REFACTOR*`、`test/` 或测试日志。直接 `npm pack --dry-run --json` 在该沙箱因 `~/.npm/_logs` 不可写而失败，改用隔离 HOME/cache 后通过；该限制不影响包内容。
+- `npm run check:docs` → `exit 0`；`npm run check:version` → `exit 0`。
+- 未安装或启用 profile，未做真实 GUI/模型会话冒烟。
+
+## 0.3.0 历史验收状态（2026-12-01，保留）
 
 0.3.0 是 refactor 版本；**本地全量 `npm run check` 已通过**（2026-12-01，412/412 tests、0 fail、0 skipped），包含真实临时 Git fixture 的 `test/worktrees.real.test.js`。本轮未安装/启用 profile，未做 token/价格实验，也不宣称真实 Desktop Host 升级/模型会话冒烟或 GUI 已验收。
 

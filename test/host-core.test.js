@@ -459,6 +459,8 @@ function createApplyFixture({
     },
   };
   const ctx = {
+    fiber: {},
+    reflect: { store: {} },
     sessionProjections: projection,
     subagents,
     llm,
@@ -516,12 +518,15 @@ function createHostAgent({
   id = 'agent-1',
   origin = 'root',
   rejectAt = null,
+  appendError = null,
   services = {},
 } = {}) {
   const calls = [];
   const disposed = [];
   const definitions = new Map();
   const agentEffects = [];
+  const guards = [];
+  const appendEvents = [];
   const available = {
     fs: { service: 'fs' },
     subprocess: { service: 'subprocess' },
@@ -538,6 +543,21 @@ function createHostAgent({
         disposed.push(definition.name);
       };
     },
+    guard(guard) {
+      guards.push(guard);
+      return () => {
+        const index = guards.indexOf(guard);
+        if (index >= 0) guards.splice(index, 1);
+      };
+    },
+  };
+  const session = {
+    id,
+    header: { origin, cwd: '/workspace/repo' },
+    append(type, payload) {
+      if (appendError !== null) throw appendError;
+      appendEvents.push({ type, payload });
+    },
   };
   const agentCtx = {
     tools,
@@ -552,11 +572,13 @@ function createHostAgent({
     },
   };
   return {
-    agent: { id, session: { id, header: { origin } }, ctx: agentCtx },
+    agent: { id, session, ctx: agentCtx },
     calls,
     disposed,
     definitions,
     agentEffects,
+    guards,
+    appendEvents,
   };
 }
 
@@ -571,9 +593,11 @@ function createExtensionsFixture({
   const effects = [];
   const intervals = [];
   const ctx = {
+    fiber: {},
     subagents,
     logger: logger.logger,
     agents: { list: () => agents },
+    reflect: { store: {} },
     get(name) {
       return services[name];
     },
@@ -610,12 +634,23 @@ function createExtensionsFixture({
   return { ctx, listeners, effects, intervals, logger };
 }
 
+function failEventBusAfter(fixture, allowed) {
+  const original = fixture.ctx.on;
+  let calls = 0;
+  fixture.ctx.on = (event, listener, options) => {
+    calls += 1;
+    if (calls > allowed) throw new Error('event bus unavailable');
+    return original(event, listener, options);
+  };
+}
+
 const EXPECTED_MODEL_TOOLS = ['code_probe', 'verify', 'delegate_many', 'wait_children'];
 
 test('Config keeps the 0.2.0 fields and freezes the 0.3.0 integration switches', () => {
   assert.deepEqual(Config({}).get(), {
     prompts: true,
     defaultWorkerReasoningEffort: '',
+    handoffAtTokens: 500000,
     modelTools: true,
     watchdog: true,
     watchdogIntervalMs: 30000,
@@ -664,6 +699,15 @@ test('a root agent receives exactly the four model tools on its own ctx', () => 
   assert.equal(diagnostics.watchdog.intervalMs, 30000);
   assert.equal(diagnostics.watchdog.stallMs, 300000);
   assert.equal(diagnostics.watchdog.notify, false);
+  // P2 wiring: the read-only diagnostics consume the Session header cwd,
+  // default handoff threshold, and exact pruner target without new tools.
+  assert.equal(diagnostics.p2.cwd.agents.length, 1);
+  assert.equal(diagnostics.p2.cwd.agents[0].workspaceSource, 'session.header.cwd');
+  assert.equal(diagnostics.p2.cwd.agents[0].workspace, '/workspace/repo');
+  assert.equal(diagnostics.p2.cwd.hostCwdFallback, false);
+  assert.equal(diagnostics.p2.handoff.thresholdTokens, 500000);
+  assert.equal(diagnostics.p2.handoff.thresholdSource, 'default');
+  assert.equal(diagnostics.p2.pruner.target.id, 'tool-result-pruner');
   assert.equal(fixture.intervals.length, 1);
   assert.equal(fixture.intervals[0].ms, 30000);
 
@@ -774,6 +818,164 @@ test('existing root agents are registered once and worker agents are skipped', (
   extensions.dispose();
 });
 
+test('every worker is pinned to workspace-write and receives a fail-closed guard', () => {
+  const fixture = createExtensionsFixture();
+  const worker = createHostAgent({ id: 'worker-1', origin: 'subagent' });
+  const extensions = installHostExtensions(fixture.ctx, {});
+
+  fixture.ctx.emit('agent/created', { agent: worker.agent });
+
+  assert.deepEqual(worker.appendEvents, [
+    { type: 'sandbox/mode', payload: { mode: 'workspace-write', source: 'delegation' } },
+  ]);
+  assert.equal(worker.guards.length, 1);
+  // No sandboxPolicy service in this fixture, so the guard denies instead of
+  // letting the worker run unconfined.
+  const denial = worker.guards[0]({ name: 'bash', arguments: { command: 'ls' } });
+  assert.match(denial.reason, /sandbox policy is unavailable/);
+
+  const sandbox = extensions.diagnostics().workerSandbox;
+  assert.equal(sandbox.enabled, true);
+  assert.equal(sandbox.installed, true);
+  assert.equal(sandbox.policy, 'missing');
+  assert.deepEqual(sandbox.agents.map(entry => [entry.id, entry.status, entry.guard]), [
+    ['worker-1', 'degraded', 'installed'],
+  ]);
+
+  extensions.dispose();
+  assert.equal(worker.guards.length, 0);
+});
+
+test('the worker guard allows ordinary calls, denies escalations and a widened mode', () => {
+  let mode = 'workspace-write';
+  const policy = {
+    overrideOf: () => mode,
+    resolve: () => ({ mode, workspaceRoot: '/workspace/repo' }),
+  };
+  const fixture = createExtensionsFixture({ services: { sandboxPolicy: policy } });
+  const worker = createHostAgent({ id: 'worker-2', origin: 'subagent' });
+  const extensions = installHostExtensions(fixture.ctx, {});
+
+  fixture.ctx.emit('agent/created', { agent: worker.agent });
+  const guard = worker.guards[0];
+
+  assert.equal(guard({ name: 'bash', arguments: { command: 'ls' } }), undefined);
+  assert.match(
+    guard({ name: 'bash', arguments: { command: 'ls', sandbox_permissions: 'danger-full-access' } }).reason,
+    /escalation/,
+  );
+
+  mode = 'danger-full-access';
+  assert.match(guard({ name: 'bash', arguments: { command: 'ls' } }).reason, /not workspace-write/);
+
+  extensions.dispose();
+  assert.equal(worker.guards.length, 0);
+});
+
+test('the worker guard denies external-CLI delegation but roots and in-process delegation stay open', () => {
+  const policy = {
+    overrideOf: () => 'workspace-write',
+    resolve: () => ({ mode: 'workspace-write', workspaceRoot: '/workspace/repo' }),
+  };
+  const fixture = createExtensionsFixture({ services: { sandboxPolicy: policy } });
+  const root = createHostAgent({ id: 'root-external' });
+  const worker = createHostAgent({ id: 'worker-external', origin: 'subagent' });
+  const extensions = installHostExtensions(fixture.ctx, {});
+
+  fixture.ctx.emit('agent/created', { agent: worker.agent });
+  fixture.ctx.emit('agent/created', { agent: root.agent });
+  const guard = worker.guards[0];
+
+  for (const name of ['subagent_claude_code', 'subagent_codex']) {
+    assert.match(guard({ name, arguments: {} }).reason, /external CLI delegation/);
+  }
+  assert.equal(guard({ name: 'subagent', arguments: { prompt: 'x' } }), undefined);
+  assert.equal(guard({ name: 'subagent_fork', arguments: { prompt: 'x' } }), undefined);
+  // The root receives no guard, so the worker-only tool restriction is absent.
+  assert.equal(root.guards.length, 0);
+  assert.equal(extensions.diagnostics().workerSandbox.skippedRoot, 1);
+
+  extensions.dispose();
+});
+
+test('the worker sandbox is installed independently of model tools and the watchdog', () => {
+  const fixture = createExtensionsFixture();
+  const root = createHostAgent({ id: 'root-off' });
+  const worker = createHostAgent({ id: 'worker-off', origin: 'subagent' });
+  const extensions = installHostExtensions(fixture.ctx, {
+    modelTools: false,
+    watchdog: false,
+  });
+
+  fixture.ctx.emit('agent/created', { agent: root.agent });
+  fixture.ctx.emit('agent/created', { agent: worker.agent });
+
+  assert.deepEqual(root.calls, []);
+  assert.equal(worker.guards.length, 1);
+  assert.equal(worker.appendEvents.length, 1);
+  assert.equal(extensions.diagnostics().workerSandbox.enabled, true);
+  assert.equal(extensions.diagnostics().modelTools.enabled, false);
+  extensions.dispose();
+  assert.equal(worker.guards.length, 0);
+});
+
+test('the removed restrictWorkerSandbox config cannot disable the worker guard', () => {
+  const fixture = createExtensionsFixture();
+  const worker = createHostAgent({ id: 'worker-config-false', origin: 'subagent' });
+  // No public switch exists any more: an unknown config value is ignored.
+  const extensions = installHostExtensions(fixture.ctx, { restrictWorkerSandbox: false });
+
+  fixture.ctx.emit('agent/created', { agent: worker.agent });
+
+  assert.deepEqual(worker.appendEvents.map(event => event.payload.mode), ['workspace-write']);
+  assert.equal(worker.guards.length, 1);
+  assert.equal(extensions.diagnostics().workerSandbox.enabled, true);
+  assert.equal(Object.hasOwn(Config({}).get(), 'restrictWorkerSandbox'), false);
+  extensions.dispose();
+  assert.equal(worker.guards.length, 0);
+});
+
+test('a worker sandbox that cannot observe agents fails setup instead of exposing model tools', () => {
+  const fixture = createExtensionsFixture();
+  const root = createHostAgent();
+  failEventBusAfter(fixture, 2);
+
+  assert.throws(
+    () => installHostExtensions(fixture.ctx, {}),
+    /worker sandbox is not installed/,
+  );
+  // The hard boundary is checked before any model tool exists, so a root that
+  // appears afterwards must not receive tools from a half-installed plugin.
+  assert.deepEqual(root.calls, []);
+});
+
+test('a worker sandbox that cannot observe agents still fails closed when logging also fails', () => {
+  const fixture = createExtensionsFixture();
+  failEventBusAfter(fixture, 2);
+  fixture.ctx.logger = {
+    warn() {
+      throw new Error('logger is down');
+    },
+  };
+
+  assert.throws(
+    () => installHostExtensions(fixture.ctx, {}),
+    /worker sandbox is not installed/,
+  );
+});
+
+test('apply rejects when the worker sandbox is required but unavailable', async () => {
+  const fixture = createApplyFixture();
+  const root = createHostAgent();
+  fixture.ctx.agents = { list: () => [root.agent] };
+  failEventBusAfter(fixture, 2);
+
+  await assert.rejects(apply(fixture.ctx, { prompts: false }), /worker sandbox is not installed/);
+  assert.deepEqual(root.calls, []);
+  assert.equal(fixture.registeredRoute, null);
+  assert.ok(fixture.events.includes('runtime.dispose'));
+});
+
 test('the integration switches disable model tools and the watchdog', () => {
   const fixture = createExtensionsFixture();
   const root = createHostAgent();
@@ -790,8 +992,142 @@ test('the integration switches disable model tools and the watchdog', () => {
   assert.equal(diagnostics.modelToolsAdded, 0);
   assert.equal(diagnostics.watchdog.enabled, false);
   assert.equal(diagnostics.watchdog.installed, true);
-  assert.equal(fixture.listeners.length, 0);
+  // The worker sandbox stays installed independently of the model tools.
+  assert.equal(fixture.listeners.length, 3);
+  assert.equal(diagnostics.workerSandbox.enabled, true);
   extensions.dispose();
+  assert.equal(fixture.listeners.length, 0);
+});
+
+test('host extensions install the preset compaction overlay and expose its diagnostics', () => {
+  const fixture = createExtensionsFixture();
+  // A real Cordis context always has a fiber; the overlay deliberately refuses
+  // to claim installation on bare test doubles.
+  fixture.ctx.fiber = {};
+  const extensions = installHostExtensions(fixture.ctx, {
+    modelTools: false,
+    watchdog: false,
+  });
+
+  const overlay = extensions.diagnostics().compactionOverlay;
+  assert.equal(overlay.installed, true);
+  assert.equal(overlay.error, null);
+  assert.equal(overlay.overlays, 0);
+  assert.equal(overlay.disabledRows, 0);
+  assert.equal(overlay.neutralized, 0);
+  assert.equal(overlay.storeActive, 0);
+  assert.equal(overlay.storePatched, 0);
+  assert.equal(overlay.storePending, 0);
+  assert.equal(overlay.storeAvailable, true);
+  assert.equal(overlay.failures, 0);
+  assert.equal(overlay.healthy, true);
+  assert.equal(fixture.listeners.filter(entry => entry.event === 'internal/config').length, 1);
+  // One listener registers model tools, the overlay adds the second.
+  assert.equal(fixture.listeners.filter(entry => entry.event === 'agent/created').length, 2);
+
+  extensions.dispose();
+  assert.equal(extensions.diagnostics().compactionOverlay.disposed, true);
+  assert.equal(fixture.listeners.filter(entry => entry.event === 'agent/created').length, 0);
+});
+
+test('overlay neutralizes a store pruner that predates the plugin apply and restores it', () => {
+  const calls = [];
+  const service = {
+    pruneSession(session) {
+      calls.push(session);
+      return { pruned: [1], charsRemoved: 100 };
+    },
+  };
+  const fixture = createExtensionsFixture();
+  fixture.ctx.fiber = {};
+  fixture.ctx.reflect.store[Symbol('pre-existing-pruner')] = {
+    name: 'toolResultPruner',
+    ctx: { fiber: {} },
+    value: service,
+  };
+
+  const extensions = installHostExtensions(fixture.ctx, { modelTools: false, watchdog: false });
+  const overlay = extensions.diagnostics().compactionOverlay;
+  assert.equal(overlay.installed, true);
+  assert.equal(overlay.neutralized, 1);
+  assert.equal(overlay.storeActive, 1);
+  assert.equal(overlay.storePatched, 1);
+  assert.equal(overlay.failures, 0);
+
+  const session = { id: 'pre-existing' };
+  assert.deepEqual(service.pruneSession(session), {
+    pruned: [],
+    charsRemoved: 0,
+  });
+  assert.deepEqual(calls, []);
+
+  extensions.dispose();
+  assert.deepEqual(service.pruneSession(session), {
+    pruned: [1],
+    charsRemoved: 100,
+  });
+  assert.deepEqual(calls, [session]);
+});
+
+test('overlay neutralizes a store pruner mounted after apply', () => {
+  const calls = [];
+  const service = {
+    pruneSession(session) {
+      calls.push(session);
+      return { pruned: [{ originalSeq: 1 }], charsRemoved: 10 };
+    },
+  };
+  const fixture = createExtensionsFixture();
+  fixture.ctx.fiber = {};
+  const extensions = installHostExtensions(fixture.ctx, { modelTools: false, watchdog: false });
+
+  fixture.ctx.reflect.store[Symbol('late-pruner')] = {
+    name: 'toolResultPruner',
+    ctx: { fiber: {} },
+    value: service,
+  };
+  fixture.ctx.emit('agent/created', { agent: { id: 'worker-late' } });
+
+  const overlay = extensions.diagnostics().compactionOverlay;
+  assert.equal(overlay.neutralized, 1);
+  assert.equal(overlay.storePatched, 1);
+  assert.deepEqual(service.pruneSession({}), {
+    pruned: [],
+    charsRemoved: 0,
+  });
+  assert.deepEqual(calls, []);
+
+  const noService = createHostAgent({ id: 'worker-no-service', origin: 'subagent' });
+  fixture.ctx.emit('agent/created', { agent: noService.agent });
+  assert.equal(extensions.diagnostics().compactionOverlay.failures, 0);
+
+  extensions.dispose();
+  assert.deepEqual(calls, []);
+});
+
+test('index refuses startup when an active store pruner cannot be neutralized', () => {
+  const fixture = createExtensionsFixture();
+  fixture.ctx.fiber = {};
+  fixture.ctx.reflect.store[Symbol('broken-pruner')] = {
+    name: 'toolResultPruner',
+    ctx: { fiber: {} },
+    value: { pruneSession: null },
+  };
+
+  assert.throws(
+    () => installHostExtensions(fixture.ctx, { modelTools: false, watchdog: false }),
+    /could not be neutralized/,
+  );
+});
+
+test('index refuses startup when the overlay reports installed:false', () => {
+  const fixture = createExtensionsFixture();
+  fixture.ctx.fiber = undefined;
+
+  assert.throws(
+    () => installHostExtensions(fixture.ctx, { modelTools: false, watchdog: false }),
+    /ctx\.on or ctx\.fiber is unavailable/,
+  );
 });
 
 test('a rejected tool registration rolls back, logs, and is never counted as added', () => {
@@ -864,7 +1200,7 @@ test('the agent-scope effect removes tools and plugin teardown stays idempotent 
 
 test('inject asks only for the route-critical Host services', () => {
   assert.equal(pluginName, 'multiagent-orchestrator');
-  assert.deepEqual(inject, ['sessionProjections', 'subagents', 'llm', 'agents']);
+  assert.deepEqual(inject, ['sessionProjections', 'subagents', 'llm', 'agents', 'sandboxPolicy']);
   for (const forbidden of ['tools', 'settings', 'modelCatalog', 'connection', 'configEditor']) {
     assert.equal(inject.includes(forbidden), false, forbidden);
   }

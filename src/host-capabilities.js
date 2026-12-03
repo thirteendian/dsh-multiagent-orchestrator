@@ -9,7 +9,9 @@
  * Design rules:
  * - Detection only inspects method presence; it does not call `register`,
  *   `startActivation`, `update`, `edit`, `resolveCallConfig`, `fetch.register`,
- *   or `currentSelection`.
+ *   `currentSelection`, `workingDirectory.get`, or `sandboxPolicy.resolve`.
+ *   The workspace and sandbox capabilities are presence-only probes: their
+ *   owners (session-workspace, worker-sandbox) do the actual reads.
  * - The only optional invocation is `tools.schemas(scope)`, used when the caller
  *   explicitly asks to verify that public schema listing is callable. The private
  *   `tools.view` / `tools.current()` entry points are never inspected or called.
@@ -104,6 +106,20 @@ export const HOST_CAPABILITY_SPECS = freeze([
     required: true,
     service: 'agentDefaultModel',
     paths: freeze([freeze(['currentSelection'])]),
+  }),
+  freeze({
+    id: 'workingDirectory.get',
+    group: 'diagnostics',
+    required: false,
+    service: 'workingDirectory',
+    paths: freeze([freeze(['get'])]),
+  }),
+  freeze({
+    id: 'sandboxPolicy.resolve',
+    group: 'diagnostics',
+    required: false,
+    service: 'sandboxPolicy',
+    paths: freeze([freeze(['resolve'])]),
   }),
   freeze({
     id: 'tools.schemas',

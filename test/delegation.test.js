@@ -110,7 +110,7 @@ function makeHarness(startImpl, options = {}) {
     { tools, subagents },
     {
       provider: 'spawn',
-      repoRoot: '/repo',
+      ...(options.repoRoot === false ? {} : { repoRoot: options.repoRoot ?? '/repo' }),
       ...(options.worktreeFactory === undefined
         ? { worktreeManager: manager }
         : { createWorktreeManager: options.worktreeFactory }),
@@ -206,7 +206,10 @@ test('starts one shared batch with caller delivery and resolves two results', as
     assert.equal(spec.parent, h.exec.agent);
     assert.equal(spec.provider, 'spawn');
   }
-  assert.deepEqual(h.calls[0].prompt, [{ type: 'text', text: 'alpha prompt' }]);
+  assert.deepEqual(h.calls[0].prompt, [{
+    type: 'text',
+    text: 'alpha prompt\n\n只读任务：不得修改任何文件；如需变更，停止并回报 BLOCKED',
+  }]);
   assert.equal(h.calls[0].outputSchema, undefined);
   assert.equal(h.calls[1].name, 'beta');
   assert.deepEqual(h.calls[1].outputSchema, { type: 'object' });
@@ -256,7 +259,10 @@ test('reports partial startup failures without stopping the remaining tasks', as
       error.code = 'E_START';
       throw error;
     }
-    return activation(`child-${index}`);
+    return activation(`child-${index}`, {
+      output: [{ type: 'text', text: `child ${index} complete` }],
+      stopReason: 'completed',
+    });
   });
 
   const started = await h.delegate({
@@ -278,6 +284,8 @@ test('reports partial startup failures without stopping the remaining tasks', as
   assert.equal(waited.status, 'completed');
   assert.deepEqual(waited.tasks.map(task => task.status), ['started', 'rejected', 'started']);
   assert.equal(waited.tasks[1].error.code, 'E_START');
+  assert.equal(waited.tasks[0].outputFallback, 'child 1 complete');
+  assert.equal(waited.tasks[2].outputFallback, 'child 3 complete');
 });
 
 test('reports capacity rejection as unscheduled instead of silently skipping', async () => {
@@ -416,14 +424,14 @@ test('rejects unknown isolation modes instead of silently falling back', async (
   );
 });
 
-test('diagnostics and rendered output stay bounded', async () => {
+test('diagnostics stay numeric while a 20k outputFallback is returned in full', async () => {
   const huge = 'x'.repeat(20_000);
   const h = makeHarness(() => activation('child', {
     output: [{ type: 'text', text: huge }],
     stopReason: 'completed',
   }));
   const started = await h.delegate({ tasks: [{ description: 'huge output', prompt: 'huge' }] });
-  await h.wait({ batchId: started.batchId });
+  const waited = await h.wait({ batchId: started.batchId });
 
   const diag = h.handle.diagnostics();
   assert.deepEqual(Object.keys(diag).sort(), [
@@ -443,16 +451,317 @@ test('diagnostics and rendered output stay bounded', async () => {
   assert.ok(!serialized.includes('token'));
   assert.ok(!serialized.includes('prompt'));
 
-  const waited = await h.wait({ batchId: started.batchId });
-  assert.ok(waited.tasks[0].outputFallback.length <= 4_000 + '\n…[truncated]'.length);
+  // Canonical value: the full 20k text, beyond both the old 4k fallback and
+  // the old 12k render bounds.
+  assert.equal(waited.tasks[0].outputFallback, huge);
+  // Render is the only channel the root can see: it must carry every byte too.
   const rendered = h.definitions.get('wait_children').output.render({}, waited);
   assert.equal(rendered[0].type, 'text');
-  assert.ok(rendered[0].text.length <= 12_000);
+  assert.ok(rendered[0].text.includes(huge));
+  assert.ok(rendered[0].text.length > 20_000);
+  assert.ok(!rendered[0].text.includes('truncated'));
+});
+
+test('renders more than twelve completed tasks without slicing any result', async () => {
+  const tasks = Array.from({ length: 15 }, (_, index) => ({
+    description: `task ${index}`,
+    prompt: `prompt ${index}`,
+  }));
+  const h = makeHarness(spec => activation(spec.name ?? 'worker', {
+    output: [{ type: 'text', text: `${spec.label} complete` }],
+    stopReason: 'completed',
+  }));
+
+  const started = await h.delegate({ tasks });
+  assert.equal(started.total, 15);
+  assert.equal(started.started.length, 15);
+
+  const delegateRendered = h.definitions.get('delegate_many').output.render({}, started)[0].text;
+  for (let index = 0; index < 15; index += 1) {
+    assert.ok(delegateRendered.includes(`- started [${index}]`), `delegate render lost task ${index}`);
+  }
+  assert.ok(!delegateRendered.includes('not rendered'));
+
+  const waited = await h.wait({ batchId: started.batchId });
+  assert.equal(waited.tasks.length, 15);
+  assert.deepEqual(waited.tasks.map(task => task.index), Array.from({ length: 15 }, (_, index) => index));
+  const rendered = h.definitions.get('wait_children').output.render({}, waited)[0].text;
+  for (let index = 0; index < 15; index += 1) {
+    assert.ok(rendered.includes(`[${index}]`), `wait render lost task ${index}`);
+    assert.ok(rendered.includes(`task ${index} complete`), `wait render lost output for task ${index}`);
+  }
+  assert.ok(!rendered.includes('not rendered'));
+  assert.ok(!rendered.includes('truncated'));
+});
+
+test('returns nested unicode structured values and a >4k unicode fallback in full', async () => {
+  const structured = {
+    标题: '交付报告',
+    详情: '中文内容'.repeat(1_200),
+    嵌套: {
+      字段: Array.from({ length: 40 }, (_, index) => ({
+        序号: index,
+        说明: `第${index}项中文说明`,
+      })),
+    },
+    布尔: true,
+    数值: 42.5,
+  };
+  const fallback = `开头🙂${'长文本'.repeat(1_500)}结尾🎼`;
+  const h = makeHarness(() => activation('child', {
+    output: [{ type: 'text', text: fallback }],
+    stopReason: 'completed',
+    structured,
+  }));
+
+  const started = await h.delegate({
+    tasks: [{ description: 'unicode result', prompt: 'produce unicode', resultSchema: { type: 'object' } }],
+  });
+  const waited = await h.wait({ batchId: started.batchId });
+
+  assert.deepEqual(waited.tasks[0].structured, structured);
+  assert.equal(waited.tasks[0].outputFallback, fallback);
+  const rendered = h.definitions.get('wait_children').output.render({}, waited)[0].text;
+  assert.ok(rendered.includes(`structured: ${JSON.stringify(structured)}`));
+  assert.ok(rendered.includes(fallback));
+  assert.ok(rendered.includes('🙂'));
+  assert.ok(rendered.includes('🎼'));
+  assert.ok(!rendered.includes('truncated'));
+});
+
+test('keeps a long task description visible when the child has a name', async () => {
+  const description = `长描述：${'完整保留；'.repeat(80)}`;
+  const h = makeHarness(() => activation('named-child', {
+    output: [{ type: 'text', text: 'named output' }],
+    stopReason: 'completed',
+  }));
+  const started = await h.delegate({ tasks: [{ description, prompt: 'keep description' }] });
+  const waited = await h.wait({ batchId: started.batchId });
+
+  assert.equal(waited.tasks[0].name, 'named-child');
+  assert.equal(waited.tasks[0].description, description);
+  const rendered = h.definitions.get('wait_children').output.render({}, waited)[0].text;
+  assert.ok(rendered.includes('named-child'));
+  assert.ok(rendered.includes(description));
+});
+
+test('preserves long stop diagnostics and long rejection messages verbatim', async () => {
+  const diagnostic = `失败原因：${'权限校验失败；'.repeat(1_000)}`;
+  const description = `长任务描述：${'不要截断这一项；'.repeat(60)}`;
+  const h = makeHarness(() => activation(undefined, {
+    output: [{ type: 'text', text: 'partial output before failure' }],
+    stopReason: 'error',
+    diagnostic,
+  }));
+  const started = await h.delegate({ tasks: [{ description, prompt: 'fail with detail' }] });
+  const waited = await h.wait({ batchId: started.batchId });
+
+  assert.equal(waited.tasks[0].description, description);
+  assert.equal(waited.tasks[0].stopReason, 'error');
+  assert.equal(waited.tasks[0].error.message, diagnostic);
+  const rendered = h.definitions.get('wait_children').output.render({}, waited)[0].text;
+  assert.ok(rendered.includes(description));
+  assert.ok(rendered.includes(`stopReason error`));
+  assert.ok(rendered.includes(diagnostic));
+  assert.ok(rendered.includes('partial output before failure'));
+
+  const longRejection = `启动被拒绝：${'路由未配置；'.repeat(1_000)}`;
+  const gate = deferred();
+  const rejectedHarness = makeHarness(() => ({
+    name: 'rejected',
+    childId: 'c',
+    result: gate.promise,
+    dispose: async () => {},
+  }));
+  const rejectedStart = await rejectedHarness.delegate({
+    tasks: [{ description: 'rejected failure', prompt: 'reject with detail' }],
+  });
+  gate.reject(Object.assign(new Error(longRejection), { code: 'E_LONG_REJECTION' }));
+  const rejectedWait = await rejectedHarness.wait({ batchId: rejectedStart.batchId });
+  assert.equal(rejectedWait.tasks[0].error.code, 'E_LONG_REJECTION');
+  assert.equal(rejectedWait.tasks[0].error.message, longRejection);
+  const rejectedRender = rejectedHarness.definitions.get('wait_children').output.render({}, rejectedWait)[0].text;
+  assert.ok(rejectedRender.includes(longRejection));
+  assert.ok(!rejectedRender.includes('truncated'));
+});
+
+test('has no plugin-side batch cap and reports over-capacity tasks explicitly', async () => {
+  const h = makeHarness(spec => activation(spec.name ?? 'worker', {
+    output: [{ type: 'text', text: `${spec.label} complete` }],
+    stopReason: 'completed',
+  }));
+  const delegateDefinition = h.definitions.get('delegate_many');
+  assert.equal(delegateDefinition.parameters.properties.tasks.maxItems, undefined);
+
+  let attempts = 0;
+  const capped = makeHarness(() => {
+    attempts += 1;
+    if (attempts === 14) {
+      const error = new Error('subagent limit reached (active child limit: 13); wait for an existing child to finish');
+      error.code = 'ACTIVATION_LIMIT_REACHED';
+      throw error;
+    }
+    return activation(`worker-${attempts}`, {
+      output: [{ type: 'text', text: `worker ${attempts} complete` }],
+      stopReason: 'completed',
+    });
+  });
+  const tasks = Array.from({ length: 15 }, (_, index) => ({
+    description: `task ${index}`,
+    prompt: `prompt ${index}`,
+  }));
+  const started = await capped.delegate({ tasks });
+
+  assert.equal(started.total, 15);
+  assert.equal(started.started.length, 13);
+  assert.equal(started.rejected.length, 1);
+  assert.equal(started.rejected[0].index, 13);
+  assert.equal(started.rejected[0].error.code, 'ACTIVATION_LIMIT_REACHED');
+  assert.equal(started.unscheduled.length, 1);
+  assert.equal(started.unscheduled[0].index, 14);
+  assert.equal(started.unscheduled[0].error.code, 'ACTIVATION_LIMIT_REACHED');
+  assert.equal(attempts, 14);
+
+  const delegateRendered = capped.definitions.get('delegate_many').output.render({}, started)[0].text;
+  assert.ok(delegateRendered.includes('rejected [13] ACTIVATION_LIMIT_REACHED'));
+  assert.ok(delegateRendered.includes('unscheduled [14] ACTIVATION_LIMIT_REACHED'));
+  assert.ok(!delegateRendered.includes('not rendered'));
+
+  const waited = await capped.wait({ batchId: started.batchId });
+  assert.equal(waited.tasks.length, 15);
+  assert.equal(waited.tasks.filter(task => task.status === 'started').length, 13);
+  assert.equal(waited.tasks.filter(task => task.status === 'rejected').length, 1);
+  assert.equal(waited.tasks.filter(task => task.status === 'unscheduled').length, 1);
+  assert.deepEqual(waited.tasks.map(task => task.index), Array.from({ length: 15 }, (_, index) => index));
+  const rendered = capped.definitions.get('wait_children').output.render({}, waited)[0].text;
+  for (const index of [0, 12, 13, 14]) {
+    assert.ok(rendered.includes(`[${index}]`), `wait render lost task ${index}`);
+  }
+  assert.ok(!rendered.includes('truncated'));
 });
 
 // ---------------------------------------------------------------------------
 // Shared write-scope coordination
 // ---------------------------------------------------------------------------
+
+test('keeps single-task compatibility while documenting two-or-more routing', async () => {
+  const h = makeHarness(() => activation('child'));
+  const definition = h.definitions.get('delegate_many');
+
+  assert.match(definition.description, /native subagent/i);
+  assert.match(definition.description, /still accepted for backward compatibility/);
+  assert.match(definition.description, /single task/i);
+  assert.match(definition.description, /two or more independent/i);
+  assert.match(definition.parameters.properties.tasks.description, /two or more independent tasks/i);
+  assert.match(
+    definition.parameters.properties.tasks.items.properties.writeScope.description,
+    /read-only/i,
+  );
+
+  const started = await h.delegate({ tasks: [{ description: 'only task', prompt: 'solo' }] });
+  assert.equal(started.total, 1);
+  assert.equal(started.started.length, 1);
+  assert.equal(started.rejected.length, 0);
+  assert.equal(h.calls.length, 1);
+  assert.match(h.calls[0].prompt[0].text, /只读任务：不得修改任何文件；如需变更，停止并回报 BLOCKED/);
+});
+
+test('omitting writeScope marks a shared task read-only and appends the exact contract', async () => {
+  const h = makeHarness(() => activation('child'));
+  const result = await h.delegate({
+    tasks: [
+      { description: 'reader a', prompt: 'inspect evidence a' },
+      { description: 'reader b', prompt: 'inspect evidence b' },
+    ],
+  });
+
+  assert.equal(result.started.length, 2);
+  assert.equal(result.rejected.length, 0);
+  for (const spec of h.calls) {
+    assert.match(
+      spec.prompt[0].text,
+      /只读任务：不得修改任何文件；如需变更，停止并回报 BLOCKED$/,
+    );
+  }
+});
+
+test('shared mode checks only real write scopes: read-only tasks share evidence and [] stays invalid', async () => {
+  const h = makeHarness(() => activation('child'));
+  const result = await h.delegate({
+    tasks: [
+      { description: 'reader a', prompt: 'read a' },
+      { description: 'reader b', prompt: 'read b' },
+      { description: 'writer a', prompt: 'write a', writeScope: ['src/a'] },
+      { description: 'writer b', prompt: 'write b', writeScope: ['src/a/b'] },
+      { description: 'empty scope', prompt: 'invalid', writeScope: [] },
+    ],
+  });
+
+  assert.deepEqual(result.started.map(item => item.description).sort(), ['reader a', 'reader b']);
+  const codes = Object.fromEntries(result.rejected.map(item => [item.description, item.error.code]));
+  assert.equal(codes['writer a'], 'WRITE_SCOPE_CONFLICT');
+  assert.equal(codes['writer b'], 'WRITE_SCOPE_CONFLICT');
+  assert.equal(codes['empty scope'], 'INVALID_TASK');
+  assert.equal(h.calls.length, 2);
+  for (const spec of h.calls) {
+    assert.match(spec.prompt[0].text, /只读任务：不得修改任何文件/);
+  }
+});
+
+test('worktree isolation still rejects a task without writeScope', async () => {
+  const h = makeHarness(() => activation('child'));
+  const result = await h.delegate({
+    isolation: 'worktree',
+    tasks: [
+      { description: 'missing a', prompt: 'a', name: 'work-a', acceptance: 'a' },
+      { description: 'missing b', prompt: 'b', name: 'work-b', acceptance: 'b' },
+    ],
+  });
+
+  assert.equal(result.started.length, 0);
+  assert.equal(result.rejected.length, 2);
+  for (const item of result.rejected) {
+    assert.equal(item.error.code, 'WORKTREE_CONTRACT_INCOMPLETE');
+    assert.match(item.error.message, /writeScope/);
+  }
+  assert.equal(h.calls.length, 0);
+});
+
+test('a wait timeout keeps settled results and a later wait returns the rest in full', async () => {
+  const gate = deferred();
+  let index = 0;
+  const h = makeHarness(() => {
+    index += 1;
+    if (index === 2) {
+      return { name: 'slow', childId: 'slow', result: gate.promise, dispose: async () => {} };
+    }
+    return activation('fast', {
+      output: [{ type: 'text', text: 'fast complete' }],
+      stopReason: 'completed',
+    });
+  });
+
+  const started = await h.delegate({
+    tasks: [
+      { description: 'fast task', prompt: 'fast' },
+      { description: 'slow task', prompt: 'slow' },
+    ],
+  });
+  const first = await h.wait({ batchId: started.batchId, timeoutMs: 5 });
+  assert.equal(first.status, 'timeout');
+  assert.equal(first.pending, 1);
+  assert.notEqual(first.tasks[0].pending, true);
+  assert.equal(first.tasks[0].description, 'fast task');
+  assert.equal(first.tasks[0].outputFallback, 'fast complete');
+  assert.equal(first.tasks[0].error, undefined);
+  assert.equal(first.tasks[1].pending, true);
+
+  gate.resolve({ output: [{ type: 'text', text: 'slow complete' }], stopReason: 'completed' });
+  const second = await h.wait({ batchId: started.batchId, timeoutMs: 1000 });
+  assert.equal(second.status, 'completed');
+  assert.equal(second.tasks[1].description, 'slow task');
+  assert.equal(second.tasks[1].outputFallback, 'slow complete');
+});
 
 test('shared mode rejects overlapping or identical write scopes', async () => {
   const h = makeHarness(() => activation('child'));
@@ -673,6 +982,26 @@ test('worktree mode requires name, writeScope and acceptance before starting', a
   assert.equal(h.calls.length, 0);
 });
 
+test('worktree batches without a repoRoot fail explicitly instead of using the Host cwd', async () => {
+  const h = makeHarness(() => activation('child'), { repoRoot: false });
+
+  const result = await h.delegate({
+    isolation: 'worktree',
+    tasks: [
+      { description: 'worker a', prompt: 'a', name: 'work-a', writeScope: ['src/a'], acceptance: 'a' },
+      { description: 'worker b', prompt: 'b', name: 'work-b', writeScope: ['src/b'], acceptance: 'b' },
+    ],
+  });
+
+  assert.equal(result.started.length, 0);
+  assert.equal(result.rejected.length, 2);
+  for (const item of result.rejected) {
+    assert.equal(item.error.code, 'WORKTREE_CREATE_FAILED');
+    assert.match(item.error.message, /repoRoot/);
+  }
+  assert.equal(h.calls.length, 0);
+});
+
 test('worktree manager creation receives the subprocessEnv capability', async () => {
   const captured = [];
   const factory = (scope, deps) => {
@@ -877,7 +1206,10 @@ test('reviewer tasks use the queue, reuse sessions and strip structured results'
   assert.deepEqual(started.started[1].reviewer, { key: 'mod', domain: 'security', reused: true });
   assert.equal(submits.length, 2);
   assert.equal(submits[0].description, 'review one');
-  assert.equal(submits[0].prompt, 'review prompt one');
+  assert.equal(
+    submits[0].prompt,
+    'review prompt one\n\n只读任务：不得修改任何文件；如需变更，停止并回报 BLOCKED',
+  );
   assert.equal(submits[0].goal, 'g1');
   assert.equal(submits[0].scope, 's1');
   assert.equal(submits[0].acceptance, 'a1');
@@ -895,6 +1227,54 @@ test('reviewer tasks use the queue, reuse sessions and strip structured results'
   assert.deepEqual(waited.tasks[0].reviewer, { key: 'mod', domain: 'security', reused: false });
   assert.deepEqual(waited.tasks[1].reviewer, { key: 'mod', domain: 'security', reused: true });
   assert.equal(waited.tasks[0].error, undefined);
+});
+
+test('reviewer role is read-only even when writeScope is explicit', async () => {
+  const submits = [];
+  const queue = {
+    submit(raw) {
+      submits.push(raw);
+      return {
+        name: 'rvw-1',
+        reused: false,
+        resultPromise: Promise.resolve({
+          output: [{ type: 'text', text: 'review complete' }],
+          stopReason: 'completed',
+        }),
+      };
+    },
+    dispose() {},
+  };
+  const h = makeHarness(() => {
+    throw new Error('reviewer tasks must not start a worker');
+  }, { reviewerQueue: queue });
+
+  const started = await h.delegate({
+    tasks: [
+      {
+        description: 'reviewer without scope',
+        prompt: 'review no scope',
+        reviewer: { key: 'mod', domain: 'security', goal: 'g', scope: 's', acceptance: 'a', diff: 'd' },
+      },
+      {
+        description: 'reviewer with scope',
+        prompt: 'review with scope',
+        writeScope: ['src/review-notes'],
+        reviewer: { key: 'mod', domain: 'security', goal: 'g', scope: 's', acceptance: 'a', diff: 'd' },
+      },
+    ],
+  });
+
+  assert.equal(started.started.length, 2);
+  assert.equal(submits.length, 2);
+  assert.equal(
+    submits[0].prompt,
+    'review no scope\n\n只读任务：不得修改任何文件；如需变更，停止并回报 BLOCKED',
+  );
+  assert.equal(
+    submits[1].prompt,
+    'review with scope\n\n只读任务：不得修改任何文件；如需变更，停止并回报 BLOCKED',
+  );
 });
 
 test('reviewer tasks reject self-review, resultSchema and queue submission errors', async () => {

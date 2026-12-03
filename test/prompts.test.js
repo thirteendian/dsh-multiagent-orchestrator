@@ -99,29 +99,60 @@ test('only the exact root identity receives the root section', () => {
   }
 });
 
-test('root prompt states the two-level delegation decision and batch default', () => {
+test('root prompt supports specialty-based fine decomposition without a fixed agent cap', () => {
   const required = [
     '两级委派判断',
     '先判是否委派',
     '再判单 worker 还是多 worker',
-    '已审定的多个独立可验收任务默认 delegate_many',
-    '单个小任务不为摊薄调用而拆',
-    'fan-out 优先 workflow',
-    '计划首行',
     '委派切片',
-    '文件→worker',
+    '文件/专业/证据面→worker',
     '不委派理由',
-    '独立交付、可验收、写域不重叠',
-    '同一缺陷族',
-    '两个及以上文件',
-    '顺序负责',
-    '写域 worker',
-    '只派 reviewer',
+    '初始按专业或独立证据面细拆',
+    '任意数专项 worker',
+    '插件不自设任务数上限',
+    'Host 容量限制显式报告',
+    '已知形状 fan-out 优先 workflow',
+    '无独立问题的碎拆',
+    '固定 Agent 数',
+    '无意义并发',
+    '只读任务允许证据文件重叠',
+    '共享证据不是错误',
+    '写任务按写域拆分',
+    '同写域串行或交同一 worker',
+    '至少一个写域 worker 实现',
+    '不得只派 reviewer 后根实现',
     '依赖',
     '波次',
   ];
   for (const phrase of required) {
     assert.ok(ROOT_PROMPT.includes(phrase), `root prompt must mention ${phrase}`);
+  }
+});
+
+test('root prompt fixes first-wave harvest and second-wave synthesis roles', () => {
+  const required = [
+    '第一波并行专项 worker',
+    '根完整收割结果',
+    '跨专项综合',
+    '合并或争议仲裁',
+    '下一波派综合 worker',
+    '完整用户目标',
+    '各专项完整结论',
+    '验收标准与冲突点',
+    '综合 worker 只建议',
+    '最终裁决与验收归根',
+    '一次规划派发',
+    '标明依赖与波次',
+    '统一验收后规划下一波',
+  ];
+  for (const phrase of required) {
+    assert.ok(ROOT_PROMPT.includes(phrase), `root prompt must mention ${phrase}`);
+  }
+});
+
+test('root prompt drops the old merge-by-defect-family and write-overlap default', () => {
+  for (const stale of ['同一缺陷族', '写域不重叠', '结果会截断', '结果截断', '自行弥补']) {
+    assert.equal(ROOT_PROMPT.includes(stale), false, `root prompt must not mention ${stale}`);
   }
 });
 
@@ -139,7 +170,7 @@ test('root prompt keeps uncertainty, risk grading, integration, and final review
     '基线',
     '逐文件细节',
     '自读',
-    '预先通读全部交付文件',
+    '根写 brief 前不预读全部交付文件',
     '写范围',
   ];
   for (const phrase of required) {
@@ -212,6 +243,39 @@ test('root prompt scopes worktrees as opt-in and keeps reviewer lifecycle explic
   }
 });
 
+test('root prompt routes a single task to native subagent or the root, not delegate_many', () => {
+  const required = ['单任务', '原生 subagent', '两个及以上独立任务', 'delegate_many'];
+  for (const phrase of required) {
+    assert.ok(ROOT_PROMPT.includes(phrase), `root prompt must mention ${phrase}`);
+  }
+  assert.match(
+    ROOT_PROMPT,
+    /单任务用原生 subagent 或根直接做[^\n]*两个及以上独立任务才用 delegate_many/,
+  );
+});
+
+test('both stable prompts state that omitted writeScope is read-only and [] is invalid', () => {
+  for (const [identity, text] of PROMPTS) {
+    assert.ok(
+      text.includes('省略 writeScope 为只读（显式 [] 非法）'),
+      `${identity} prompt must state the read-only writeScope marker`,
+    );
+    assert.ok(text.includes('[] 非法'), `${identity} prompt must reject an explicit empty writeScope`);
+  }
+});
+
+test('root prompt keeps the high-risk decision and evidence-gathering boundaries', () => {
+  const required = [
+    '仅琐碎任务或高风险决策可根做并写理由',
+    '源码、日志与命令等高风险取证交 worker',
+  ];
+  for (const phrase of required) {
+    assert.ok(ROOT_PROMPT.includes(phrase), `root prompt must keep permission boundary: ${phrase}`);
+  }
+  // Drift guard: "high-risk tasks" as a class may not be handed to the root.
+  assert.doesNotMatch(ROOT_PROMPT, /高风险任务可根做/);
+});
+
 test('root prompt distinguishes the five failure classes from drift', () => {
   const required = ['区分五类故障', '截断', '协议错误', '假完成', '漂移'];
   for (const phrase of required) {
@@ -245,9 +309,37 @@ test('worker prompt states short delivery, write scope, evidence, stop condition
     'brief 缺时间或步骤预算',
     'structured 或 schema 交付只约束返回形状',
     '未运行的检查不得写成已通过',
+    '普通文本读取用 read/grep/glob',
+    '不用 bash cat/sed/head/tail/find/rg',
+    '仅在工作区内修改',
+    '不继承 root 提权',
+    '不可请求 sandbox_permissions',
+    '外部 CLI 委派禁用',
+    'in-process 后代委派也受限',
   ];
   for (const phrase of required) {
     assert.ok(WORKER_PROMPT.includes(phrase), `worker prompt must mention ${phrase}`);
+  }
+});
+
+test('stable prompts index documents and read them JIT instead of injecting full text', () => {
+  assert.ok(
+    WORKER_PROMPT.includes('plan/progress/AGENTS/handoff'),
+    'worker prompt must name the documents that must not be pasted wholesale',
+  );
+  assert.match(WORKER_PROMPT, /按索引、标题与行号定位[^\n]*按需读取/);
+  assert.match(WORKER_PROMPT, /plan\/progress\/AGENTS\/handoff 不整篇贴入上下文或交付/);
+  assert.match(WORKER_PROMPT, /低频长流程看 skill/);
+
+  const documentBodies = ['## ', '# Handoff', '<!--', '```', '**已验收**'];
+  for (const [identity, text] of PROMPTS) {
+    for (const marker of documentBodies) {
+      assert.equal(
+        text.includes(marker),
+        false,
+        `${identity} prompt must not embed document body marker ${JSON.stringify(marker)}`,
+      );
+    }
   }
 });
 
@@ -313,6 +405,27 @@ test('low-frequency templates live in the delegation skill, not the stable promp
     '协议',
     '完成通知唤醒',
     '不做 token',
+    '前端',
+    '后端',
+    '其他 UI',
+    '不设固定子 agent 数量',
+    '任务数上限',
+    'Host 的容量限制',
+    '显式报告',
+    '证据文件重叠',
+    '共享证据',
+    '同写域串行',
+    'At least one write-scope worker',
+    '专项波次与综合 worker',
+    '完整用户目标',
+    '各专项完整结论',
+    '验收标准',
+    '冲突点',
+    'only advises',
+    '最终裁决',
+    'merge judgment',
+    'read/grep/glob',
+    'cat/sed/head/tail/find/rg',
   ];
   for (const phrase of required) {
     assert.ok(SKILL.includes(phrase), `SKILL.md must mention ${phrase}`);
@@ -322,6 +435,33 @@ test('low-frequency templates live in the delegation skill, not the stable promp
   assert.ok(ROOT_PROMPT.includes('worktree'));
   assert.equal(ROOT_PROMPT.includes('outputSchema'), false);
   assert.equal(WORKER_PROMPT.includes('outputSchema'), false);
+  assert.equal(SKILL.includes('结果会截断'), false);
+  assert.equal(SKILL.includes('结果截断'), false);
   assert.ok(SKILL.includes('```json'), 'skill must keep the structured-delivery template');
   assert.ok(SKILL.includes('```text'), 'skill must keep the brief/worktree/handoff templates');
+});
+
+test('delegation skill fixes single-task routing, read-only scope and complete wait results', () => {
+  const required = [
+    '单任务',
+    '原生 subagent',
+    '两个及以上独立任务',
+    'delegate_many',
+    'read-only',
+    'writeScope',
+    '只读任务：不得修改任何文件；如需变更，停止并回报 BLOCKED',
+    'writeScope: []',
+    'worktree',
+    'workspace-write',
+    '不是 OS 只读',
+    'outputFallback',
+    'structured',
+    'error',
+    'description',
+    '不截断',
+    '批次上限',
+  ];
+  for (const phrase of required) {
+    assert.ok(SKILL.includes(phrase), `SKILL.md must mention ${phrase}`);
+  }
 });

@@ -37,6 +37,8 @@ function makeHost(overrides = {}) {
     connection: { fetch: { register: unavailable() } },
     agents: { get: unavailable(), resume: unavailable() },
     agentDefaultModel: { currentSelection: unavailable() },
+    workingDirectory: { get: unavailable() },
+    sandboxPolicy: { resolve: unavailable() },
     tools: { schemas: unavailable() },
     ...overrides,
   };
@@ -137,6 +139,8 @@ test('optional model catalog absence is visible but does not fail the Host', () 
   assert.deepEqual([...OPTIONAL_CAPABILITY_IDS], [
     'llm.listProviders',
     'llm.listModels',
+    'workingDirectory.get',
+    'sandboxPolicy.resolve',
   ]);
 
   // A manual route only needs resolveCallConfig; the catalog is only for pickers.
@@ -334,6 +338,27 @@ test('agents.get|resume accepts either public binding method', () => {
   assert.ok(missing.missing.includes('agents.get|resume'));
   assert.equal(missing.capabilities['agents.get|resume'], false);
   assert.equal(missing.setupAvailable, false);
+});
+
+test('workspace and sandbox services are optional presence-only capabilities', () => {
+  // The fixture methods throw, so a report proves detection never invokes them.
+  const absent = detectHostCapabilities(makeHost({ workingDirectory: {}, sandboxPolicy: {} }));
+  assert.equal(absent.ok, true);
+  assert.deepEqual(absent.missing, []);
+  assert.equal(absent.capabilities['workingDirectory.get'], false);
+  assert.equal(absent.capabilities['sandboxPolicy.resolve'], false);
+
+  const partial = detectHostCapabilities(makeHost({
+    workingDirectory: { get: unavailable() },
+    sandboxPolicy: {},
+  }));
+  assert.equal(partial.ok, true);
+  assert.equal(partial.capabilities['workingDirectory.get'], true);
+  assert.equal(partial.capabilities['sandboxPolicy.resolve'], false);
+
+  const complete = detectHostCapabilities(makeHost());
+  assert.equal(complete.capabilities['workingDirectory.get'], true);
+  assert.equal(complete.capabilities['sandboxPolicy.resolve'], true);
 });
 
 test('capability metadata is frozen, unique, and grouped by public action', () => {

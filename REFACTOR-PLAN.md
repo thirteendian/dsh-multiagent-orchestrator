@@ -1,6 +1,12 @@
 # REFACTOR-PLAN
 
-**版本 0.3.0 · 本地实现与终审完成 · 2026-12-01。**
+**版本 0.4.0 · 2026-12-02。**
+
+0.4.0 定稿三组修复：worker sandbox 为不可配置硬边界（无 Config 开关、无 false 旁路；`modelTools=false` 也不能关闭；apply 无条件安装，失败必 throw；本地 `origin=subagent` 模型/工具前 guard + 持久 `workspace-write`，root 不变，缺 policy/root、加宽模式或 escalation fail-closed；worker 外部 CLI 在 `subagents.startActivation` 服务边界按 parent origin/provider capability 封堵，覆盖任意 toolName，root/local 不受影响）、`wait_children` 完整回传所有 task 且 `delegate_many` 不设插件条数上限、根 patch + 后挂载 preset overlay + 主路径用 `ctx.reflect.store` 扫描 active `impl.value` 并 patch `pruneSession`（不是 loader；`internal/config` 覆盖未来 preset；strict/index 失败即拒绝；真实 detached store 测试；`dispose` 恢复原方法）只精确关闭工具结果 pruner。初始专业/证据面细拆不设固定数；下一波综合 worker 只建议，root 终审。本地 `npm run check` exit 0（472/472 tests），`npm pack` `42 files` / `190011 B`；真实 GUI、模型会话冒烟与 Desktop Host 升级/安装启用仍 `not_run`，不写已生效。详细证据见 [`docs/TESTING.md`](docs/TESTING.md)。
+
+> **历史段落（superseded）**：以下 0.3.0 计划、工具草案与结论保留作历史记录，不再作为 0.4.0 的验收口径。
+
+**历史（superseded）：版本 0.3.0 · 本地实现与终审完成 · 2026-12-01。**
 
 本文件修订 `PLAN.md`（0.2.0）的后续方向，不改写既有验收记录。0.3.0 的四个 root-scope 工具、caller 批次、Host watchdog、可选 worktree 与持续 reviewer 均已实现；独立源码定向复审已接受，无剩余 blocking。最终 `npm run check` exit 0（412/412 tests），`npm pack --dry-run --json` exit 0（40 files / 175,186 B）。真实临时 Git fixture 已验证 worktree 的同基线、独立提交、根 cwd 不变与现场保留；真实 DSH 桌面宿主升级、安装启用与模型会话冒烟仍为 `not_run`，不能由本地或 mock 测试代替。
 

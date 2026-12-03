@@ -1,0 +1,449 @@
+{
+  "format": "dsh-acceptance-verify-report",
+  "version": 1,
+  "round": "0.5.0-final",
+  "manifest": {
+    "path": "/Users/yuxuan/Project/dsh-multiagent-orchestrator/reports/acceptance/0.5.0-final/manifest.json",
+    "sha256": "8b1a95dbef1e2d82e722d62ce78b7ab2702f37b0fa433948da3f8cbc0dfac266"
+  },
+  "root": "/Users/yuxuan/Project/dsh-multiagent-orchestrator",
+  "environment": {
+    "node": "v25.5.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "os": {
+      "type": "Darwin",
+      "release": "25.5.0"
+    },
+    "dshDesktop": "unknown",
+    "dshProfile": "desktop"
+  },
+  "startedAt": "2026-12-02T09:57:12.986Z",
+  "finishedAt": "2026-12-02T09:58:29.365Z",
+  "durationMs": 76379,
+  "status": "pass",
+  "exitCode": 0,
+  "reasons": [],
+  "precheck": {
+    "ok": true,
+    "reasons": [],
+    "changes": {
+      "added": [],
+      "removed": [],
+      "changed": [],
+      "treeSha256": "9c25f8c36fdb8033788acc17482289b2f1a380457bc52b806dbdf9a69a45a2e1"
+    },
+    "actual": {
+      "commit": "a9f37297ca92c44c39db6ed6418d2010fbc8bc64",
+      "gitAvailable": true,
+      "diffSha256": "7929f81feae11aa3a64b2d925e72f2f26544d5b29b0362463e31fe0f93a763b3",
+      "untrackedSha256": "b5494893e88783e61a7db6be3a75ad176ad886ae060b12e0ec9967259959a70e",
+      "treeSha256": "9c25f8c36fdb8033788acc17482289b2f1a380457bc52b806dbdf9a69a45a2e1",
+      "fileCount": 104,
+      "statusPorcelainSha256": "ff075ccff1cb73e5f0c5f65f606658f7ad5572e66c157d0975241415fe9d6673"
+    }
+  },
+  "postcheck": {
+    "ok": true,
+    "reasons": [],
+    "changes": {
+      "added": [],
+      "removed": [],
+      "changed": [],
+      "treeSha256": "9c25f8c36fdb8033788acc17482289b2f1a380457bc52b806dbdf9a69a45a2e1"
+    },
+    "actual": {
+      "commit": "a9f37297ca92c44c39db6ed6418d2010fbc8bc64",
+      "gitAvailable": true,
+      "diffSha256": "7929f81feae11aa3a64b2d925e72f2f26544d5b29b0362463e31fe0f93a763b3",
+      "untrackedSha256": "b5494893e88783e61a7db6be3a75ad176ad886ae060b12e0ec9967259959a70e",
+      "treeSha256": "9c25f8c36fdb8033788acc17482289b2f1a380457bc52b806dbdf9a69a45a2e1",
+      "fileCount": 104,
+      "statusPorcelainSha256": "ff075ccff1cb73e5f0c5f65f606658f7ad5572e66c157d0975241415fe9d6673"
+    }
+  },
+  "commands": [
+    {
+      "index": 1,
+      "command": "npm test",
+      "expect": "exit 0",
+      "timeoutMs": 1800000,
+      "startedAt": "2026-12-02T09:57:14.120Z",
+      "durationMs": 31094,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "ok": true,
+      "stdoutPath": "/Users/yuxuan/Project/dsh-multiagent-orchestrator/reports/acceptance/0.5.0-final/runs/20261202T095712Z-64262/01-npm-test.stdout.log",
+      "stdoutSha256": "c117f55303f9d2841f2517221ae01c635f455374e53b0fb61558ab299888fc0d",
+      "stdoutBytes": 45373,
+      "stdoutTail": "\n> @local/dsh-multiagent-orchestrator@0.5.0 test\n> node --test\n\n✔ median handles odd/even/empty inputs without mutating the array (0.962208ms)\n✔ per-run metrics sum the four buckets and support totals.root aliases (1.661458ms)\n✔ zero accepted deliveries are excluded instead of becoming Infinity/NaN (2.60775ms)\n✔ any quality regression blocks stable-candidate (0.690125ms)\n✔ fewer than three rounds per scenario+arm stays experimental (1.174375ms)\n✔ stable-candidate requires at least 4/5 scenarios non-inferior (6.871375ms)\n✔ A2 attribution separates setup/routing effect from prompt effect (0.586083ms)\n✔ rejects invalid, non-finite, and missing fields with clear errors (0.565166ms)\n✔ accepts real Host session snapshots and reads root.buckets (0.425208ms)\n✔ acceptedDeliveries falls back to counts and never guesses when absent (0.637666ms)\n✔ root.buckets and totals.root.buckets must agree; direct double-write stays ambiguous (0.31675ms)\n✔ CLI emits one compact JSON line, honors --noise-band and --output (65.865833ms)\n✔ CLI fails clearly on malformed JSON, missing fields, and unreadable input (344.873ms)\n✔ freeze 输出可独立复算的 manifest（dirty 基线 + commit + diff + untracked） (1691.780792ms)\n✔ verify pass：命令只跑一次、日志落盘、不改受保护树与 manifest (6229.938667ms)\n✔ 源码被篡改 → round_invalid 非零，且命令不再执行 (3694.83325ms)\n✔ 测试文件或验收脚本被篡改同样作废 (4189.935083ms)\n✔ 新增未跟踪文件、删除受保护文件均作废 (4185.997167ms)\n✔ 命令失败是 command_failed（exit 1），与 round_invalid 区分 (4364.7155ms)\n✔ 命令执行期间修改受保护树 → 结束后校验捕获 round_invalid (4318.157334ms)\n✔ 符号链接指向仓库外：冻结拒绝，复核作废 (2033.716833ms)\n✔ client entry is a loader factory with no loader call and no React import (2.299333ms)\n✔ client registers one keyed section into the plugin-manager bundle config slot (1.060541ms)\n✔ remote.session is explicitly injected for Cordis nested namespace guards (0.107333ms)\n✔ every referenced Remote namespace has its own factory injection (0.830166ms)\n✔ package metadata keeps the client id, platform and inject wiring (0.1735ms)\n✔ route editor always offers manual text and only adds catalog options when present (1.99075ms)\n✔ preview / apply payloads carry the Host confirmation fields (1.617875ms)\n✔ preview normalization requires a plan hash and no blockers (0.286875ms)\n✔ apply is confirmed only for explicit success statuses and keeps rollback gaps (0.329167ms)\n✔ bind is bound only on explicit bound markers (0.176375ms)\n✔ token buckets are not_run instead of estimated when fields are missing (0.269291ms)\n✔ diagnostics extraction keeps settings, actual routes and snapshot rows apart (0.40075ms)\n✔ readback accepts Host namespace envelopes and keeps flat shapes compatible (0.183333ms)\n✔ Host readback with matched=null is present but never reported as matched (0.495791ms)\n✔ session impact notice follows Host requiresNewCoordinatorSession (0.133ms)\n✔ form validation ignores blank workers but rejects partial routes (0.120833ms)\n✔ HTTP contract uses the single endpoint, actions, same-origin credentials and JSON (16.329167ms)\n✔ HTTP failures are explicit and never produce a fake success (2.194625ms)\n✔ styles inject once, reuse the element and use theme tokens only (0.158583ms)\n✔ CSS is scoped and contains no literal colors (0.423375ms)\n✔ setup page keeps the confirmation, failure and accessibility contract (0.664375ms)\n✔ new coordinator Session follows create -> HTTP bind -> enter (0.214084ms)\n✔ setup page factory returns an error boundary and the page component (0.056833ms)\n✔ setup page uses one preview click and one explicit apply click (0.264042ms)\n✔ token bucket labels cover exactly the Host bucket keys (0.05675ms)\n✔ no client module polls or opens browser dialogs (0.620375ms)\n✔ usage collector recurses through ready child catalogs to grandchildren (0.430709ms)\n✔ usage collector visits cyclic or duplicated subagent ids once (0.126333ms)\n✔ usage collector keeps a normal fork as root instead of promoting its source (0.089583ms)\n✔ usage collector still ascends a subagent active view to its root (0.069084ms)\n✔ usage collector distinguishe",
+      "stderrPath": "/Users/yuxuan/Project/dsh-multiagent-orchestrator/reports/acceptance/0.5.0-final/runs/20261202T095712Z-64262/01-npm-test.stderr.log",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0,
+      "stderrTail": ""
+    },
+    {
+      "index": 2,
+      "command": "npm run check",
+      "expect": "exit 0",
+      "timeoutMs": 1800000,
+      "startedAt": "2026-12-02T09:57:45.214Z",
+      "durationMs": 42931,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "spawnError": null,
+      "ok": true,
+      "stdoutPath": "/Users/yuxuan/Project/dsh-multiagent-orchestrator/reports/acceptance/0.5.0-final/runs/20261202T095712Z-64262/02-npm-run-check.stdout.log",
+      "stdoutSha256": "d5bd6433ddb541569767121d2d0a44d6040054a4a9fba0969881e7a9755b1e48",
+      "stdoutBytes": 46842,
+      "stdoutTail": "\n> @local/dsh-multiagent-orchestrator@0.5.0 check\n> npm run check:syntax && npm test && npm run check:docs && npm run check:version && npm run build:client && npm run check:client\n\n\n> @local/dsh-multiagent-orchestrator@0.5.0 check:syntax\n> node scripts/check-syntax.mjs\n\n[check:syntax] 通过：47 个文件（node --check）\n\n> @local/dsh-multiagent-orchestrator@0.5.0 test\n> node --test\n\n✔ median handles odd/even/empty inputs without mutating the array (0.89725ms)\n✔ per-run metrics sum the four buckets and support totals.root aliases (2.730208ms)\n✔ zero accepted deliveries are excluded instead of becoming Infinity/NaN (2.7905ms)\n✔ any quality regression blocks stable-candidate (0.955334ms)\n✔ fewer than three rounds per scenario+arm stays experimental (0.41175ms)\n✔ stable-candidate requires at least 4/5 scenarios non-inferior (3.094417ms)\n✔ A2 attribution separates setup/routing effect from prompt effect (0.339083ms)\n✔ rejects invalid, non-finite, and missing fields with clear errors (2.665917ms)\n✔ accepts real Host session snapshots and reads root.buckets (0.935416ms)\n✔ acceptedDeliveries falls back to counts and never guesses when absent (0.673625ms)\n✔ root.buckets and totals.root.buckets must agree; direct double-write stays ambiguous (0.242084ms)\n✔ CLI emits one compact JSON line, honors --noise-band and --output (62.920417ms)\n✔ CLI fails clearly on malformed JSON, missing fields, and unreadable input (503.799583ms)\n✔ freeze 输出可独立复算的 manifest（dirty 基线 + commit + diff + untracked） (2058.732166ms)\n✔ verify pass：命令只跑一次、日志落盘、不改受保护树与 manifest (8262.681417ms)\n✔ 源码被篡改 → round_invalid 非零，且命令不再执行 (4810.4455ms)\n✔ 测试文件或验收脚本被篡改同样作废 (5152.438875ms)\n✔ 新增未跟踪文件、删除受保护文件均作废 (5138.302375ms)\n✔ 命令失败是 command_failed（exit 1），与 round_invalid 区分 (5361.03575ms)\n✔ 命令执行期间修改受保护树 → 结束后校验捕获 round_invalid (5300.77875ms)\n✔ 符号链接指向仓库外：冻结拒绝，复核作废 (2519.68875ms)\n✔ client entry is a loader factory with no loader call and no React import (3.209875ms)\n✔ client registers one keyed section into the plugin-manager bundle config slot (0.633375ms)\n✔ remote.session is explicitly injected for Cordis nested namespace guards (0.102834ms)\n✔ every referenced Remote namespace has its own factory injection (0.653625ms)\n✔ package metadata keeps the client id, platform and inject wiring (0.145166ms)\n✔ route editor always offers manual text and only adds catalog options when present (1.003875ms)\n✔ preview / apply payloads carry the Host confirmation fields (1.596709ms)\n✔ preview normalization requires a plan hash and no blockers (0.298791ms)\n✔ apply is confirmed only for explicit success statuses and keeps rollback gaps (0.338125ms)\n✔ bind is bound only on explicit bound markers (0.149417ms)\n✔ token buckets are not_run instead of estimated when fields are missing (0.282709ms)\n✔ diagnostics extraction keeps settings, actual routes and snapshot rows apart (0.391875ms)\n✔ readback accepts Host namespace envelopes and keeps flat shapes compatible (0.202625ms)\n✔ Host readback with matched=null is present but never reported as matched (0.093291ms)\n✔ session impact notice follows Host requiresNewCoordinatorSession (0.1365ms)\n✔ form validation ignores blank workers but rejects partial routes (0.155125ms)\n✔ HTTP contract uses the single endpoint, actions, same-origin credentials and JSON (19.459625ms)\n✔ HTTP failures are explicit and never produce a fake success (1.000625ms)\n✔ styles inject once, reuse the element and use theme tokens only (0.142375ms)\n✔ CSS is scoped and contains no literal colors (1.341625ms)\n✔ setup page keeps the confirmation, failure and accessibility contract (0.538625ms)\n✔ new coordinator Session follows create -> HTTP bind -> enter (0.202834ms)\n✔ setup page factory returns an error boundary and the page component (0.052917ms)\n✔ setup page uses one preview click and one explicit apply click (0.445333ms)\n✔ token bucket labels cover exactly the Host bucket keys (0.062417ms)\n✔ no client module polls or opens browser dialogs (0.67575ms)\n✔ usage collector recurses through ready child cat",
+      "stderrPath": "/Users/yuxuan/Project/dsh-multiagent-orchestrator/reports/acceptance/0.5.0-final/runs/20261202T095712Z-64262/02-npm-run-check.stderr.log",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0,
+      "stderrTail": ""
+    }
+  ],
+  "git": {
+    "before": {
+      "available": true,
+      "commit": "a9f37297ca92c44c39db6ed6418d2010fbc8bc64",
+      "branch": "main",
+      "dirty": true,
+      "statusPorcelain": " M CHANGELOG.md\u0000 M README.md\u0000 M REFACTOR-PLAN.md\u0000 M cordis.patch.yml\u0000 M docs/COMPAT.md\u0000 M docs/TESTING.md\u0000 M index.js\u0000 M package.json\u0000 M scripts/check-docs.mjs\u0000 M scripts/check-version.mjs\u0000 M skills/delegation/SKILL.md\u0000 M src/host-capabilities.js\u0000 M src/prompts.js\u0000 M src/tools/delegation.js\u0000 M src/tools/probe-verify.js\u0000 M test/delegation.test.js\u0000 M test/host-capabilities.test.js\u0000 M test/host-core.test.js\u0000 M test/package.test.js\u0000 M test/probe-verify.test.js\u0000 M test/prompts.test.js\u0000?? AGENTS.md\u0000?? NEXT-REFACTOR-PLAN.md\u0000?? docs/ACCEPTANCE.md\u0000?? docs/plans/\u0000?? handoff.md\u0000?? progress.md\u0000?? reports/acceptance/\u0000?? scripts/acceptance-freeze.mjs\u0000?? scripts/verify-round.mjs\u0000?? skills/context-discipline/\u0000?? skills/drift-recovery/\u0000?? src/diagnostics-0-5.js\u0000?? src/preset-compaction-overlay.js\u0000?? src/session-workspace.js\u0000?? src/version.js\u0000?? src/worker-sandbox.js\u0000?? test/acceptance.test.js\u0000?? test/diagnostics-0-5.test.js\u0000?? test/docs-0-5.test.js\u0000?? test/drift-recovery.test.js\u0000?? test/preset-compaction-overlay.test.js\u0000?? test/probe-verify.integration.test.js\u0000?? test/version.test.js\u0000?? test/worker-sandbox.test.js\u0000",
+      "statusPorcelainSha256": "ff075ccff1cb73e5f0c5f65f606658f7ad5572e66c157d0975241415fe9d6673",
+      "diff": {
+        "sha256": "7929f81feae11aa3a64b2d925e72f2f26544d5b29b0362463e31fe0f93a763b3",
+        "bytes": 179902,
+        "algorithm": "sha256(git diff HEAD --binary)"
+      },
+      "untracked": {
+        "count": 24,
+        "sha256": "b5494893e88783e61a7db6be3a75ad176ad886ae060b12e0ec9967259959a70e",
+        "files": [
+          {
+            "path": "AGENTS.md",
+            "type": "file",
+            "sha256": "2b3c2ef4ace7ffeab34277b65b7652ae8dd7d3831a9ee0592a733dd29c8bfb89",
+            "size": 5345
+          },
+          {
+            "path": "NEXT-REFACTOR-PLAN.md",
+            "type": "file",
+            "sha256": "de8efaebd156fababe2ee7dc2eecc5ab78eeff216af37e3f6f8818e00ca15f32",
+            "size": 61406
+          },
+          {
+            "path": "docs/ACCEPTANCE.md",
+            "type": "file",
+            "sha256": "45c9e662fcea9efd2eea29ea0f51bac6e68a205108b3dc15f1574a492beee9f2",
+            "size": 7208
+          },
+          {
+            "path": "docs/plans/0.5.0/acceptance-matrix.md",
+            "type": "file",
+            "sha256": "380ab1b6f1928b93e2fc542c513afbcccf1788183ac6775f23175d2c457e8cb6",
+            "size": 6631
+          },
+          {
+            "path": "docs/plans/0.5.0/plan.md",
+            "type": "file",
+            "sha256": "46dfdf714c75351f8bd10e6eb2c0c7d0ff1b4f6e3f2ed25fecf72a631c7c2fdb",
+            "size": 4742
+          },
+          {
+            "path": "handoff.md",
+            "type": "file",
+            "sha256": "751ac71f5f231cc3f4684503ed9e594d619671ac731cc1b960800210412d3a72",
+            "size": 3254
+          },
+          {
+            "path": "progress.md",
+            "type": "file",
+            "sha256": "3f784a9ca093f96dc4ec2b7a101a4bc797aa3748e21f1eb7a3251648639e2465",
+            "size": 2715
+          },
+          {
+            "path": "scripts/acceptance-freeze.mjs",
+            "type": "file",
+            "sha256": "c8e1b36e8ee80ecb86c6d1123b7d3623d3101359a5365e84614c5b36b87adad5",
+            "size": 17346
+          },
+          {
+            "path": "scripts/verify-round.mjs",
+            "type": "file",
+            "sha256": "409b8203815a818dce0fc917426870923a91955f1187a680caa19207335ca337",
+            "size": 19948
+          },
+          {
+            "path": "skills/context-discipline/SKILL.md",
+            "type": "file",
+            "sha256": "7580452648e5a4c8e81c42416ab72f8d07151bf0349634c1324f343a10daaced",
+            "size": 10569
+          },
+          {
+            "path": "skills/drift-recovery/SKILL.md",
+            "type": "file",
+            "sha256": "2c30b20ffda2d1e101793ec2857837842869427fa028f9a120891e1b36014c6e",
+            "size": 6142
+          },
+          {
+            "path": "src/diagnostics-0-5.js",
+            "type": "file",
+            "sha256": "861c95f667b0a1948ded5ec369fd6b7b0414a015f8d5c9435dede015817071a9",
+            "size": 17950
+          },
+          {
+            "path": "src/preset-compaction-overlay.js",
+            "type": "file",
+            "sha256": "0d60671f90da8fbbcc1001cf9e8b9c5ae34013356a76975e461a175b079b1c15",
+            "size": 12675
+          },
+          {
+            "path": "src/session-workspace.js",
+            "type": "file",
+            "sha256": "ba9032a5c1812daed0d961724adedc767cd7ce903f1acef76d75788904dcd3db",
+            "size": 6153
+          },
+          {
+            "path": "src/version.js",
+            "type": "file",
+            "sha256": "4e321f39fb50546fdadc75964c0b4175cb32653cd78cadc14a9531e0ff64dad4",
+            "size": 555
+          },
+          {
+            "path": "src/worker-sandbox.js",
+            "type": "file",
+            "sha256": "466a4bfa7a77466d3e1291ff4a9f4619cf4ba979c44039a94938a7d81eb0511e",
+            "size": 22174
+          },
+          {
+            "path": "test/acceptance.test.js",
+            "type": "file",
+            "sha256": "58b2649db9b466bd159839d473c1e0e795246c2b61108e2440fb4766e56a0542",
+            "size": 15844
+          },
+          {
+            "path": "test/diagnostics-0-5.test.js",
+            "type": "file",
+            "sha256": "10c88dcedd1d6ee96c740b372bece40c28c765513a1f2cb5737d3711e35c360f",
+            "size": 17313
+          },
+          {
+            "path": "test/docs-0-5.test.js",
+            "type": "file",
+            "sha256": "15646bec45112edc8997e8a8743cf0443c3e65cfa2b0d54439dedf9152e074a2",
+            "size": 8770
+          },
+          {
+            "path": "test/drift-recovery.test.js",
+            "type": "file",
+            "sha256": "85a04f191ad6bdf58e08aa221e7afee42492128b7ab40804f456c116a32441ff",
+            "size": 4920
+          },
+          {
+            "path": "test/preset-compaction-overlay.test.js",
+            "type": "file",
+            "sha256": "210cef4ee19d9d4b6a7d9c08e6e8cf41451965e40aad56840edf662dc53a9d5e",
+            "size": 21703
+          },
+          {
+            "path": "test/probe-verify.integration.test.js",
+            "type": "file",
+            "sha256": "0267da47a6d44ab57abd79df14738ce4e4675f44f1e5f3f48286b4cdc7e4d097",
+            "size": 8518
+          },
+          {
+            "path": "test/version.test.js",
+            "type": "file",
+            "sha256": "03cd202fd9c06cb6310849e44345511ad8ce6fcb663f7e691b32f0954dfd72fb",
+            "size": 4684
+          },
+          {
+            "path": "test/worker-sandbox.test.js",
+            "type": "file",
+            "sha256": "cffff2c6b9149cb801ececabc6aedea89ffb743084311d0f9ca839eebb9a31b5",
+            "size": 24488
+          }
+        ]
+      }
+    },
+    "after": {
+      "available": true,
+      "commit": "a9f37297ca92c44c39db6ed6418d2010fbc8bc64",
+      "branch": "main",
+      "dirty": true,
+      "statusPorcelain": " M CHANGELOG.md\u0000 M README.md\u0000 M REFACTOR-PLAN.md\u0000 M cordis.patch.yml\u0000 M docs/COMPAT.md\u0000 M docs/TESTING.md\u0000 M index.js\u0000 M package.json\u0000 M scripts/check-docs.mjs\u0000 M scripts/check-version.mjs\u0000 M skills/delegation/SKILL.md\u0000 M src/host-capabilities.js\u0000 M src/prompts.js\u0000 M src/tools/delegation.js\u0000 M src/tools/probe-verify.js\u0000 M test/delegation.test.js\u0000 M test/host-capabilities.test.js\u0000 M test/host-core.test.js\u0000 M test/package.test.js\u0000 M test/probe-verify.test.js\u0000 M test/prompts.test.js\u0000?? AGENTS.md\u0000?? NEXT-REFACTOR-PLAN.md\u0000?? docs/ACCEPTANCE.md\u0000?? docs/plans/\u0000?? handoff.md\u0000?? progress.md\u0000?? reports/acceptance/\u0000?? scripts/acceptance-freeze.mjs\u0000?? scripts/verify-round.mjs\u0000?? skills/context-discipline/\u0000?? skills/drift-recovery/\u0000?? src/diagnostics-0-5.js\u0000?? src/preset-compaction-overlay.js\u0000?? src/session-workspace.js\u0000?? src/version.js\u0000?? src/worker-sandbox.js\u0000?? test/acceptance.test.js\u0000?? test/diagnostics-0-5.test.js\u0000?? test/docs-0-5.test.js\u0000?? test/drift-recovery.test.js\u0000?? test/preset-compaction-overlay.test.js\u0000?? test/probe-verify.integration.test.js\u0000?? test/version.test.js\u0000?? test/worker-sandbox.test.js\u0000",
+      "statusPorcelainSha256": "ff075ccff1cb73e5f0c5f65f606658f7ad5572e66c157d0975241415fe9d6673",
+      "diff": {
+        "sha256": "7929f81feae11aa3a64b2d925e72f2f26544d5b29b0362463e31fe0f93a763b3",
+        "bytes": 179902,
+        "algorithm": "sha256(git diff HEAD --binary)"
+      },
+      "untracked": {
+        "count": 24,
+        "sha256": "b5494893e88783e61a7db6be3a75ad176ad886ae060b12e0ec9967259959a70e",
+        "files": [
+          {
+            "path": "AGENTS.md",
+            "type": "file",
+            "sha256": "2b3c2ef4ace7ffeab34277b65b7652ae8dd7d3831a9ee0592a733dd29c8bfb89",
+            "size": 5345
+          },
+          {
+            "path": "NEXT-REFACTOR-PLAN.md",
+            "type": "file",
+            "sha256": "de8efaebd156fababe2ee7dc2eecc5ab78eeff216af37e3f6f8818e00ca15f32",
+            "size": 61406
+          },
+          {
+            "path": "docs/ACCEPTANCE.md",
+            "type": "file",
+            "sha256": "45c9e662fcea9efd2eea29ea0f51bac6e68a205108b3dc15f1574a492beee9f2",
+            "size": 7208
+          },
+          {
+            "path": "docs/plans/0.5.0/acceptance-matrix.md",
+            "type": "file",
+            "sha256": "380ab1b6f1928b93e2fc542c513afbcccf1788183ac6775f23175d2c457e8cb6",
+            "size": 6631
+          },
+          {
+            "path": "docs/plans/0.5.0/plan.md",
+            "type": "file",
+            "sha256": "46dfdf714c75351f8bd10e6eb2c0c7d0ff1b4f6e3f2ed25fecf72a631c7c2fdb",
+            "size": 4742
+          },
+          {
+            "path": "handoff.md",
+            "type": "file",
+            "sha256": "751ac71f5f231cc3f4684503ed9e594d619671ac731cc1b960800210412d3a72",
+            "size": 3254
+          },
+          {
+            "path": "progress.md",
+            "type": "file",
+            "sha256": "3f784a9ca093f96dc4ec2b7a101a4bc797aa3748e21f1eb7a3251648639e2465",
+            "size": 2715
+          },
+          {
+            "path": "scripts/acceptance-freeze.mjs",
+            "type": "file",
+            "sha256": "c8e1b36e8ee80ecb86c6d1123b7d3623d3101359a5365e84614c5b36b87adad5",
+            "size": 17346
+          },
+          {
+            "path": "scripts/verify-round.mjs",
+            "type": "file",
+            "sha256": "409b8203815a818dce0fc917426870923a91955f1187a680caa19207335ca337",
+            "size": 19948
+          },
+          {
+            "path": "skills/context-discipline/SKILL.md",
+            "type": "file",
+            "sha256": "7580452648e5a4c8e81c42416ab72f8d07151bf0349634c1324f343a10daaced",
+            "size": 10569
+          },
+          {
+            "path": "skills/drift-recovery/SKILL.md",
+            "type": "file",
+            "sha256": "2c30b20ffda2d1e101793ec2857837842869427fa028f9a120891e1b36014c6e",
+            "size": 6142
+          },
+          {
+            "path": "src/diagnostics-0-5.js",
+            "type": "file",
+            "sha256": "861c95f667b0a1948ded5ec369fd6b7b0414a015f8d5c9435dede015817071a9",
+            "size": 17950
+          },
+          {
+            "path": "src/preset-compaction-overlay.js",
+            "type": "file",
+            "sha256": "0d60671f90da8fbbcc1001cf9e8b9c5ae34013356a76975e461a175b079b1c15",
+            "size": 12675
+          },
+          {
+            "path": "src/session-workspace.js",
+            "type": "file",
+            "sha256": "ba9032a5c1812daed0d961724adedc767cd7ce903f1acef76d75788904dcd3db",
+            "size": 6153
+          },
+          {
+            "path": "src/version.js",
+            "type": "file",
+            "sha256": "4e321f39fb50546fdadc75964c0b4175cb32653cd78cadc14a9531e0ff64dad4",
+            "size": 555
+          },
+          {
+            "path": "src/worker-sandbox.js",
+            "type": "file",
+            "sha256": "466a4bfa7a77466d3e1291ff4a9f4619cf4ba979c44039a94938a7d81eb0511e",
+            "size": 22174
+          },
+          {
+            "path": "test/acceptance.test.js",
+            "type": "file",
+            "sha256": "58b2649db9b466bd159839d473c1e0e795246c2b61108e2440fb4766e56a0542",
+            "size": 15844
+          },
+          {
+            "path": "test/diagnostics-0-5.test.js",
+            "type": "file",
+            "sha256": "10c88dcedd1d6ee96c740b372bece40c28c765513a1f2cb5737d3711e35c360f",
+            "size": 17313
+          },
+          {
+            "path": "test/docs-0-5.test.js",
+            "type": "file",
+            "sha256": "15646bec45112edc8997e8a8743cf0443c3e65cfa2b0d54439dedf9152e074a2",
+            "size": 8770
+          },
+          {
+            "path": "test/drift-recovery.test.js",
+            "type": "file",
+            "sha256": "85a04f191ad6bdf58e08aa221e7afee42492128b7ab40804f456c116a32441ff",
+            "size": 4920
+          },
+          {
+            "path": "test/preset-compaction-overlay.test.js",
+            "type": "file",
+            "sha256": "210cef4ee19d9d4b6a7d9c08e6e8cf41451965e40aad56840edf662dc53a9d5e",
+            "size": 21703
+          },
+          {
+            "path": "test/probe-verify.integration.test.js",
+            "type": "file",
+            "sha256": "0267da47a6d44ab57abd79df14738ce4e4675f44f1e5f3f48286b4cdc7e4d097",
+            "size": 8518
+          },
+          {
+            "path": "test/version.test.js",
+            "type": "file",
+            "sha256": "03cd202fd9c06cb6310849e44345511ad8ce6fcb663f7e691b32f0954dfd72fb",
+            "size": 4684
+          },
+          {
+            "path": "test/worker-sandbox.test.js",
+            "type": "file",
+            "sha256": "cffff2c6b9149cb801ececabc6aedea89ffb743084311d0f9ca839eebb9a31b5",
+            "size": 24488
+          }
+        ]
+      }
+    },
+    "diffCheck": {
+      "exitCode": 0,
+      "ok": true,
+      "outputTail": ""
+    }
+  },
+  "writes": [
+    "/Users/yuxuan/Project/dsh-multiagent-orchestrator/reports/acceptance/0.5.0-final/runs/20261202T095712Z-64262/report.json",
+    "/Users/yuxuan/Project/dsh-multiagent-orchestrator/reports/acceptance/0.5.0-final/runs/20261202T095712Z-64262/01-npm-test.stdout.log",
+    "/Users/yuxuan/Project/dsh-multiagent-orchestrator/reports/acceptance/0.5.0-final/runs/20261202T095712Z-64262/01-npm-test.stderr.log",
+    "/Users/yuxuan/Project/dsh-multiagent-orchestrator/reports/acceptance/0.5.0-final/runs/20261202T095712Z-64262/02-npm-run-check.stdout.log",
+    "/Users/yuxuan/Project/dsh-multiagent-orchestrator/reports/acceptance/0.5.0-final/runs/20261202T095712Z-64262/02-npm-run-check.stderr.log"
+  ]
+}

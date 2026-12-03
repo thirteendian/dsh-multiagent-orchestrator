@@ -204,6 +204,7 @@ test('code_probe read keeps the rendered result bounded and spills the full text
   const spills = []
   const scope = makeScope(makeFs({ 'big.js': content }), makeSubprocess())
   registerProbeVerifyTools(scope, {
+    cwd: '/w',
     spill: async ({ name, content: full }) => {
       spills.push({ name, content: full })
       return '/tmp/code-probe-spill.txt'
@@ -233,7 +234,7 @@ test('code_probe read keeps the rendered result bounded and spills the full text
 test('code_probe reports omission when no safe spill sink is injected', async () => {
   const content = Array.from({ length: 2000 }, (_value, index) => `line ${index} ${'x'.repeat(30)}`).join('\n')
   const scope = makeScope(makeFs({ 'big.txt': content }), makeSubprocess())
-  registerProbeVerifyTools(scope)
+  registerProbeVerifyTools(scope, { cwd: '/w' })
   const probe = scope.definitions[0]
 
   const value = await probe.execute({ target: 'big.txt', kind: 'read' }, { signal: signal() })
@@ -250,7 +251,7 @@ test('code_probe grep and glob return locations without escaping the target', as
     'src/b.js': 'const b = 2\n',
     'node_modules/pkg/c.js': '// TODO: ignored\n',
   }), makeSubprocess())
-  registerProbeVerifyTools(scope)
+  registerProbeVerifyTools(scope, { cwd: '/w' })
   const probe = scope.definitions[0]
 
   const grep = await probe.execute(
@@ -276,7 +277,7 @@ test('code_probe outline keeps line numbers and git-diff uses scope.subprocess',
   const scope = makeScope(makeFs({
     'src/a.js': 'import x from "y"\nexport function hello() {}\nconst value = 1\n',
   }), diffSubprocess)
-  registerProbeVerifyTools(scope)
+  registerProbeVerifyTools(scope, { cwd: '/w' })
   const probe = scope.definitions[0]
 
   const outline = await probe.execute({ target: 'src/a.js', kind: 'outline' }, { signal: signal() })
@@ -291,7 +292,7 @@ test('code_probe outline keeps line numbers and git-diff uses scope.subprocess',
 
 test('code_probe reports a missing target instead of inventing content', async () => {
   const scope = makeScope(makeFs(), makeSubprocess())
-  registerProbeVerifyTools(scope)
+  registerProbeVerifyTools(scope, { cwd: '/w' })
   const probe = scope.definitions[0]
   const value = await probe.execute({ target: 'missing.js', kind: 'read' }, { signal: signal() })
   assert.equal(value.found, false)
@@ -302,7 +303,7 @@ test('code_probe reports a missing target instead of inventing content', async (
 test('verify returns exit code and bounded tail on success', async () => {
   const subprocess = makeSubprocess({ exitCode: 0, stdout: 'ok\n' })
   const scope = makeScope(makeFs(), subprocess)
-  registerProbeVerifyTools(scope, { platform: 'linux' })
+  registerProbeVerifyTools(scope, { platform: 'linux', cwd: '/w' })
   const verify = scope.definitions[1]
 
   const value = await verify.execute({ command: 'node --test' }, { signal: signal() })
@@ -329,7 +330,7 @@ test('verify preserves a failing exit code, failure summary, tails, and spill pa
     stderrSpill: '/tmp/verify-stderr.log',
   })
   const scope = makeScope(makeFs(), subprocess)
-  registerProbeVerifyTools(scope)
+  registerProbeVerifyTools(scope, { cwd: '/w' })
   const verify = scope.definitions[1]
 
   const value = await verify.execute({ command: 'node --test' }, { signal: signal() })
@@ -349,7 +350,7 @@ test('verify preserves a failing exit code, failure summary, tails, and spill pa
 test('verify terminates on timeout and reports null exit code', async () => {
   const subprocess = makeSubprocess({ hang: true })
   const scope = makeScope(makeFs(), subprocess)
-  registerProbeVerifyTools(scope)
+  registerProbeVerifyTools(scope, { cwd: '/w' })
   const verify = scope.definitions[1]
 
   const value = await verify.execute(
@@ -368,7 +369,7 @@ test('verify terminates on timeout and reports null exit code', async () => {
 test('verify reports an abort without starting a process', async () => {
   const subprocess = makeSubprocess()
   const scope = makeScope(makeFs(), subprocess)
-  registerProbeVerifyTools(scope)
+  registerProbeVerifyTools(scope, { cwd: '/w' })
   const verify = scope.definitions[1]
   const controller = new AbortController()
   controller.abort(new Error('stop requested'))
@@ -386,7 +387,7 @@ test('verify keeps a spawn failure instead of hiding it', async () => {
   const error = new Error('spawn ENOENT')
   const subprocess = makeSubprocess({ spawnError: error })
   const scope = makeScope(makeFs(), subprocess)
-  registerProbeVerifyTools(scope)
+  registerProbeVerifyTools(scope, { cwd: '/w' })
   const verify = scope.definitions[1]
 
   const value = await verify.execute({ command: 'missing-binary' }, { signal: signal() })
@@ -403,4 +404,114 @@ test('a partial registration failure disposes the tools already registered', () 
   assert.throws(() => registerProbeVerifyTools(scope), /registration failed/)
   assert.equal(scope.definitions.length, 1)
   assert.equal(scope.unregistered, 1)
+})
+
+test('probe and verify resolve the Session workspace from exec.agent', async () => {
+  const scope = makeScope(makeFs({ 'a.txt': 'session content\n' }), makeSubprocess({ stdout: 'ok\n' }))
+  const workingDirectory = {
+    get(session) {
+      assert.equal(session.id, 'root')
+      return '/w'
+    },
+  }
+  scope.get = (name) => (name === 'workingDirectory' ? workingDirectory : undefined)
+  registerProbeVerifyTools(scope, { platform: 'linux' })
+  const agent = { session: { id: 'root', header: { cwd: '/stale' } }, ctx: scope }
+
+  const read = await scope.definitions[0].execute(
+    { target: 'a.txt', kind: 'read' },
+    { agent, signal: signal() },
+  )
+  assert.match(read.text, /session content/)
+
+  const verified = await scope.definitions[1].execute(
+    { command: 'pwd' },
+    { agent, signal: signal() },
+  )
+  assert.equal(verified.cwd, '/w')
+})
+
+test('verify resolves a relative cwd against the workspace and keeps an absolute cwd', async () => {
+  const subprocess = makeSubprocess()
+  const scope = makeScope(makeFs(), subprocess)
+  registerProbeVerifyTools(scope, { cwd: '/w', platform: 'linux' })
+  const verify = scope.definitions[1]
+
+  await verify.execute({ command: 'pwd', cwd: 'sub' }, { signal: signal() })
+  await verify.execute({ command: 'pwd', cwd: '/abs' }, { signal: signal() })
+
+  assert.equal(subprocess.calls[0].cwd, '/w/sub')
+  assert.equal(subprocess.calls[1].cwd, '/abs')
+})
+
+test('probe and verify report WORKSPACE_UNKNOWN instead of using the Host cwd', async () => {
+  const scope = makeScope(makeFs({ 'a.txt': 'x' }), makeSubprocess())
+  registerProbeVerifyTools(scope)
+  const agent = { session: { id: 'root', header: {} }, ctx: scope }
+
+  for (const definition of scope.definitions) {
+    await assert.rejects(
+      definition.execute({ target: 'a.txt', command: 'pwd' }, { agent, signal: signal() }),
+      (error) => error.code === 'WORKSPACE_UNKNOWN' && /WORKSPACE_UNKNOWN/.test(error.message),
+    )
+  }
+})
+
+test('code_probe read lists one bounded level of a directory', async () => {
+  const scope = makeScope(makeFs({
+    'docs/a.md': '# a',
+    'docs/b.txt': 'b',
+    'docs/inner/c.md': '# c',
+  }), makeSubprocess())
+  registerProbeVerifyTools(scope, { cwd: '/w' })
+  const probe = scope.definitions[0]
+
+  const value = await probe.execute({ target: 'docs', kind: 'read' }, { signal: signal() })
+
+  assert.equal(value.found, true)
+  assert.equal(value.truncated, false)
+  assert.equal(value.scannedFiles, 3)
+  assert.match(value.text, /dir\s+inner/)
+  assert.match(value.text, /file\s+a\.md/)
+  assert.doesNotMatch(value.text, /c\.md/, 'directory read does not recurse')
+  const names = value.text.split('\n').map((line) => line.split(/\s+/).pop())
+  assert.deepEqual(names, [...names].sort((left, right) => left.localeCompare(right)))
+  assert.match(render(probe, value), /scanned 3 file\(s\)/)
+})
+
+test('code_probe directory read truncates at 200 entries and reports the count', async () => {
+  const tree = {}
+  for (let index = 0; index < 205; index += 1) {
+    tree[`docs/f${String(index).padStart(3, '0')}.txt`] = 'x'
+  }
+  const scope = makeScope(makeFs(tree), makeSubprocess())
+  registerProbeVerifyTools(scope, { cwd: '/w' })
+  const probe = scope.definitions[0]
+
+  const value = await probe.execute({ target: 'docs', kind: 'read' }, { signal: signal() })
+
+  assert.equal(value.truncated, true)
+  assert.equal(value.scannedFiles, 205)
+  assert.equal(value.text.split('\n').length, 200)
+  assert.equal(value.omittedItems, 5)
+  assert.match(value.note ?? '', /stopped at 200 entries/)
+})
+
+test('code_probe outline points a directory at read and directory read errors without listDir', async () => {
+  const fs = makeFs({ 'docs/a.md': '# a' })
+  const scope = makeScope(fs, makeSubprocess())
+  registerProbeVerifyTools(scope, { cwd: '/w' })
+  const probe = scope.definitions[0]
+
+  const outline = await probe.execute({ target: 'docs', kind: 'outline' }, { signal: signal() })
+  assert.match(outline.text, /is a directory/)
+  assert.match(outline.text, /kind "read"/)
+  assert.doesNotMatch(outline.text, /a\.md/)
+
+  delete fs.listDir
+  const unlistable = await probe.execute({ target: 'docs', kind: 'read' }, { signal: signal() })
+  assert.equal(unlistable.found, false)
+  assert.equal(unlistable.code, 'FS_LISTDIR_UNAVAILABLE')
+  assert.match(unlistable.text, /listDir is unavailable/)
+  assert.match(render(probe, unlistable), /FS_LISTDIR_UNAVAILABLE/)
 })

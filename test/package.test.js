@@ -85,6 +85,48 @@ function filesCover(files, target) {
   })
 }
 
+/**
+ * Read the top-level mapping entries of `cordis.patch.yml`. Nested insert rows
+ * are deliberately left as raw lines: this test checks composition metadata,
+ * not YAML documents, and must stay dependency-free.
+ */
+function topLevelPatchEntries(text) {
+  const entries = []
+  let current = null
+  for (const line of text.split(/\r?\n/)) {
+    const start = /^-\s+(.*)$/.exec(line)
+    if (start !== null) {
+      if (current !== null) entries.push(current)
+      current = { header: start[1], lines: [] }
+      continue
+    }
+    if (current !== null) current.lines.push(line)
+  }
+  if (current !== null) entries.push(current)
+  return entries
+}
+
+/** Parse a patch entry's own mapping fields (indent 2), not nested insert rows. */
+function patchEntryFields(entry) {
+  const fields = {}
+  const add = (key, raw) => {
+    const value = raw.trim()
+    const unquoted = (value.startsWith("'") && value.endsWith("'"))
+      || (value.startsWith('"') && value.endsWith('"'))
+      ? value.slice(1, -1)
+      : value.split(/\s+#/)[0].trim()
+    fields[key] = { raw: value, value: unquoted }
+  }
+  const header = /^([A-Za-z][\w-]*):\s*(.*)$/.exec(entry.header)
+  if (header !== null) add(header[1], header[2])
+  for (const line of entry.lines) {
+    if (line.trim() === '' || line.trimStart().startsWith('#')) continue
+    const match = /^ {2}([A-Za-z][\w-]*):\s*(.*)$/.exec(line)
+    if (match !== null) add(match[1], match[2])
+  }
+  return fields
+}
+
 /** 递归列出目录里的 .js/.mjs（文件缺失时返回空，由 skip 逻辑负责）。 */
 function listJs(dir, out = []) {
   if (!existsSync(dir)) return out
@@ -172,6 +214,50 @@ test('cordis.patch.yml：dsh.bundle.patch 指向真实补丁且引用本包', ()
   assert.ok(pkg.files.includes('cordis.patch.yml'), 'cordis.patch.yml 必须打进发布包')
 })
 
+test('cordis.patch.yml：精确禁用根层 tool-result-pruner，不误伤其它 compaction', () => {
+  const patch = readFileSync(join(ROOT, 'cordis.patch.yml'), 'utf8')
+  const entries = topLevelPatchEntries(patch).map((entry) => ({
+    entry,
+    fields: patchEntryFields(entry),
+  }))
+
+  const pruner = entries.filter(({ fields }) => fields.id?.value === 'tool-result-pruner')
+  assert.equal(pruner.length, 1, '补丁必须恰好有一个 id 为 tool-result-pruner 的顶层条目')
+  const target = pruner[0]
+  assert.equal(
+    target.fields.name?.value,
+    '@deepseek-ai/dsh-compaction-tool-result-pruner',
+    'pruner 条目的 name 必须断言 Host 的真实 plugin name',
+  )
+  assert.equal(target.fields.disabled?.raw, 'true', '必须以布尔字面量 disabled: true 禁用，不能用字符串或 !!js')
+  assert.equal(target.fields.insert, undefined, '必须是 id-targeted 覆盖；不能 insert 新行冒充禁用')
+  assert.doesNotMatch(
+    patch,
+    /thresholdChars\s*:|headChars\s*:|tailChars\s*:/,
+    '禁用必须走 disabled；不能靠放大 threshold/head/tail 冒充无限制',
+  )
+
+  // 其它 compaction 行不能被本补丁连带关闭；只允许精确命中 tool-result-pruner。
+  const collateral = entries.filter(({ fields }) => (
+    fields.id?.value !== 'tool-result-pruner'
+    && fields.disabled?.raw === 'true'
+    && /(?:compaction|compact|pruner)/i.test(fields.id?.value ?? '')
+  ))
+  assert.deepEqual(
+    collateral.map(({ fields }) => fields.id.value),
+    [],
+    '本补丁只能禁用 tool-result-pruner，不能误伤其它 compaction 插件',
+  )
+
+  // 既有插入项必须保留：它们是本包的 provider/settings 契约，不是本次返工对象。
+  const insertedIds = [...patch.matchAll(/^ {4}-\s+id:\s*(\S+)\s*$/gm)].map((match) => match[1])
+  assert.deepEqual(
+    insertedIds,
+    ['subagent-model-selection-settings', 'multiagent-orchestrator'],
+    '现有 insert 行必须原样保留',
+  )
+})
+
 test('dsh.client：Web 平台、立即注入、依赖对话 UI', () => {
   const client = pkg.dsh?.client
   assert.ok(client, 'package.json 必须声明 dsh.client')
@@ -251,6 +337,15 @@ test('源码静态证据：模型工具注册只在四工具白名单内', () =>
 })
 
 test('源码静态证据：不私有捕获 startActivation、不直连 fs/child_process、无 token 价格逻辑', () => {
+  // worker-sandbox 是安全边界：它必须包装 activation 才能先装 guard，再让
+  // preset 挂载。这里只对 startActivation 做精确豁免，不改变 fs/价格检查；
+  // 其它文件若出现同样写法仍然失败。
+  const workerSandboxWrapper = join(ROOT, 'src/worker-sandbox.js')
+  assert.match(
+    readFileSync(workerSandboxWrapper, 'utf8'),
+    /\bstartActivation\b/,
+    '安全 wrapper 豁免必须对应真实的 startActivation 包装',
+  )
   const files = [join(ROOT, 'index.js'), ...listJs(join(ROOT, 'src'))].filter((file) => {
     try {
       return statSync(file).isFile()
@@ -269,11 +364,14 @@ test('源码静态证据：不私有捕获 startActivation、不直连 fs/child_
     const rel = relOf(file)
     // route-activation.js 就是 route lock 本体：只有它需要保存原方法做包装。
     const routeLock = rel === 'src/route-activation.js'
+    // worker-sandbox.js 是本轮授权的安全 wrapper；豁免仅限该文件、仅限
+    // startActivation 检查，不能把它泛化成“任何私有包装都允许”。
+    const workerSandbox = rel === 'src/worker-sandbox.js'
     readFileSync(file, 'utf8')
       .split('\n')
       .forEach((line, index) => {
         const at = `${rel}:${index + 1}`
-        if (!routeLock && privateStart.some((pattern) => pattern.test(line))) {
+        if (!routeLock && !workerSandbox && privateStart.some((pattern) => pattern.test(line))) {
           violations.push(`私有 startActivation ${at}`)
         }
         if (!DIRECT_FS_ALLOWED.has(rel) && directProcess.some((pattern) => pattern.test(line))) {

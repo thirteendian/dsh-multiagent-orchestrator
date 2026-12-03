@@ -1,6 +1,6 @@
 ---
 name: delegation
-description: Use when coordinating a multi-agent task — choosing between single and batch delegation, waiting for native subagents or custom caller batches, writing a worker brief, preparing structured delivery, handling a BLOCKED or rework, running worktree-isolated tasks, reusing a continuable reviewer, or classifying a failure before calling it drift. The stable root/worker prompts stay short; this skill holds the low-frequency templates and edge cases.
+description: Use when coordinating a multi-agent task — choosing between single and batch delegation, splitting by specialty or independent evidence surface, dispatching a synthesis worker, waiting for native subagents or custom caller batches, writing a worker brief, preparing structured delivery, handling a BLOCKED or rework, running worktree-isolated tasks, reusing a continuable reviewer, or classifying a failure before calling it drift. The stable root/worker prompts stay short; this skill holds the low-frequency templates and edge cases.
 ---
 
 # Delegation details
@@ -13,13 +13,67 @@ in the delegation message, not in these templates.
 1. Whether to delegate at all: keep only user intent, risk grading, shared
    interface decisions, integration and final review in the root; anything with
    a clear boundary goes to a worker.
-2. How many workers: a single worker for one deliverable; an approved set of
-   multiple independent, observable deliverables defaults to `delegate_many`.
-   A known-shape fan-out prefers `workflow`. Do not split one small task merely
-   to spread tool calls, and do not add agents to fill a number.
+2. How many workers: derive the count from independent deliverables **or**
+   independent evidence surfaces, never from a fixed headcount. A single worker
+   for one deliverable; several approved, independent deliverables default to
+   `delegate_many`; a known-shape fan-out prefers `workflow`.
 
-Single small tasks stay single; a flaky single test is not a reason to fan out.
-A batch is justified only by independent deliverables with disjoint write scope.
+- 初始拆解可以更细：按专业（前端、后端、其他 UI 等）或独立证据面拆专项
+  worker，不设固定子 agent 数量，插件也不自设任务数上限。Host 的容量限制
+  （拒绝、排队、可用并发）必须显式报告，不得静默减员。
+- 只读任务允许证据文件重叠：多个 worker 读同一文件取证不是错误，不要为了
+  “共享证据”先收敛成一个 worker。写任务按写域拆分；同写域串行或交同一
+  worker。
+- 仍须避免没有独立问题的碎拆、固定 Agent 数和为并发而并发；无意义过多会
+  浪费根上下文。
+- At least one write-scope worker implements the change; do not dispatch only
+  reviewers and then have the root implement.
+- Do not split one small task merely to spread tool calls, and do not add agents
+  to fill a number. A flaky single test is not a reason to fan out. A batch is
+  justified by independent deliverables or evidence surfaces; write tasks still
+  need disjoint write scope, read-only tasks may share evidence files.
+- Single task（单任务）: use the native `subagent` tool（原生 subagent）or do it directly. `delegate_many`
+  is for **two or more independent tasks**（两个及以上独立任务）; a single task is
+  still accepted for backward compatibility, but it is not the intended route.
+- read-only is the default when `writeScope` is omitted: the task must not modify
+  any file, and the plugin appends this exact contract to the worker prompt:
+  「只读任务：不得修改任何文件；如需变更，停止并回报 BLOCKED」. Explicit
+  `writeScope: []` stays invalid. Read-only tasks are excluded from write-scope
+  overlap checks and may share evidence files; a mixed batch rejects only real
+  overlap between actual write scopes. Worktree mode still requires an explicit,
+  non-empty `writeScope`.
+- read-only is a contract + task-level prompt + root `git status`/diff/hash
+  review inside the worker's `workspace-write` sandbox, not OS-level read-only
+  （不是 OS 只读）. Do not claim the worker is technically unable to write.
+- The reviewer and verifier roles are read-only by role, not just by an omitted
+  `writeScope`: every reviewer queue submission carries the same contract
+  regardless of an explicit `writeScope`, and it survives into continuation
+  `messageBlocks`. Role read-only is a contract, not OS-level read-only.
+
+## 专项波次与综合 worker（specialty waves）
+
+First wave: dispatch the parallel specialty workers. The root harvests every
+worker's complete result — conclusions, evidence locations, exit codes and risks
+— not a sampled subset and not only the changed files. Harvesting is the root's
+job; do not substitute a summary for a specialty result.
+
+When cross-specialty synthesis, a merge judgment, or dispute arbitration is
+needed, dispatch a second-wave synthesis worker with the complete context:
+
+```text
+完整用户目标：<the original goal, constraints, acceptance>
+各专项完整结论：<one block per specialty: conclusion, evidence, risks>
+验收标准：<commands or observable conditions per specialty>
+冲突点：<where conclusions disagree or compete>
+返回：建议（能否合并、如何取舍、剩余风险），不做最终裁决
+```
+
+The synthesis worker only advises: it may judge whether outputs can be merged,
+compare tradeoffs and list conflicts, but it does not own the final decision or
+acceptance. The root keeps final adjudication and may adopt the advice in full,
+in part, or not at all.
+
+Dispatch the second wave only after the first wave's results are harvested.
 
 ## Waiting semantics — do not mix the two
 
@@ -33,6 +87,10 @@ A batch is justified only by independent deliverables with disjoint write scope.
   Notification goes through one path only.
 - Host watchdog defaults to log only; the root does not poll it. A long build
   producing no seq advance is not by itself a failure.
+- `wait_children` 完整返回每个任务的 description、`outputFallback`、`structured`
+  与显式 `error`；不截断、不设插件批次上限。timeout 返回快照，之后再次
+  `wait_children` 收集剩余结果（A timeout returns a snapshot and a later
+  `wait_children` collects the rest）。
 
 ## 五类故障（five failure classes）— do not call everything drift
 
@@ -116,6 +174,7 @@ still gets an independent reviewer and a root final review.
 ```text
 目标：一个可交付结果，不混入多个不相关目标
 输入：相关文件/路径/前置任务引用；不粘贴整份日志
+读取：普通文本用 read/grep/glob，不用 bash cat/sed/head/tail/find/rg
 已知决策：已确定的接口、约束、不可变事实
 写范围：允许修改的路径；只读任务明确标注
 非目标：不得扩大的范围和共享接口
@@ -158,17 +217,24 @@ fresh worker merely to repeat the task. Use an independent reviewer only for
 medium- or high-risk work, or when worker evidence conflicts; low-risk work does
 not need a second agent.
 
-## Wave handoff
+## Wave handoff and document index
 
-At a natural wave boundary, record a short handoff before rotating the root
-session:
+At a natural wave boundary the root writes a complete `handoff.md`; a short
+summary is not a substitute. The root-owned documents are `AGENTS.md` (stable
+commands, write scopes, document index), `docs/plans/0.5.0/plan.md` (the unique
+plan entry), `progress.md`, and `handoff.md`. A worker reads `AGENTS.md` and the
+task references at start and does not edit root-owned documents.
+
+The complete handoff triggers, required fields, and new-session reading order
+live in `skills/context-discipline/SKILL.md`; this skill keeps only the
+delegation-side reminder and does not duplicate a competing template.
 
 ```text
-目标：<current goal>
-已定决策：<interfaces and constraints that must not change>
-未完成：<native task/session references>
-产物：<paths>
-下一步：<next wave or decision>
+目标 / 当前阶段与状态 / 已验收（命令+退出码+测试名+证据路径）
+当前 diff 或 commit / 未决问题 / 已排除方向 / 下一步 / 工件路径 / 风险与权限边界
 ```
 
-Carry only the handoff into a new root session, never the whole old transcript.
+Carry only the handoff and artifact paths into a new root session; keep raw
+logs, diffs, and worker results in their original locations. Never claim the
+handoff ran automatically: opening or forking a root session is a Host/user
+action.
